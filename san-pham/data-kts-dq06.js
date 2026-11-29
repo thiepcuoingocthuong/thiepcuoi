@@ -1,6 +1,59 @@
 // Dữ liệu danh mục: 1. Thiệp Cưới KTS DQ-06
 var ktsdq06Products = [
     {
+        code: "DQ-BTN114-638",
+        name: "Thiệp Cưới In Nhanh KTS DQ-BTN114-638",
+        price: "Liên hệ",
+        image: "https://ducquyencards.com/upload/images/2026/07/1784866602-DQBTN114638copy.jpg",
+        images: [
+            "https://ducquyencards.com/upload/images/2026/07/1784866602-DQBTN114638copy.jpg",
+            "https://ducquyencards.com/upload/images/2026/07/1784866602-DQBTN114638phu1copy.jpg",
+            "https://ducquyencards.com/upload/images/2026/07/1784866602-DQBTN114638phu2copy.jpg"
+        ],
+        detailUrl: "chi-tiet-kts-dq06.html",
+        desc: "=> Bao thư: Giấy MT Kraft kem 250g + Vân Nhật, In CMYK 1 mặt, + bế khuôn BTN114 khổ thành phẩm 18.5x13cm + dán sẵn.    => Bộ lót : Lót gồm 2 tờ, Giấy MT Kraft kem 250g + Vân Nhật, In CMYK 1 mặt, + bế khuôn khổ TP 12.2x17.7cm."
+    },
+    {
+        code: "DQ-BTN101B-637",
+        name: "Thiệp Cưới In Nhanh KTS DQ-BTN101B-637",
+        price: "Liên hệ",
+        image: "https://ducquyencards.com/upload/images/2026/07/1784867107-DQBTN101B637copy.jpg",
+        images: [
+            "https://ducquyencards.com/upload/images/2026/07/1784867107-DQBTN101B637copy.jpg",
+            "https://ducquyencards.com/upload/images/2026/07/1784867107-DQBTN101B637phu1copy.jpg",
+            "https://ducquyencards.com/upload/images/2026/07/1784867107-DQBTN101B637phu2copy.jpg"
+        ],
+        detailUrl: "chi-tiet-kts-dq06.html",
+        desc: "=> Bao thư; khổ thành phẩm 17.6x12.6cm. Giấy ánh kim thơm 2MB 220g, In CMYK 1 mặt, dán sẵn.    => Bộ lót : Lót gồm 1 tờ xếp 3, khổ gập TP 11.5x15.7cm, Giấy ánh kim thơm 2MB 220g, In CMYK 2 mặt, bế khuôn"
+    },
+    {
+        code: "DQ-BTN101B-636",
+        name: "Thiệp Cưới In Nhanh KTS DQ-BTN101B-636",
+        price: "Liên hệ",
+        image: "https://ducquyencards.com/upload/images/2026/07/1784867079-DQBTN101B636copy.jpg",
+        images: [
+            "https://ducquyencards.com/upload/images/2026/07/1784867079-DQBTN101B636copy.jpg",
+            "https://ducquyencards.com/upload/images/2026/07/1784867079-DQBTN101B636phu1copy.jpg",
+            "https://ducquyencards.com/upload/images/2026/07/1784867079-DQBTN101B636phu2copy.jpg"
+        ],
+        detailUrl: "chi-tiet-kts-dq06.html",
+        desc: "=> Bao thư: khổ thành phẩm 17.6x12.6cm. Giấy ánh kim thơm 2MB 220g, In CMYK 1 mặt, dán sẵn.    => Bộ lót : Lót gồm 1 tờ xếp 3, khổ gập TP 11.5x15.7cm, Giấy ánh kim thơm 2MB 220g, In CMYK 2 mặt, bế khuôn"
+    },
+    {
+        code: "DQ-BTN101B-635",
+        name: "Thiệp Cưới In Nhanh KT DQ-BTN101B-635",
+        price: "Liên hệ",
+        image: "https://ducquyencards.com/upload/images/2026/07/1784867053-DQBTN101B635copy.jpg",
+        images: [
+            "https://ducquyencards.com/upload/images/2026/07/1784867053-DQBTN101B635copy.jpg",
+            "https://ducquyencards.com/upload/images/2026/07/1784867053-DQBTN101B635phu1copy.jpg",
+            "https://ducquyencards.com/upload/images/2026/07/1784867053-DQBTN101B635phu2copy.jpg",
+            "https://ducquyencards.com/upload/images/2026/07/1784867053-DQBTN101B635phu4copy.jpg"
+        ],
+        detailUrl: "chi-tiet-kts-dq06.html",
+        desc: "=> Bao thư khổ thành phẩm 17.6x12.6cm. Giấy ánh kim thơm 2MB 220g, In CMYK 1 mặt, dán sẵn.    => Bộ lót : Lót gồm 1 tờ xếp 3, khổ gập TP 11.5x15.7cm, Giấy ánh kim thơm 2MB 220g, In CMYK 2 mặt, bế khuôn"
+    },
+    {
         code: "DQ-BTN101B-634",
         name: "Thiệp Cưới In Nhanh KTS DQ-BTN101B-634",
         price: "Liên hệ",
