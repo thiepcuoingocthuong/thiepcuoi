@@ -20,6 +20,9 @@ button{cursor:pointer;border:0;border-radius:4px;padding:10px 14px;font-size:.95
 .message{margin:12px 0;padding:10px;border-radius:4px;line-height:1.5;background:#f4f6f8}.error{color:#a40000;background:#fff0f0}.hidden{display:none!important}
 .table-wrap{width:100%;overflow-x:auto}table{width:100%;min-width:1050px;border-collapse:collapse;margin-top:15px;font-size:.9rem}th,td{border:1px solid #ddd;padding:12px 10px;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:#f4f6f8;font-weight:600;color:#444}tr:nth-child(even){background:#fafafa}tr:hover{background:#f1f5f9}
 .status-badge{display:inline-block;padding:4px 8px;border-radius:12px;font-size:.8rem;font-weight:bold}.status-pending{background:#ffe3e3;color:#d93838}.status-processing{background:#fff3cd;color:#856404}.status-done{background:#d4edda;color:#155724}.action-select{padding:6px;border-radius:4px;border:1px solid #ccc;font-size:.85rem;margin-top:7px;display:block;max-width:100%}.info-block{font-size:.85rem;line-height:1.5;background:#f8f9fa;padding:7px;border-radius:4px;margin-top:4px;overflow-wrap:anywhere}
+.thumb-box{margin:7px 0;padding:6px;border:1px solid #dce3dc;border-radius:6px;background:#fff;text-align:center}
+.thumb-box img{display:block;width:116px;max-width:100%;max-height:148px;object-fit:contain;margin:0 auto;border-radius:4px}
+.thumb-fallback{display:inline-block;padding:6px 8px;font-size:.78rem;color:#666;background:#f4f6f8;border-radius:4px}
 .search-panel{display:grid;grid-template-columns:minmax(220px,1fr) minmax(180px,260px) auto;gap:10px;align-items:center;margin:12px 0 8px;padding:14px;background:#f7f9f7;border:1px solid #dfe5df;border-radius:8px}.search-panel input,.search-panel select{width:100%;min-width:0;padding:11px 12px;border:1px solid #c8d0c8;border-radius:5px;background:#fff;font-size:.95rem;color:#333}.search-panel input:focus,.search-panel select:focus{outline:2px solid #9bb8a1;border-color:#526456}.clear-filter-btn{background:#e8ece8;color:#344437;white-space:nowrap}.result-count{font-size:.9rem;color:#526456;margin:7px 2px 10px}.no-results{padding:24px;text-align:center;color:#666;background:#fafafa}
 .home-btn { background-color: #526456; color: white; text-decoration: none; padding: 8px 15px; border-radius: 4px; font-weight: 500; }
 @media(max-width:700px){.search-panel{grid-template-columns:1fr}.clear-filter-btn{width:100%}}
@@ -77,6 +80,9 @@ button{cursor:pointer;border:0;border-radius:4px;padding:10px 14px;font-size:.95
   </div>
 </div>
 
+<!-- Nếu có file data.js chứa danh sách sản phẩm + thumb, bỏ comment dòng dưới để tự dò ảnh theo tên mẫu -->
+<!-- <script src="data.js"></script> -->
+
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -92,6 +98,87 @@ button{cursor:pointer;border:0;border-radius:4px;padding:10px 14px;font-size:.95
   };
 
 const ADMIN_EMAIL = "lethongsr@gmail.com";
+
+// Bảng dự phòng ánh xạ tên mẫu -> thumb nếu đơn cũ chưa có thumb và chưa dùng data.js
+const TEMPLATE_IMAGES = {
+  // "mẫu 01": "https://res.cloudinary.com/.../mau-01.jpg",
+};
+
+function normalizeKey(value) {
+  return String(value ?? '').trim().replace(/\s+/g, ' ').toLocaleLowerCase('vi');
+}
+
+function buildCatalogThumbMap() {
+  const map = new Map();
+  Object.entries(TEMPLATE_IMAGES).forEach(([title, url]) => {
+    const k = normalizeKey(title);
+    const u = String(url || '').trim();
+    if (k && u) map.set(k, u);
+  });
+
+  const visited = new Set();
+  function scanNode(node) {
+    if (!node || typeof node !== 'object' || visited.has(node)) return;
+    visited.add(node);
+
+    if (Array.isArray(node)) {
+      node.forEach(item => scanNode(item));
+      return;
+    }
+
+    const title = node.mau_thiep || node.ten_mau || node.name || node.title || node.ten_san_pham;
+    const thumb = node.thumb || node.thumb_url || node.hinh_mau || node.anh_mau_thiep || node.hinh_anh || node.anh_san_pham || node.image;
+    if (title && thumb && typeof title === 'string' && typeof thumb === 'string') {
+      const k = normalizeKey(title);
+      if (k && !map.has(k)) map.set(k, thumb.trim());
+    }
+
+    Object.values(node).forEach(val => {
+      if (val && typeof val === 'object') scanNode(val);
+    });
+  }
+
+  const builtInKeys = new Set(['window', 'self', 'globalThis', 'document', 'location', 'navigator', 'history', 'firebase', 'auth', 'db', 'console']);
+  Object.keys(window).forEach(key => {
+    if (builtInKeys.has(key)) return;
+    try {
+      const val = window[key];
+      if (val && typeof val === 'object') scanNode(val);
+    } catch (_) {}
+  });
+
+  return map;
+}
+
+const CATALOG_THUMB_MAP = buildCatalogThumbMap();
+
+function getOrderThumbUrl(d) {
+  const directFields = [
+    d.thumb, d.thumb_url, d.hinh_mau, d.anh_mau_thiep,
+    d.link_anh_mau, d.hinh_anh, d.anh_san_pham, d.image_url, d.image
+  ];
+  for (const field of directFields) {
+    const val = String(field ?? '').trim();
+    if (val) return val;
+  }
+  const key = normalizeKey(d.mau_thiep);
+  return key && CATALOG_THUMB_MAP.has(key) ? CATALOG_THUMB_MAP.get(key) : '';
+}
+
+function renderThumbHtml(d, mode = 'table') {
+  const thumbUrl = getOrderThumbUrl(d);
+  const label = escapeHtml(d.mau_thiep || 'Mẫu thiệp');
+  if (!thumbUrl) {
+    if (mode === 'print') {
+      return `<div class="thumb-print-box"><div class="thumb-print-empty">Chưa có ảnh thumb cho: <b>${label}</b></div></div>`;
+    }
+    return `<div class="thumb-box"><span class="thumb-fallback">Chưa có ảnh thumb</span></div>`;
+  }
+  if (mode === 'print') {
+    return `<div class="thumb-print-box"><img src="${escapeHtml(thumbUrl)}" alt="Thumb ${label}" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><div class="thumb-print-empty" style="display:none">Không tải được ảnh: <b>${label}</b></div><div class="thumb-print-caption">${label}</div></div>`;
+  }
+  return `<div class="thumb-box"><img src="${escapeHtml(thumbUrl)}" alt="Thumb ${label}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-block'"><span class="thumb-fallback" style="display:none">Lỗi tải ảnh thumb</span></div>`;
+}
 
 const loginBox = document.getElementById('loginBox');
 const adminPanel = document.getElementById('adminPanel');
@@ -159,9 +246,7 @@ function dateForSort(data) {
   return 0;
 }
 
-// Hàm hỗ trợ trích xuất hoặc định dạng thông tin cha mẹ nhà trai / nhà gái từ các trường chi tiết
 function renderFamilyDetails(d, side) {
-  // Ưu tiên đọc trực tiếp từ các trường rời (nếu form đặt hàng mới lưu riêng)
   const isGroom = side === 'trai';
   const father = isGroom ? d.cha_ong_nha_trai : d.cha_ong_nha_gai;
   const mother = isGroom ? d.cha_ba_nha_trai : d.cha_ba_nha_gai;
@@ -175,7 +260,6 @@ function renderFamilyDetails(d, side) {
     return html.trim();
   }
 
-  // Dự phòng đọc từ chuỗi gộp cũ nếu có
   const rawGroup = isGroom ? d.cha_me_nha_trai : d.cha_me_nha_gai;
   if (rawGroup) {
     return escapeHtml(rawGroup).replace(/\n/g, '<br>');
@@ -285,7 +369,8 @@ function renderOrders() {
       <td><strong>Họ tên:</strong> ${escapeHtml(d.ten_khach)}<br><strong>SĐT:</strong> <a href="tel:${escapeHtml(d.so_dien_thoai)}">${escapeHtml(d.so_dien_thoai)}</a><br><strong>Địa chỉ:</strong> ${escapeHtml(d.dia_chi_nguoi_dat || 'Chưa có thông tin')}<br><strong>Email:</strong> ${d.email_khach_hang ? `<a href="mailto:${escapeHtml(d.email_khach_hang)}">${escapeHtml(d.email_khach_hang)}</a>` : 'Không cung cấp'}</td>
       <td>
         <strong>Loại thiệp:</strong> ${escapeHtml(displayInvitationType(d))}<br>
-        <strong>Mẫu:</strong> ${escapeHtml(d.mau_thiep)}<br>
+        <strong>Mẫu:</strong> ${escapeHtml(d.mau_thiep)}
+        ${renderThumbHtml(d, 'table')}
         <strong>SL:</strong> ${escapeHtml(d.so_luong)} cái<br>
         <strong>Đơn giá:</strong> ${escapeHtml(getUnitPrice(d))}<br>
         <strong>Tổng tiền:</strong> <span style="color:#d93838;font-weight:bold">${escapeHtml(d.tong_tien)}</span>
@@ -342,6 +427,7 @@ function printOrder(docId) {
   const orderId = safe(d.id_don_hang || docId);
   const weddingOrder = isWeddingOrder(d);
   const invitationType = safe(displayInvitationType(d));
+  const printThumbHtml = renderThumbHtml(d, 'print');
 
   const transferAmount = formatVND(d.so_tien_chuyen_khoan || d.so_tien_thanh_toan || d.tong_tien);
   const remainingAmount = formatVND(d.so_tien_con_lai_cod || 0);
@@ -370,6 +456,11 @@ function printOrder(docId) {
   .section{border:1px solid #cfd6d0;border-radius:3px;margin:10px 0;break-inside:avoid}
   .section h3{font-size:12px;margin:0;padding:7px 9px;background:#edf4ee;border-bottom:1px solid #cfd6d0;color:#205c31}
   .content{padding:8px 10px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px}.item{overflow-wrap:anywhere}.label{font-weight:bold}
+  .product-layout{display:grid;grid-template-columns:1fr 154px;gap:14px;align-items:start}
+  .thumb-print-box{border:1px solid #cfd6d0;border-radius:4px;padding:6px;background:#fafafa;text-align:center}
+  .thumb-print-box img{display:block;width:100%;max-height:165px;object-fit:contain;margin:0 auto;border-radius:3px}
+  .thumb-print-caption{font-size:10.5px;color:#333;margin-top:5px;font-weight:600;word-break:break-word}
+  .thumb-print-empty{font-size:10.5px;color:#666;padding:12px 6px}
   .total-row{grid-column:1 / -1;border-top:1px solid #ddd;padding-top:7px;display:flex;justify-content:space-between;align-items:center}
   .family-grid,.couple-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .family-card{border:1px solid #d5d9d5;padding:8px 9px;min-width:0}
@@ -388,7 +479,7 @@ function printOrder(docId) {
   <h2 class="doc-title">PHIẾU XÁC NHẬN ĐƠN HÀNG</h2>
   <div class="meta"><div><span class="label">Mã đơn hàng:</span> ${orderId}</div><div><span class="label">Thời gian đặt:</span> ${safe(d.thoi_gian)}</div></div>
   <section class="section"><h3>1. THÔNG TIN KHÁCH HÀNG</h3><div class="content grid"><div class="item"><span class="label">Họ và tên:</span> ${safe(d.ten_khach)}</div><div class="item"><span class="label">Số điện thoại:</span> ${safe(d.so_dien_thoai)}</div><div class="item"><span class="label">Địa chỉ nhận hàng:</span> ${safe(d.dia_chi_nguoi_dat)}</div><div class="item"><span class="label">Email:</span> ${safe(d.email_khach_hang || 'Không cung cấp')}</div></div></section>
-  <section class="section"><h3>2. THÔNG TIN SẢN PHẨM</h3><div class="content grid"><div class="item"><span class="label">Mẫu thiệp:</span> ${safe(d.mau_thiep)}</div><div class="item"><span class="label">Số lượng:</span> ${safe(d.so_luong)} cái</div><div class="item"><span class="label">Đơn giá:</span> ${safe(getUnitPrice(d))}</div><div class="item"><span class="label">Trạng thái:</span> ${safe(d.trang_thai || 'Chờ xử lý')}</div><div class="item total-row"><span class="label">TỔNG TIỀN ĐƠN HÀNG:</span> <span class="money">${safe(d.tong_tien)}</span></div></div></section>
+  <section class="section"><h3>2. THÔNG TIN SẢN PHẨM & ẢNH THUMB MẪU</h3><div class="content product-layout"><div class="grid"><div class="item"><span class="label">Loại thiệp:</span> ${invitationType}</div><div class="item"><span class="label">Mẫu thiệp:</span> ${safe(d.mau_thiep)}</div><div class="item"><span class="label">Số lượng:</span> ${safe(d.so_luong)} cái</div><div class="item"><span class="label">Đơn giá:</span> ${safe(getUnitPrice(d))}</div><div class="item"><span class="label">Trạng thái:</span> ${safe(d.trang_thai || 'Chờ xử lý')}</div><div class="item total-row"><span class="label">TỔNG TIỀN ĐƠN HÀNG:</span> <span class="money">${safe(d.tong_tien)}</span></div></div>${printThumbHtml}</div></section>
   <section class="section"><h3>3. HÌNH THỨC THANH TOÁN & ĐẶT CỌC</h3><div class="content grid">
     <div class="item"><span class="label">Hình thức thanh toán:</span> ${safe(d.hinh_thuc_thanh_toan || d.phuong_thuc_thanh_toan || 'Chưa ghi nhận')}</div>
     <div class="item"><span class="label">Số tiền CK (Cọc):</span> <b style="color:#17632f;font-size:13px">${transferAmount}</b></div>
@@ -417,7 +508,32 @@ function printOrder(docId) {
   </div></section>` : `<section class="section"><h3>4. THÔNG TIN VÀ NỘI DUNG THIỆP</h3><div class="content"><div class="item"><span class="label">Loại thiệp:</span> ${invitationType}</div><div class="item" style="margin-top:6px"><span class="label">Tên sự kiện:</span> ${safe(d.ten_su_kien)}</div><div class="item" style="margin-top:6px"><span class="label">Ngày giờ:</span> ${safe(d.ngay_gio_su_kien)}</div><div class="item" style="margin-top:6px"><span class="label">Địa điểm:</span> ${safe(d.dia_diem_su_kien)}</div><div class="item" style="margin-top:9px"><span class="label">NỘI DUNG IN:</span><div style="white-space:pre-wrap;border:1px solid #ddd;padding:9px;margin-top:5px">${safe(d.noi_dung_in_thiep)}</div></div></div></section>`}
   <section class="section"><h3>${weddingOrder ? '6' : '5'}. GHI CHÚ XỬ LÝ ĐƠN</h3><div class="content"><div class="muted">Ghi chú bổ sung:</div><div class="note"></div><div class="note"></div></div></section>
   <div class="signatures"><div><strong>NGƯỜI TIẾP NHẬN</strong><p class="muted">(Ký và ghi rõ họ tên)</p><br><br><br>................................</div><div><strong>NGƯỜI XÁC NHẬN</strong><p class="muted">(Ký và ghi rõ họ tên)</p><br><br><br>................................</div></div>
-  </div><script>window.onload=()=>{setTimeout(()=>window.print(),300)};<\/script></body></html>`;
+  </div><script>
+  (function(){
+    const imgs = Array.from(document.images || []);
+    let done = false;
+    function startPrint() {
+      if (done) return;
+      done = true;
+      window.print();
+    }
+    if (!imgs.length) {
+      window.onload = () => setTimeout(startPrint, 200);
+      return;
+    }
+    const fallbackTimer = setTimeout(startPrint, 2500);
+    Promise.all(imgs.map(img => img.complete
+      ? Promise.resolve()
+      : new Promise(res => {
+          img.addEventListener('load', res, { once: true });
+          img.addEventListener('error', res, { once: true });
+        })
+    )).then(() => {
+      clearTimeout(fallbackTimer);
+      setTimeout(startPrint, 150);
+    });
+  })();
+  <\/script></body></html>`;
   printWindow.document.open();
   printWindow.document.write(html);
   printWindow.document.close();

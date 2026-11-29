@@ -5,84 +5,191 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Nội Dung Đặt Thiệp</title>
     <link rel="icon" type="image/png" href="anh/logo.png">
-    <style>
-        /* --- ĐỒNG BỘ CSS TRANG CHỦ --- */
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
-        body { background-color: #f5f6f9; color: #333; }
+    <link rel="stylesheet" href="style/stylegiaodienchung.css">
+     <style>
+/* ==========================================================================
+   PHẦN RIÊNG: ĐẶT THIỆP (trang-dat-hang-v05.html)
+   ========================================================================== */
+.order-container {
+    max-width: 900px;
+    margin: 40px auto;
+    padding: 30px;
+    background: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
 
-        .banner { position: relative; width: 100%; }
-        .banner img { display: block; width: 100%; height: auto; }
-        .banner-content { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 90%; color: white; text-align: center; }
+.form-section {
+    margin-bottom: 25px;
+    padding-bottom: 20px;
+    border-bottom: 1px dashed #dddddd;
+}
 
-        .banner-search { position: absolute; top: 50%; right: 50px; transform: translateY(-50%); z-index: 10; }
-        .banner-search form { display: flex; align-items: center; width: 260px; height: 40px; background: #fff; border: 1px solid #ead4cc; border-radius: 25px; overflow: hidden; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); }
-        .banner-search input { flex: 1; min-width: 0; height: 100%; padding: 0 14px; border: none; outline: none; background: transparent; color: #333; font-size: 14px; }
-        .banner-search button { height: 100%; padding: 0 13px; border: none; background: #fff; cursor: pointer; font-size: 16px; }
+.form-section h3 {
+    color: #1a3038;
+    margin-bottom: 15px;
+    font-size: 1.2rem;
+    border-left: 4px solid #d93838;
+    padding-left: 10px;
+}
 
-        .navbar { background-color: #526456; position: sticky; top: 0; z-index: 1000; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
-        .main-menu { list-style: none; display: flex; max-width: 1200px; margin: 0 auto; padding: 0 20px; }
-        .menu-item { position: relative; }
-        .menu-item a { display: block; color: #e5e7eb; text-decoration: none; padding: 18px 22px; font-weight: 500; transition: all 0.3s; }
-        .menu-item:hover > a { background-color: #687b6c; color: #ffffff; }
+.grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
 
-        .dropdown-menu { list-style: none; position: absolute; top: 100%; left: 0; background-color: #526456; min-width: 220px; display: none; box-shadow: 0px 8px 16px rgba(0,0,0,0.15); }
-        .dropdown-menu a { padding: 12px 20px; font-size: 0.95rem; border-bottom: 1px solid #1a3038; }
-        .dropdown-menu a:hover { background-color: #687b6c; padding-left: 25px; }
-        .menu-item:hover .dropdown-menu { display: block; }
+@media (max-width: 650px) {
+    .grid-2 {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+}
 
-        @media (max-width: 768px) {
-            .vung-chua-3-box, .trang-chu-container, .box-flex {
-                display: flex !important; flex-direction: column !important; height: auto !important; gap: 15px !important;
-            }
-            iframe { width: 100% !important; height: 750px !important; flex: none !important; }
-            .navbar a { padding: 10px 8px !important; font-size: 14px !important; }
-        }
+.form-group {
+    margin-bottom: 15px;
+}
 
-        .navbar-mobile, .banner-mobile, .footer-mobile { display: none !important; }
+.form-group label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 600;
+    font-size: 0.95rem;
+}
 
-        @media (max-width: 768px) {
-            .navbar, .banner, .footer, .menu-item, .banner-search { display: none !important; }
-            .navbar-mobile {
-                display: flex !important; justify-content: space-around; background: #526456; padding: 12px 5px; position: sticky; top: 0; z-index: 999;
-            }
-            .navbar-mobile a { color: #ffffff; text-decoration: none; font-weight: bold; font-size: 14.5px; }
-            .banner-mobile { display: block !important; width: 100%; margin-bottom: 10px; }
-            .banner-mobile img { width: 100%; height: auto; display: block; }
-            .footer-mobile {
-                display: block !important; background: #526456; color: #ffffff; text-align: center; padding: 25px 15px; font-size: 13.5px; line-height: 1.6; margin-top: 30px;
-            }
-            .footer-mobile h4 { color: #ffffff; font-size: 15px; margin-bottom: 10px; text-transform: uppercase; }
-            .footer-mobile p { margin-bottom: 8px; }
-            .footer-mobile-actions { display: flex; justify-content: center; gap: 15px; margin: 15px 0; }
-            .footer-mobile-actions a {
-                background: #ffffff; color: #526456; padding: 8px 16px; border-radius: 20px; text-decoration: none; font-weight: bold; font-size: 13px; box-shadow: 0 2px 5px rgba(0,0,0,0.2);
-            }
-            .footer-mobile-copy { border-top: 1px solid rgba(255,255,255,0.1); margin-top: 15px; padding-top: 12px; font-size: 12px; color: #bbb; }
-        }
+.form-group input,
+.form-group textarea,
+.form-group select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #cccccc;
+    border-radius: 4px;
+    font-size: 1rem;
+}
 
-        .order-container { max-width: 900px; margin: 40px auto; padding: 30px; background: white; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
-        .form-section { margin-bottom: 25px; padding-bottom: 20px; border-bottom: 1px dashed #ddd; }
-        .form-section h3 { color: #1a3038; margin-bottom: 15px; font-size: 1.2rem; border-left: 4px solid #d93838; padding-left: 10px; }
-        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-        .form-group { margin-bottom: 15px; }
-        .form-group label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 0.95rem; }
-        .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 1rem; }
-        .form-group input[readonly] { background-color: #f0f2f5; color: #555; font-weight: bold; }
-        
-        .couple-input-row { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; align-items: center; }
-        @media(max-width:650px){ .couple-input-row { grid-template-columns: 1fr; gap: 8px; } }
+.form-group input[readonly] {
+    background-color: #f0f2f5;
+    color: #555555;
+    font-weight: bold;
+}
 
-        .family-grid { display:grid; grid-template-columns:1fr 1fr; gap:22px; margin: 8px 0 20px; }
-        .family-column { min-width:0; }
-        .family-title { text-align:center; font-size:1.05rem; color:#444; margin:0 0 10px; font-weight:600; }
-        .family-row { display:grid; grid-template-columns:58px minmax(0,1fr); gap:9px; align-items:center; margin-bottom:10px; }
-        .family-row label { margin:0; font-weight:500; }
-        .family-row input { width:100%; min-width:0; padding:10px 12px; border:1px solid #ccc; border-radius:4px; font-size:1rem; }
-        .family-row input:focus { outline:2px solid #dce8df; border-color:#526456; }
-        @media(max-width:650px){ .family-grid { grid-template-columns:1fr; gap:12px; } .family-title { text-align:left; } }
-        
-        /* CSS hỗ trợ đảo vị trí Nhà Gái lên trước khi chọn Lễ Vu Quy */
-        /* Xóa direction: rtl cũ và dùng order để hoạt động cả trên PC lẫn Mobile */
+.template-selected-inline {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.template-inline-thumb-box {
+    width: 56px;
+    height: 56px;
+    border: 1px solid #cfd8d0;
+    border-radius: 6px;
+    background: #f8faf8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.template-inline-thumb-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.template-inline-placeholder {
+    font-size: 0.7rem;
+    color: #777777;
+    text-align: center;
+    line-height: 1.2;
+    padding: 2px;
+}
+
+.template-selected-inline input[readonly] {
+    flex: 1;
+    min-width: 0;
+}
+
+.template-thumb-status {
+    margin-top: 5px;
+    font-size: 0.82rem;
+    color: #666666;
+    line-height: 1.35;
+}
+
+.couple-input-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 12px;
+    align-items: center;
+}
+
+@media (max-width: 650px) {
+    .couple-input-row {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+}
+
+.family-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+    margin: 8px 0 20px;
+}
+
+.family-column {
+    min-width: 0;
+}
+
+.family-title {
+    text-align: center;
+    font-size: 1.05rem;
+    color: #444444;
+    margin: 0 0 10px;
+    font-weight: 600;
+}
+
+.family-row {
+    display: grid;
+    grid-template-columns: 58px minmax(0, 1fr);
+    gap: 9px;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.family-row label {
+    margin: 0;
+    font-weight: 500;
+}
+
+.family-row input {
+    width: 100%;
+    min-width: 0;
+    padding: 10px 12px;
+    border: 1px solid #cccccc;
+    border-radius: 4px;
+    font-size: 1rem;
+}
+
+.family-row input:focus {
+    outline: 2px solid #dce8df;
+    border-color: #526456;
+}
+
+@media (max-width: 650px) {
+    .family-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .family-title {
+        text-align: left;
+    }
+}
+
 .family-grid.swapped #colBride,
 #coupleGridContainer.swapped #groupBride {
     order: -1;
@@ -93,114 +200,144 @@
     order: 1;
 }
 
+.family-grid.swapped > div {
+    direction: ltr;
+}
 
-        .family-grid.swapped > div { direction: ltr; }
+.total-highlight {
+    font-size: 1.3rem;
+    color: #d93838;
+    font-weight: bold;
+}
 
-        .total-highlight { font-size: 1.3rem; color: #d93838; font-weight: bold; }
+/* TÙY CHỈNH HÌNH THỨC THANH TOÁN (3 CỘT KHÁCH HÀNG CHỌN) */
+.payment-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+}
 
-        /* TÙY CHỈNH HÌNH THỨC THANH TOÁN (3 CỘT KHÁCH HÀNG CHỌN) */
-        .payment-options { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
-        .payment-option { display: flex; gap: 10px; align-items: flex-start; padding: 14px; border: 1px solid #d5ddd6; border-radius: 7px; cursor: pointer; background: #fff; }
-        .payment-option:has(input:checked) { border-color: #526456; background: #f3f7f3; box-shadow: 0 0 0 1px #526456; }
-        .payment-option input { margin-top: 4px; accent-color: #526456; }
-        .payment-option span { display: flex; flex-direction: column; gap: 4px; }
-        .payment-option small { color: #666; line-height: 1.3; font-size: 0.82rem; }
-        
-        .transfer-box { margin-top: 15px; padding: 16px; border: 1px dashed #526456; border-radius: 8px; background: #f8fbf8; display: grid; grid-template-columns: 1fr 190px; gap: 14px; align-items: center; }
-        .transfer-box[hidden] { display: none !important; }
-        .transfer-info p { margin-top: 6px; overflow-wrap: anywhere; }
-        .transfer-qr { width: 100%; max-width: 190px; border: 1px solid #ddd; background: #fff; border-radius: 6px; }
-        .transfer-note { grid-column: 1/-1; color: #666; font-size: .88rem; border-top: 1px solid #e2e8e3; padding-top: 10px; margin-top: 8px; }
+.payment-option {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 14px;
+    border: 1px solid #d5ddd6;
+    border-radius: 7px;
+    cursor: pointer;
+    background: #ffffff;
+}
 
-        .cod-box { margin-top: 15px; padding: 15px; border: 1px dashed #d93838; border-radius: 8px; background: #fff8f8; color: #8a1f1f; font-size: 0.92rem; line-height: 1.5; }
-        .cod-box[hidden] { display: none !important; }
+.payment-option:has(input:checked) {
+    border-color: #526456;
+    background: #f3f7f3;
+    box-shadow: 0 0 0 1px #526456;
+}
 
-        @media(max-width: 768px) {
-            .payment-options { grid-template-columns: 1fr; }
-            .transfer-box { grid-template-columns: 1fr; }
-            .transfer-qr { margin: 0 auto; max-width: 220px; }
-        }
+.payment-option input {
+    margin-top: 4px;
+    accent-color: #526456;
+}
 
-        .btn-submit-order { background-color: #d93838; color: white; border: none; padding: 15px 30px; font-size: 1.1rem; font-weight: bold; border-radius: 4px; cursor: pointer; width: 100%; margin-top: 20px; transition: background 0.2s; }
-        .btn-submit-order:hover { background-color: #b82828; }
+.payment-option span {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
 
-        footer { background-color: #e0e1e0; color: #000; font-size: 0.9rem; line-height: 1.8; padding: 40px 0 20px 0; margin-top: 60px; }
-        .footer-container { max-width: 1200px; margin: 0 auto; padding: 0 20px; display: flex; flex-wrap: wrap; justify-content: space-between; }
-        .footer-col { flex: 1; min-width: 280px; margin-bottom: 30px; padding-right: 20px; }
-        .footer-col h3 { color: #000; font-size: 1.1rem; margin-bottom: 20px; text-transform: uppercase; }
-        .footer-col p { margin-bottom: 10px; }
-        .footer-links { list-style: none; padding: 0; margin: 0; }
-        .footer-links li { margin-bottom: 8px; }
-        .footer-links a { color: #000; text-decoration: none; }
-        .footer-links a:hover { color: #03692a; }
-        .footer-copyright { text-align: center; border-top: 1px solid #bab6b6; margin-top: 20px; padding-top: 20px; font-size: 0.8rem; color: #000; width: 100%; }
-        @media (max-width: 768px) {
-            .main-menu { flex-direction: column; padding: 0; }
-            .dropdown-menu { position: static; width: 100%; }
-            .footer-container { flex-direction: column; }
-            .footer-col { padding-right: 0; }
-            footer { display: none !important; }
-        }
-        @media (max-width: 768px) {
-            .main-menu, .banner, .footer, .menu-item, .banner-search, .vung-chua-2-box { display: none !important; }
-            .navbar-mobile { display: flex !important; justify-content: space-around; align-items: center; background: #526456; padding: 8px 5px; position: sticky; top: 0; z-index: 999; }
-            .navbar-mobile > a, .mobile-dropdown-btn { color: #ffffff; text-decoration: none; font-weight: bold; font-size: 14.5px; cursor: pointer; list-style: none; user-select: none; }
-            .mobile-dropdown-btn::-webkit-details-marker { display: none; }
-            .mobile-dropdown { position: relative; }
-            .mobile-dropdown-content { position: absolute; top: 100%; left: 0; background-color: #435247; min-width: 200px; box-shadow: 0px 8px 16px rgba(0,0,0,0.25); border-radius: 6px; margin-top: 8px; overflow: hidden; z-index: 1000; }
-            .mobile-dropdown-content a { color: #ffffff; padding: 10px 16px; text-decoration: none; display: block; font-size: 13.5px; font-weight: normal; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
-            .mobile-dropdown-content a:last-child { border-bottom: none; }
-            .mobile-dropdown-content a:active { background-color: #687b6c; }
-        }
-/*-------------------Thanh menu Mobile------------*/
-/* Mặc định ẩn trên PC */
-.mobile-search-bar {
-    display: none;
+.payment-option small {
+    color: #666666;
+    line-height: 1.3;
+    font-size: 0.82rem;
+}
+
+.transfer-box {
+    margin-top: 15px;
+    padding: 16px;
+    border: 1px dashed #526456;
+    border-radius: 8px;
+    background: #f8fbf8;
+    display: grid;
+    grid-template-columns: 1fr 190px;
+    gap: 14px;
+    align-items: center;
+}
+
+.transfer-box[hidden] {
+    display: none !important;
+}
+
+.transfer-info p {
+    margin-top: 6px;
+    overflow-wrap: anywhere;
+}
+
+.transfer-qr {
+    width: 100%;
+    max-width: 190px;
+    border: 1px solid #dddddd;
+    background: #ffffff;
+    border-radius: 6px;
+}
+
+.transfer-note {
+    grid-column: 1 / -1;
+    color: #666666;
+    font-size: 0.88rem;
+    border-top: 1px solid #e2e8e3;
+    padding-top: 10px;
+    margin-top: 8px;
+}
+
+.cod-box {
+    margin-top: 15px;
+    padding: 15px;
+    border: 1px dashed #d93838;
+    border-radius: 8px;
+    background: #fff8f8;
+    color: #8a1f1f;
+    font-size: 0.92rem;
+    line-height: 1.5;
+}
+
+.cod-box[hidden] {
+    display: none !important;
 }
 
 @media (max-width: 768px) {
-    .mobile-search-bar {
-        display: block;
-        padding: 8px 15px 4px 15px;
-        max-width: 1200px;
+    .payment-options {
+        grid-template-columns: 1fr;
+    }
+
+    .transfer-box {
+        grid-template-columns: 1fr;
+    }
+
+    .transfer-qr {
         margin: 0 auto;
-    }
-
-    .mobile-search-bar form {
-        display: flex;
-        align-items: center;
-        width: 100%;
-        height: 40px;
-        background: #ffffff;
-        border: 1px solid #d8c4bc;
-        border-radius: 22px;
-        overflow: hidden;
-        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
-    }
-
-    .mobile-search-bar input {
-        flex: 1;
-        min-width: 0;
-        height: 100%;
-        padding: 0 14px;
-        border: none;
-        outline: none;
-        background: transparent;
-        color: #333;
-        font-size: 14px;
-    }
-
-    .mobile-search-bar button {
-        height: 100%;
-        padding: 0 14px;
-        border: none;
-        background: #526456;
-        color: #ffffff;
-        cursor: pointer;
-        font-size: 15px;
+        max-width: 220px;
     }
 }
-    </style>
+
+.btn-submit-order {
+    background-color: #d93838;
+    color: #ffffff;
+    border: none;
+    padding: 15px 30px;
+    font-size: 1.1rem;
+    font-weight: bold;
+    border-radius: 4px;
+    cursor: pointer;
+    width: 100%;
+    margin-top: 20px;
+    transition: background 0.2s;
+}
+
+.btn-submit-order:hover {
+    background-color: #b82828;
+}
+
+</style>
 </head>
 <body>
 
@@ -230,13 +367,14 @@
         </div>
     </div>
 
-    <nav class="navbar">
+      <nav class="navbar">
         <ul class="main-menu">
             <li class="menu-item"><a href="index.html">Trang Chủ</a></li>
             <li class="menu-item"><a href="gioi-thieu.html">Giới Thiệu</a></li>
             <li class="menu-item">
-                <a href="thiepcuoi-docquyen.html">Mẫu Thiệp Cưới ▾</a>
+                <a href="mau-thiep-cuoi.html">Mẫu Thiệp Cưới ▾</a>
                 <ul class="dropdown-menu">
+                    <li><a href="thiepcuoi-kts-dq-06.html">Thiệp Cưới KTS DQ-06</a></li>
                     <li><a href="thiepcuoi-hiendai.html">Thiệp Cưới Hiện Đại</a></li>
                     <li><a href="thiepcuoi-truyenthong.html">Thiệp Cưới Truyền Thống</a></li>
                     <li><a href="thiepcuoi-docquyen.html">Thiệp Cưới Độc Quyền KTS</a></li>
@@ -244,7 +382,7 @@
                 </ul>
             </li>
             <li class="menu-item">
-                <a href="thiep-tangia.html">Thiệp Mời ▾</a>
+                <a href="mau-thiep-moi.html">Thiệp Mời ▾</a>
                 <ul class="dropdown-menu">
                     <li><a href="thiep-tangia.html">Thiệp Tân Gia</a></li>
                     <li><a href="thiep-sinhnhat.html">Thiệp Sinh Nhật</a></li>
@@ -297,13 +435,22 @@
                 <div class="grid-2">
                     <div class="form-group">
                         <label>Mẫu thiệp đã chọn:</label>
-                        <input type="text" id="orderTemplate" name="Mau_Thiep" readonly>
+                        <div class="template-selected-inline">
+                            <div class="template-inline-thumb-box" id="orderThumbBox">
+                                <img id="orderThumbImg" alt="Ảnh thumb mẫu thiệp" style="display:none;">
+                                <span id="orderThumbPlaceholder" class="template-inline-placeholder">Không có ảnh</span>
+                            </div>
+                            <input type="text" id="orderTemplate" name="Mau_Thiep" readonly>
+                        </div>
+                        <div id="orderThumbStatus" class="template-thumb-status">Chưa có ảnh thumb cho mẫu này</div>
+                        <input type="hidden" id="orderThumbInput" name="Thumb_Mau_Thiep" value="">
                     </div>
                     <div class="form-group">
                         <label>Đơn giá (1 chiếc):</label>
                         <input type="text" id="orderPrice" name="Don_Gia" readonly>
                     </div>
                 </div>
+
                 <div class="grid-2">
                     <div class="form-group">
                         <label>Số lượng thiệp cần in (cái):</label>
@@ -468,7 +615,7 @@
                 <div class="form-group"><label for="invitationNotes">Ghi chú / yêu cầu thêm (nếu có):</label><textarea id="invitationNotes" name="Ghi_Chu_Thiep" rows="3" placeholder="Ví dụ: In chữ màu đỏ..." style="resize:vertical;line-height:1.6"></textarea></div>
             </div>
 
-            <!-- PHẦN HÌNH THỨC THANH TOÁN THEO GIẢI PHÁP A -->
+            <!-- PHẦN HÌNH THỨC THANH TOÁN -->
             <div class="form-section" id="paymentSection">
               <h3>5. Hình Thức Thanh Toán</h3>
               <div class="payment-options">
@@ -486,7 +633,6 @@
                 </label>
               </div>
 
-              <!-- BOX KHUNG CHUYỂN KHOẢN (TỰ ĐỘNG CẬP NHẬT THEO CỌC 50% HOẶC 100%) -->
               <div id="transferDetails" class="transfer-box">
                 <div class="transfer-info">
                   <strong>Thông tin chuyển khoản (<span id="payTypeTitle">Đặt cọc 50%</span>)</strong>
@@ -504,11 +650,8 @@
                 📲 <b>Xác nhận đơn hàng nhanh chóng:</b>
                 <br>Sau khi hoàn tất chuyển khoản, Quý khách vui lòng <b>chụp màn hình giao dịch</b> và gửi qua Zalo <b>077 3060 379 (Thiệp cưới Ngọc Thương)</b> để xưởng xác nhận và tiến hành lên mẫu thiết kế nhanh nhất!
                 </div>
-                </div>
-             
-              
+              </div>
 
-              <!-- BOX THÔNG BÁO CHO THU COD 100% -->
               <div id="codDetails" class="cod-box" hidden>
                 📌 <b>Lưu ý đơn hàng Thanh toán khi nhận hàng (COD):</b> Vì thiệp cưới là sản phẩm in ấn nội dung riêng, nhà in sẽ liên hệ trực tiếp qua SĐT/Zalo của Quý khách để duyệt thiết kế trước khi đưa vào sản xuất.
               </div>
@@ -538,8 +681,8 @@
             <div class="footer-col">
                 <h3>🔗 CHÍNH SÁCH DỊCH VỤ</h3>
                 <ul class="footer-links">
-                    <li><a href="huong-dan-dat-thiep.html"target="_blank" rel="noopener noreferrer">▶ Hướng dẫn đặt thiệp</a></li>
-                    <li><a href="huong-dan-viet-thiep.html"target="_blank" rel="noopener noreferrer">▶ Hướng dẫn viết thiệp cưới</a></li>
+                    <li><a href="huong-dan-dat-thiep.html" target="_blank" rel="noopener noreferrer">▶ Hướng dẫn đặt thiệp</a></li>
+                    <li><a href="huong-dan-viet-thiep.html" target="_blank" rel="noopener noreferrer">▶ Hướng dẫn viết thiệp cưới</a></li>
                     <li><a href="#">▶ Giao hàng tận nơi toàn quốc</a></li>
                 </ul>
             </div>
@@ -552,7 +695,7 @@
     <!-- FOOTER MOBILE -->
     <div class="footer-mobile">
         <h4>THIỆP CƯỚI NGỌC THƯƠNG</h4>
-        <p>📍 135, Tổ 6, Ấp 8, Xuân Đông,Tp. Đồng Nai</p>
+        <p>📍 135, Tổ 6, Ấp 8, Xuân Đông, Tp. Đồng Nai</p>
         <div class="footer-mobile-actions">
             <a href="tel:0773060379">📞 Gọi Ngay</a>
             <a href="https://zalo.me/0773060379" target="_blank">💬 Nhắn Zalo</a>
@@ -562,42 +705,453 @@
         </div>
     </div>
 
+    <!-- Dữ liệu danh mục mẫu sẽ được nạp động nếu có mặt trong thư mục -->
+
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
     <script>
         var baseSinglePrice = 0;
         const PAYMENT_BANK = { bankId: "STB", bankName: "Sacombank", accountNumber: "050160157019", accountName: "LÊ MINH THÔNG" };
 
-function handleWeddingTypeChange() {
-    const weddingType = document.getElementById("weddingType").value;
-    const familyGrid = document.getElementById("familyGridContainer");
-    const colGroom = document.getElementById("colGroom");
-    const colBride = document.getElementById("colBride");
+        function removeVietnameseDiacritics(str) {
+            return String(str ?? "")
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .replace(/đ/g, "d")
+                .replace(/Đ/g, "D");
+        }
 
-    const coupleGrid = document.getElementById("coupleGridContainer");
-    const groupGroom = document.getElementById("groupGroom");
-    const groupBride = document.getElementById("groupBride");
+        function normalizeLookupKey(value) {
+            return removeVietnameseDiacritics(String(value ?? ""))
+                .trim()
+                .replace(/\s+/g, " ")
+                .toLowerCase();
+        }
 
-    if (weddingType === "LỄ VU QUY (Nhà gái)") {
-        if (familyGrid && colBride && colGroom) {
-            familyGrid.appendChild(colBride);
-            familyGrid.appendChild(colGroom);
+        function extractThumbFromItem(item) {
+            if (!item || typeof item !== "object") return "";
+            const direct = item.image || item.img || item.thumb || item.thumb_url || item.hinh_mau || item.hinh_anh || item.cover || item.thumbnail || "";
+            if (typeof direct === "string" && direct.trim()) return direct.trim();
+            if (Array.isArray(item.images)) {
+                const firstArr = item.images.find(u => typeof u === "string" && u.trim());
+                if (firstArr) return firstArr.trim();
+            }
+            return "";
         }
-        if (coupleGrid && groupBride && groupGroom) {
-            coupleGrid.appendChild(groupBride);
-            coupleGrid.appendChild(groupGroom);
+
+        function buildThumbLookupMap() {
+            const map = new Map();
+            const visited = new Set();
+
+            function addKey(rawKey, thumbUrl) {
+                const k = normalizeLookupKey(rawKey);
+                if (k && thumbUrl && !map.has(k)) {
+                    map.set(k, thumbUrl);
+                }
+            }
+
+            function scan(node) {
+                if (!node || typeof node !== "object" || visited.has(node)) return;
+                visited.add(node);
+
+                if (Array.isArray(node)) {
+                    node.forEach(item => scan(item));
+                    return;
+                }
+
+                const thumb = extractThumbFromItem(node);
+                if (thumb) {
+                    const title = node.name || node.title || node.mau_thiep || node.ten_mau || node.ten_san_pham || "";
+                    const code = node.code || node.id || node.ma_sp || node.ma_mau || "";
+                    if (typeof title === "string" && title.trim()) {
+                        addKey(title, thumb);
+                        // Hỗ trợ dò cả khi tên mẫu được nối mã hoặc tiền tố như "Mẫu thiệp kỹ thuật số HHY-KTS-9102"
+                        const codeMatch = title.match(/[A-Z]{2,}(?:[-_][A-Z0-9]+)+/i);
+                        if (codeMatch) addKey(codeMatch[0], thumb);
+                    }
+                    if (typeof code === "string" && code.trim()) {
+                        addKey(code, thumb);
+                        if (typeof title === "string" && title.trim()) {
+                            addKey(title + " " + code, thumb);
+                            addKey(code + " " + title, thumb);
+                        }
+                    }
+                }
+
+                Object.values(node).forEach(val => {
+                    if (val && typeof val === "object") scan(val);
+                });
+            }
+
+            const skipKeys = new Set(["window", "self", "globalThis", "document", "location", "navigator", "history", "firebase", "db", "console", "localStorage", "sessionStorage"]);
+            Object.keys(window).forEach(key => {
+                if (skipKeys.has(key)) return;
+                try {
+                    const val = window[key];
+                    if (val && typeof val === "object") scan(val);
+                } catch (_) {}
+            });
+
+            // Quét thêm cả các biến const/let toàn cục nếu có trong script (trình duyệt để ở lexical global)
+            const globalNames = [
+                "conggiaoProducts", "docQuyenProducts", "dq25Products",
+                "hienDaiProducts", "sinhnhatProducts", "tangiaProducts",
+                "tabProductsData", "truyenthongProducts",
+                "congGiaoProducts", "docquyenProducts", "hiendaiProducts",
+                "sinhNhatProducts", "tanGiaProducts", "truyenThongProducts",
+                "taoOnProducts", "taonProducts", "thiepOnlineProducts",
+                "productsData", "danhSachThiep"
+            ];
+            globalNames.forEach(gName => {
+                try {
+                    const val = eval("typeof " + gName + " !== 'undefined' ? " + gName + " : null");
+                    if (val && typeof val === "object") scan(val);
+                } catch (_) {}
+            });
+
+            return map;
         }
-    } else {
-        if (familyGrid && colGroom && colBride) {
-            familyGrid.appendChild(colGroom);
-            familyGrid.appendChild(colBride);
+
+        let THUMB_LOOKUP_MAP = buildThumbLookupMap();
+
+        function extractCodesFromText(text) {
+            const raw = String(text ?? "");
+            const matches = raw.match(/[A-Z]{2,}(?:[-_][A-Z0-9]+)+/gi) || [];
+            return [...new Set(matches.map(m => normalizeLookupKey(m)).filter(Boolean))];
         }
-        if (coupleGrid && groupGroom && groupBride) {
-            coupleGrid.appendChild(groupGroom);
-            coupleGrid.appendChild(groupBride);
+
+ function getStorageThumbCandidate(templateName) {
+    const targetKey = normalizeLookupKey(templateName);
+    const targetCodes = extractCodesFromText(templateName);
+    if (!targetKey && !targetCodes.length) return "";
+
+    const jsonKeys = ["selectedTemplateData", "selectedOrderTemplate", "selectedItem", "selectedProduct", "selectedMau"];
+    for (const jk of jsonKeys) {
+        const raw = localStorage.getItem(jk) || sessionStorage.getItem(jk);
+        if (!raw) continue;
+        try {
+            const parsed = JSON.parse(raw);
+            const thumb = extractThumbFromItem(parsed);
+            if (!thumb) continue;
+
+            const pName = normalizeLookupKey(parsed.name || parsed.title || parsed.mau_thiep || parsed.ten_mau || "");
+            const pCodes = extractCodesFromText(
+                (parsed.code || "") + " " + (parsed.ma_sp || "") + " " + (parsed.name || "") + " " + (parsed.title || "")
+            );
+
+            const codeMatch = targetCodes.some(c => pCodes.includes(c) || pName.includes(c));
+            const nameMatch = targetKey && pName && (pName === targetKey || pName.includes(targetKey) || targetKey.includes(pName));
+            if (codeMatch || nameMatch) return thumb;
+        } catch (_) {}
+    }
+
+    // Chỉ lấy clickProdImg nếu tên/mã sản phẩm click trước đó khớp với mẫu đang đặt
+    const clickImg = (localStorage.getItem("clickProdImg") || "").trim();
+    const clickNameRaw = localStorage.getItem("clickProdName") || "";
+    const clickCodeRaw = localStorage.getItem("clickProdCode") || "";
+    const clickNorm = normalizeLookupKey(clickNameRaw);
+    const clickCodes = extractCodesFromText(clickNameRaw + " " + clickCodeRaw);
+
+    if (clickImg) {
+        const hitCode = targetCodes.some(c => clickCodes.includes(c) || clickNorm.includes(c));
+        const hitName = targetKey && clickNorm && (clickNorm === targetKey || clickNorm.includes(targetKey) || targetKey.includes(clickNorm));
+        if (hitCode || hitName) return clickImg;
+    }
+
+    return "";
+}
+
+function resolveSelectedThumb(templateName) {
+    // 1. Tra cứu trực tiếp từ dữ liệu .js (như truyenthongProducts, hienDaiProducts...) theo tên/mã trước
+    const key = normalizeLookupKey(templateName);
+    if (key && THUMB_LOOKUP_MAP.has(key)) {
+        return THUMB_LOOKUP_MAP.get(key);
+    }
+
+    const codes = extractCodesFromText(templateName);
+    for (const codeKey of codes) {
+        if (THUMB_LOOKUP_MAP.has(codeKey)) {
+            return THUMB_LOOKUP_MAP.get(codeKey);
         }
     }
+
+    if (key) {
+        for (const [mapKey, mapThumb] of THUMB_LOOKUP_MAP.entries()) {
+            if (mapKey.length >= 4 && (key.includes(mapKey) || mapKey.includes(key))) {
+                return mapThumb;
+            }
+        }
+        for (const codeKey of codes) {
+            for (const [mapKey, mapThumb] of THUMB_LOOKUP_MAP.entries()) {
+                if (mapKey.includes(codeKey)) {
+                    return mapThumb;
+                }
+            }
+        }
+    }
+
+    // 2. Nếu map chưa có thì mới dò đối chiếu từ storage theo đúng tên/mã
+    const fromStorage = getStorageThumbCandidate(templateName);
+    if (fromStorage) return fromStorage;
+
+    return "";
 }
+
+        function resolveSelectedThumb(templateName) {
+            const fromStorage = getStorageThumbCandidate(templateName);
+            if (fromStorage) return fromStorage;
+
+            const key = normalizeLookupKey(templateName);
+            if (key && THUMB_LOOKUP_MAP.has(key)) {
+                return THUMB_LOOKUP_MAP.get(key);
+            }
+
+            const codes = extractCodesFromText(templateName);
+            for (const codeKey of codes) {
+                if (THUMB_LOOKUP_MAP.has(codeKey)) {
+                    return THUMB_LOOKUP_MAP.get(codeKey);
+                }
+            }
+
+            if (key) {
+                for (const [mapKey, mapThumb] of THUMB_LOOKUP_MAP.entries()) {
+                    if (mapKey.length >= 4 && (key.includes(mapKey) || mapKey.includes(key))) {
+                        return mapThumb;
+                    }
+                }
+                for (const codeKey of codes) {
+                    for (const [mapKey, mapThumb] of THUMB_LOOKUP_MAP.entries()) {
+                        if (mapKey.includes(codeKey)) {
+                            return mapThumb;
+                        }
+                    }
+                }
+            }
+
+            return "";
+        }
+
+        async function fetchThumbFromFirestore(templateName) {
+            if (!templateName || templateName === "Chưa chọn mẫu") return "";
+            if (typeof db === "undefined" || !db || typeof db.collection !== "function") return "";
+
+            const targetKey = normalizeLookupKey(templateName);
+            const codes = extractCodesFromText(templateName);
+            const collectionsToTry = [
+                "products", "san_pham", "sanpham", "mau_thiep", "mauthiep",
+                "templates", "invitations", "items", "catalog"
+            ];
+
+            for (const colName of collectionsToTry) {
+                try {
+                    const snap = await db.collection(colName).limit(200).get();
+                    if (!snap || snap.empty) continue;
+                    for (const doc of snap.docs) {
+                        const data = doc.data() || {};
+                        const thumb = extractThumbFromItem(data);
+                        if (!thumb) continue;
+
+                        const candidates = [
+                            data.name, data.title, data.mau_thiep, data.ten_mau,
+                            data.ten_san_pham, data.code, data.ma_sp, data.ma_mau, doc.id
+                        ].map(normalizeLookupKey).filter(Boolean);
+
+                        const matched = candidates.some(c =>
+                            c === targetKey ||
+                            (c.length >= 4 && (targetKey.includes(c) || c.includes(targetKey))) ||
+                            codes.some(code => c.includes(code))
+                        );
+
+                        if (matched) {
+                            const k = normalizeLookupKey(templateName);
+                            if (k) THUMB_LOOKUP_MAP.set(k, thumb);
+                            return thumb;
+                        }
+                    }
+                } catch (_) {}
+            }
+            return "";
+        }
+
+        function loadCandidateDataScripts(callback) {
+            const candidateFiles = [
+                "data-trangchu.js",
+                "data-hiendai.js",
+                "data-truyenthong.js",
+                "data-docquyen.js",
+                "data-dq25.js",
+                "data-tangia.js",
+                "data-sinhnhat.js",
+                "data-conggiao.js",
+                "data-congiao.js",
+                "data-taon.js",
+                "san-pham/data-trangchu.js",
+                "san-pham/data-hiendai.js",
+                "san-pham/data-truyenthong.js",
+                "san-pham/data-docquyen.js",
+                "san-pham/data-dq25.js",
+                "san-pham/data-tangia.js",
+                "san-pham/data-sinhnhat.js",
+                "san-pham/data-conggiao.js",
+                "san-pham/data-congiao.js",
+                "san-pham/data-taon.js",
+                "data-thiepcuoi.js",
+                "data-sanpham.js",
+                "data-mau.js",
+                "data-hhy.js"
+            ];
+            let pending = candidateFiles.length;
+            if (!pending) {
+                if (typeof callback === "function") callback();
+                return;
+            }
+            candidateFiles.forEach(file => {
+                if (document.querySelector('script[data-auto-thumb="' + file + '"]')) {
+                    if (--pending === 0 && typeof callback === "function") callback();
+                    return;
+                }
+                const s = document.createElement("script");
+                s.src = file;
+                s.async = true;
+                s.setAttribute("data-auto-thumb", file);
+                s.onload = () => {
+                    THUMB_LOOKUP_MAP = buildThumbLookupMap();
+                    if (typeof callback === "function") callback();
+                    if (--pending === 0 && typeof callback === "function") callback();
+                };
+                s.onerror = () => {
+                    if (--pending === 0 && typeof callback === "function") callback();
+                };
+                document.body.appendChild(s);
+            });
+        }
+
+        function applyThumbToDom(templateName, thumbUrl) {
+            const imgEl = document.getElementById("orderThumbImg");
+            const placeholderEl = document.getElementById("orderThumbPlaceholder");
+            const statusEl = document.getElementById("orderThumbStatus");
+            const hiddenInput = document.getElementById("orderThumbInput");
+
+            if (hiddenInput) hiddenInput.value = thumbUrl || "";
+            if (!imgEl || !statusEl) return;
+
+            if (!thumbUrl) {
+                imgEl.removeAttribute("src");
+                imgEl.style.display = "none";
+                if (placeholderEl) placeholderEl.style.display = "inline";
+                statusEl.textContent = templateName && templateName !== "Chưa chọn mẫu"
+                    ? "Chưa tìm thấy ảnh thumb cho mẫu: " + templateName
+                    : "Chưa có ảnh thumb cho mẫu này";
+                return;
+            }
+
+            imgEl.src = thumbUrl;
+            imgEl.style.display = "block";
+            if (placeholderEl) placeholderEl.style.display = "none";
+            statusEl.textContent = "" + (templateName || "Đã chọn");
+            imgEl.onerror = function() {
+                imgEl.style.display = "none";
+                if (placeholderEl) placeholderEl.style.display = "inline";
+                statusEl.textContent = "Không tải được ảnh thumb: " + thumbUrl;
+            };
+        }
+
+        async function scanHtmlPageForThumb(templateName, htmlUrl) {
+            if (!templateName || templateName === "Chưa chọn mẫu") return "";
+            if (window.location.protocol === "file:") return "";
+            try {
+                const res = await fetch(htmlUrl, { cache: "no-store" });
+                if (!res.ok) return "";
+                const htmlText = await res.text();
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(htmlText, "text/html");
+
+                const codes = extractCodesFromText(templateName);
+                const normTarget = normalizeLookupKey(templateName);
+
+                // Tìm các thẻ chứa mã hoặc tên mẫu, sau đó lấy ảnh gần nhất
+                const elements = Array.from(doc.querySelectorAll("*"));
+                for (const el of elements) {
+                    if (el.children.length > 6) continue;
+                    const txt = normalizeLookupKey(el.textContent || "");
+                    if (!txt) continue;
+                    const hit = (normTarget.length >= 4 && txt.includes(normTarget)) ||
+                                codes.some(c => c.length >= 3 && txt.includes(c));
+                    if (!hit) continue;
+
+                    const card = el.closest("a, article, li, .product, .card, .item, .box, div") || el.parentElement;
+                    if (!card) continue;
+                    const img = card.querySelector("img");
+                    if (img) {
+                        const rawSrc = img.getAttribute("src") || img.getAttribute("data-src") || "";
+                        if (rawSrc && !rawSrc.includes("logo") && !rawSrc.includes("banner")) {
+                            return rawSrc.trim();
+                        }
+                    }
+                }
+            } catch (_) {}
+            return "";
+        }
+
+        async function resolveThumbAsync(templateName) {
+            const syncThumb = resolveSelectedThumb(templateName);
+            if (syncThumb) return syncThumb;
+
+            const fsThumb = await fetchThumbFromFirestore(templateName);
+            if (fsThumb) return fsThumb;
+
+            const pages = ["index.html", "thiepcuoi-hiendai.html", "thiepcuoi-truyenthong.html", "thiepcuoi-docquyen.html", "thiepcuoi-dq-25.html", "thiep-tangia.html", "thiep-sinhnhat.html", "thiep-taon.html", "tim-kiem.html"];
+            for (const p of pages) {
+                const pageThumb = await scanHtmlPageForThumb(templateName, p);
+                if (pageThumb) {
+                    const k = normalizeLookupKey(templateName);
+                    if (k) THUMB_LOOKUP_MAP.set(k, pageThumb);
+                    return pageThumb;
+                }
+            }
+            return "";
+        }
+
+        function renderSelectedThumbPreview(templateName) {
+            const thumbUrl = resolveSelectedThumb(templateName);
+            applyThumbToDom(templateName, thumbUrl);
+            if (!thumbUrl && templateName && templateName !== "Chưa chọn mẫu") {
+                resolveThumbAsync(templateName).then(foundThumb => {
+                    if (foundThumb) applyThumbToDom(templateName, foundThumb);
+                });
+            }
+        }
+
+        function handleWeddingTypeChange() {
+            const weddingType = document.getElementById("weddingType").value;
+            const familyGrid = document.getElementById("familyGridContainer");
+            const colGroom = document.getElementById("colGroom");
+            const colBride = document.getElementById("colBride");
+
+            const coupleGrid = document.getElementById("coupleGridContainer");
+            const groupGroom = document.getElementById("groupGroom");
+            const groupBride = document.getElementById("groupBride");
+
+            if (weddingType === "LỄ VU QUY (Nhà gái)") {
+                if (familyGrid && colBride && colGroom) {
+                    familyGrid.appendChild(colBride);
+                    familyGrid.appendChild(colGroom);
+                }
+                if (coupleGrid && groupBride && groupGroom) {
+                    coupleGrid.appendChild(groupBride);
+                    coupleGrid.appendChild(groupGroom);
+                }
+            } else {
+                if (familyGrid && colGroom && colBride) {
+                    familyGrid.appendChild(colGroom);
+                    familyGrid.appendChild(colBride);
+                }
+                if (coupleGrid && groupGroom && groupBride) {
+                    coupleGrid.appendChild(groupGroom);
+                    coupleGrid.appendChild(groupBride);
+                }
+            }
+        }
 
         function handleQrSelectionChange() {
             const qrNo = document.getElementById("qrNo");
@@ -618,7 +1172,6 @@ function handleWeddingTypeChange() {
             calculateTotal();
         }
 
-        // LOGIC TÍNH TOÁN VÀ HIỂN THỊ THANH TOÁN 3 HÌNH THỨC
         function updatePaymentDetails() {
             const qty = parseInt(document.getElementById("orderQuantity").value) || 0;
             const currentPrice = getCurrentUnitPrice();
@@ -626,7 +1179,6 @@ function handleWeddingTypeChange() {
 
             const isDeposit = document.getElementById("payDeposit").checked;
             const isFull = document.getElementById("payFull").checked;
-            const isCOD = document.getElementById("payCOD").checked;
 
             const transferBox = document.getElementById("transferDetails");
             const codBox = document.getElementById("codDetails");
@@ -653,7 +1205,6 @@ function handleWeddingTypeChange() {
                 remainingAmountVal = 0;
                 document.getElementById("paymentMethodHidden").value = "Thanh toán 100%";
             } else {
-                // COD 100%
                 transferBox.hidden = true;
                 codBox.hidden = false;
                 transferAmountVal = 0;
@@ -669,7 +1220,6 @@ function handleWeddingTypeChange() {
             document.getElementById("paymentAmountHidden").value = transferText;
             document.getElementById("paymentRemainingHidden").value = remainingText;
 
-            // Tạo mã QR VietQR tự động dựa theo số tiền cần chuyển (Tiền cọc hoặc 100%)
             if ((isDeposit || isFull) && transferAmountVal > 0) {
                 const memo = "Thanh toan thiep Ngoc Thuong";
                 qr.src = "https://img.vietqr.io/image/" + encodeURIComponent(PAYMENT_BANK.bankId) + "-" +
@@ -714,8 +1264,12 @@ function handleWeddingTypeChange() {
             document.getElementById("orderTemplate").value = template;
             document.getElementById("orderPrice").value = priceStr;
             baseSinglePrice = parseInt(priceStr.replace(/[^0-9]/g, '')) || 0;
+            renderSelectedThumbPreview(template);
+            loadCandidateDataScripts(function() {
+                renderSelectedThumbPreview(template);
+            });
             calculateTotal();
-        }
+        };
 
         function getCurrentUnitPrice() {
             const sdYes = document.getElementById("sdYes");
@@ -739,15 +1293,16 @@ function handleWeddingTypeChange() {
         }
 
         const firebaseConfig = {
-            apiKey: "AIzaSyC3SZETmG1bdpfJLNeZ/z9JRym9f0CPBY0",
+            apiKey: "AIzaSyC35ZEtmGlbdpfJLNeZ7z9JRym9fDCPBY8",
             authDomain: "thiep-cuoi-quan-ly-don.firebaseapp.com",
             projectId: "thiep-cuoi-quan-ly-don",
+            storageBucket: "thiep-cuoi-quan-ly-don.firebasestorage.app",
             messagingSenderId: "1091752464136",
             appId: "1:1091752464136:web:bede3fe7abd640fd4ca6bd",
             measurementId: "G-2XYKN5GQKS"
         };
 
-        firebase.initializeApp(firebaseConfig);
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
         const db = firebase.firestore();
 
         async function saveOrderToSystem(event) {
@@ -763,11 +1318,15 @@ function handleWeddingTypeChange() {
             var brideTitle = document.getElementById("titleBride").value;
             var fullBride = rawBrideName ? (rawBrideName + " (" + brideTitle + ")") : "";
 
+            var templateValue = document.getElementById("orderTemplate").value;
+            var thumbValue = (document.getElementById("orderThumbInput") ? document.getElementById("orderThumbInput").value.trim() : "") || resolveSelectedThumb(templateValue);
+
             var orderData = {
                 id_don_hang: "DH" + Date.now(),
                 thoi_gian: new Date().toLocaleString('vi-VN'),
                 created_at: firebase.firestore.FieldValue.serverTimestamp(),
-                mau_thiep: document.getElementById("orderTemplate").value,
+                mau_thiep: templateValue,
+                thumb: thumbValue,
                 so_luong: parseInt(document.getElementById("orderQuantity").value) || 0,
                 don_gia: document.getElementById("orderPrice").value,
                 tong_tien: document.getElementById("orderTotal").innerText,
@@ -836,35 +1395,33 @@ function handleWeddingTypeChange() {
             }
         }
 
-                //----HÀM TÌM KIẾM-----
         document.addEventListener("DOMContentLoaded", function () {
-    const searchForm = document.getElementById("search-form");
-    const searchInput = document.getElementById("search-input");
-    const searchBtn = document.getElementById("search-btn");
+            const searchForm = document.getElementById("search-form");
+            const searchInput = document.getElementById("search-input");
+            const searchBtn = document.getElementById("search-btn");
 
-    function goSearch() {
-        if (!searchInput) return;
-        const code = searchInput.value.trim();
-        window.location.href = code
-            ? `tim-kiem.html?code=${encodeURIComponent(code)}`
-            : "tim-kiem.html";
-    }
+            function goSearch() {
+                if (!searchInput) return;
+                const code = searchInput.value.trim();
+                window.location.href = code
+                    ? `tim-kiem.html?code=${encodeURIComponent(code)}`
+                    : "tim-kiem.html";
+            }
 
-    if (searchForm) {
-        searchForm.addEventListener("submit", function (e) {
-            e.preventDefault();
-            goSearch();
+            if (searchForm) {
+                searchForm.addEventListener("submit", function (e) {
+                    e.preventDefault();
+                    goSearch();
+                });
+            }
+
+            if (searchBtn) {
+                searchBtn.addEventListener("click", function (e) {
+                    e.preventDefault();
+                    goSearch();
+                });
+            }
         });
-    }
-
-    if (searchBtn) {
-        searchBtn.addEventListener("click", function (e) {
-            e.preventDefault();
-            goSearch();
-        });
-    }
-});
-
     </script>
 </body>
 </html>

@@ -676,12 +676,12 @@
     </div>
 
     <!-- 2. THANH MENU HÀNG HÓA -->
-    <nav class="navbar">
+      <nav class="navbar">
         <ul class="main-menu">
             <li class="menu-item"><a href="index.html">Trang Chủ</a></li>
             <li class="menu-item"><a href="gioi-thieu.html">Giới Thiệu</a></li>
             <li class="menu-item">
-                <a href="thiepcuoi-docquyen.html">Mẫu Thiệp Cưới ▾</a>
+                <a href="mau-thiep-cuoi.html">Mẫu Thiệp Cưới ▾</a>
                 <ul class="dropdown-menu">
                     <li><a href="thiepcuoi-kts-dq-06.html">Thiệp Cưới KTS DQ-06</a></li>
                     <li><a href="thiepcuoi-hiendai.html">Thiệp Cưới Hiện Đại</a></li>
@@ -691,7 +691,7 @@
                 </ul>
             </li>
             <li class="menu-item">
-                <a href="thiep-tangia.html">Thiệp Mời ▾</a>
+                <a href="mau-thiep-moi.html">Thiệp Mời ▾</a>
                 <ul class="dropdown-menu">
                     <li><a href="thiep-tangia.html">Thiệp Tân Gia</a></li>
                     <li><a href="thiep-sinhnhat.html">Thiệp Sinh Nhật</a></li>
@@ -837,6 +837,17 @@
                 return productSources.flat();
             }
 
+            function getProductImages(item) {
+                if (!item) return [];
+                if (Array.isArray(item.images) && item.images.length > 0) {
+                    return item.images.filter(Boolean).slice(0, 4);
+                }
+                if (item.image) {
+                    return [item.image];
+                }
+                return [];
+            }
+
             const allProducts = getAllProducts();
             let filteredProducts = [...allProducts];
 
@@ -844,8 +855,8 @@
             const paginationList = document.getElementById("pagination-list");
             const summaryEl = document.getElementById("search-summary");
 
-            const bannerSearchForm = document.getElementById("banner-search-form");
-            const bannerSearchInput = document.getElementById("banner-search-input");
+            const searchForm = document.getElementById("search-form");
+            const searchInput = document.getElementById("search-input");
             const pageSearchForm = document.getElementById("page-search-form");
             const pageSearchInput = document.getElementById("page-search-input");
 
@@ -874,18 +885,27 @@
                     return;
                 }
 
-                productListContainer.innerHTML = list.map(item => `
-                    <div class="product_noibat_item" data-code="${escapeHtml(item.code)}" data-description="${escapeHtml(item.desc)}">
-                        <div class="pro-card">
-                            <a class="img_pro" href="${escapeHtml(item.detailUrl)}">
-                                <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}">
-                            </a>
-                            <span class="product_code_badge">Mã: ${escapeHtml(item.code)}</span>
-                            <h3><a href="${escapeHtml(item.detailUrl)}" class="text-split">${escapeHtml(item.name)}</a></h3>
-                            <div class="box_price_box"><strong>${escapeHtml(item.price)}</strong></div>
+                productListContainer.innerHTML = list.map(item => {
+                    const imgs = getProductImages(item);
+                    const cover = imgs[0] || item.image || "";
+                    const encodedImgs = encodeURIComponent(JSON.stringify(imgs));
+
+                    return `
+                        <div class="product_noibat_item"
+                             data-code="${escapeHtml(item.code)}"
+                             data-description="${escapeHtml(item.desc)}"
+                             data-images="${encodedImgs}">
+                            <div class="pro-card">
+                                <a class="img_pro" href="${escapeHtml(item.detailUrl)}">
+                                    <img src="${escapeHtml(cover)}" alt="${escapeHtml(item.name)}">
+                                </a>
+                                <span class="product_code_badge">Mã: ${escapeHtml(item.code)}</span>
+                                <h3><a href="${escapeHtml(item.detailUrl)}" class="text-split">${escapeHtml(item.name)}</a></h3>
+                                <div class="box_price_box"><strong>${escapeHtml(item.price)}</strong></div>
+                            </div>
                         </div>
-                    </div>
-                `).join('');
+                    `;
+                }).join('');
             }
 
             // 3. Phân trang
@@ -922,13 +942,13 @@
                 });
             }
 
-            // 4. Thực hiện lọc theo mã code & đồng bộ URL
+            // 4. Thực hiện lọc theo mã code / tên / mô tả & đồng bộ URL
             function executeSearch(rawKeyword, updateUrl = true) {
                 const keyword = (rawKeyword || "").trim();
                 const lowerKeyword = keyword.toLowerCase();
 
-                if (bannerSearchInput && bannerSearchInput.value !== keyword) {
-                    bannerSearchInput.value = keyword;
+                if (searchInput && searchInput.value !== keyword) {
+                    searchInput.value = keyword;
                 }
                 if (pageSearchInput && pageSearchInput.value !== keyword) {
                     pageSearchInput.value = keyword;
@@ -941,19 +961,16 @@
                     }
                 } else {
                     filteredProducts = allProducts.filter(item => {
-    const code = String(item.code || "").toLowerCase();
-    const name = String(item.name || "").toLowerCase();
-    const desc = String(item.desc || "").toLowerCase();
+                        const code = String(item.code || "").toLowerCase();
+                        const name = String(item.name || "").toLowerCase();
+                        const desc = String(item.desc || "").toLowerCase();
 
-    return (
-        code.includes(lowerKeyword) ||
-        name.includes(lowerKeyword) ||
-        desc.includes(lowerKeyword)
-    );
-});
-
-
-
+                        return (
+                            code.includes(lowerKeyword) ||
+                            name.includes(lowerKeyword) ||
+                            desc.includes(lowerKeyword)
+                        );
+                    });
 
                     if (summaryEl) {
                         summaryEl.innerHTML = `Tìm thấy <strong>${filteredProducts.length}</strong> mẫu thiệp cho mã "<strong>${escapeHtml(keyword)}</strong>".`;
@@ -975,7 +992,7 @@
             const initialCode = urlParams.get("code") || "";
             executeSearch(initialCode, false);
 
-            // 6. Gắn sự kiện cho cả 2 ô tìm kiếm (banner PC và thanh tìm trong trang)
+            // 6. Gắn sự kiện cho ô tìm kiếm trong trang và banner
             if (pageSearchForm && pageSearchInput) {
                 pageSearchForm.addEventListener("submit", function (e) {
                     e.preventDefault();
@@ -986,31 +1003,47 @@
                 });
             }
 
-            if (bannerSearchForm && bannerSearchInput) {
-                bannerSearchForm.addEventListener("submit", function (e) {
+            if (searchForm && searchInput) {
+                searchForm.addEventListener("submit", function (e) {
                     e.preventDefault();
-                    executeSearch(bannerSearchInput.value, true);
+                    executeSearch(searchInput.value, true);
                 });
             }
 
             // 7. Lưu LocalStorage khi click xem chi tiết sản phẩm
             document.body.addEventListener('click', function (e) {
                 const item = e.target.closest('.product_noibat_item');
-                if (item) {
-                    const nameEl = item.querySelector('.text-split');
-                    const priceEl = item.querySelector('.box_price_box strong');
-                    const imgEl = item.querySelector('img');
-                    if (!nameEl || !priceEl || !imgEl) return;
+                if (!item || !productListContainer || !productListContainer.contains(item)) return;
 
-                    localStorage.setItem('clickProdName', nameEl.innerText);
-                    localStorage.setItem('clickProdPrice', priceEl.innerText);
-                    localStorage.setItem('clickProdImg', imgEl.src);
-                    localStorage.setItem('clickProdDesc', item.getAttribute('data-description') || 'Chưa cập nhật');
-                    localStorage.setItem('clickProdCode', item.getAttribute('data-code') || '');
+                const nameEl = item.querySelector('.text-split');
+                const priceEl = item.querySelector('.box_price_box strong');
+                const imgEl = item.querySelector('img');
+                if (!nameEl || !priceEl || !imgEl) return;
+
+                let imagesArr = [];
+                const rawImgs = item.getAttribute('data-images');
+                if (rawImgs) {
+                    try {
+                        imagesArr = JSON.parse(decodeURIComponent(rawImgs));
+                    } catch (err) {
+                        imagesArr = [];
+                    }
                 }
+                if (!Array.isArray(imagesArr) || imagesArr.length === 0) {
+                    imagesArr = imgEl.src ? [imgEl.src] : [];
+                }
+                imagesArr = imagesArr.filter(Boolean).slice(0, 4);
+
+                localStorage.setItem('clickProdName', nameEl.innerText);
+                localStorage.setItem('clickProdPrice', priceEl.innerText);
+                localStorage.setItem('clickProdImg', imagesArr[0] || imgEl.src);
+                localStorage.setItem('clickProdImages', JSON.stringify(imagesArr));
+                localStorage.setItem('clickProdDesc', item.getAttribute('data-description') || 'Chưa cập nhật');
+                localStorage.setItem('clickProdCode', item.getAttribute('data-code') || '');
             });
         });
-           // 5. Chia sẻ Facebook & Zalo (lấy link hiện tại động)
+
+        // Chia sẻ Facebook & Zalo (lấy link hiện tại động)
         function chiaSeFacebook() {
             const url = encodeURIComponent(window.location.href);
             window.open("https://www.facebook.com/sharer/sharer.php?u=" + url, "_blank", "noopener,noreferrer");
