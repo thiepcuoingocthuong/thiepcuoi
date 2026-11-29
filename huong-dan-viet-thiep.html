@@ -5,563 +5,141 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Hướng Dẫn Cách Viết Thiệp Cưới</title>
     <link rel="icon" type="image/png" href="anh/logo.png">
-
+    <link rel="stylesheet" href="style/stylegiaodienchung.css">
     <style>
-        /* --- 1. CÀI ĐẶT CHUNG --- */
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Segoe UI', Arial, sans-serif;
-        }
-
-        body {
-            background-color: #f5f6f9;
-            color: #333;
-            line-height: 1.6;
-        }
-
-        /* --- 2. PHẦN BANNER --- */
-        .banner {
-            position: relative;
-            width: 100%;
-        }
-
-        .banner img {
-            display: block;
-            width: 100%;
-            height: auto;
-        }
-
-        .banner-content {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            width: 90%;
-            color: white;
-            text-align: center;
-        }
-
-        .banner-search {
-            position: absolute;
-            top: 50%;
-            right: 50px;
-            transform: translateY(-50%);
-            z-index: 10;
-        }
-
-        .banner-search form {
-            display: flex;
-            align-items: center;
-            width: 260px;
-            height: 40px;
-            background: #fff;
-            border: 1px solid #ead4cc;
-            border-radius: 25px;
-            overflow: hidden;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-        }
-
-        .banner-search input {
-            flex: 1;
-            min-width: 0;
-            height: 100%;
-            padding: 0 14px;
-            border: none;
-            outline: none;
-            background: transparent;
-            color: #333;
-            font-size: 14px;
-        }
-
-        .banner-search button {
-            height: 100%;
-            padding: 0 13px;
-            border: none;
-            background: #fff;
-            color: #333;
-            cursor: pointer;
-            font-size: 16px;
-        }
-
-        @media (max-width: 600px) {
-            .banner-search {
-                top: 8px;
-                right: 8px;
-            }
-            .banner-search form {
-                width: 190px;
-                height: 34px;
-            }
-        }
-
-        /* --- 3. THANH MENU NGANG --- */
-        .navbar {
-            background-color: #526456;
-            position: sticky;
-            top: 0;
-            z-index: 1000;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-        }
-
-        .main-menu {
-            list-style: none;
-            display: flex;
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 0 20px;
-        }
-
-        .menu-item {
-            position: relative;
-        }
-
-        .menu-item a {
-            display: block;
-            color: #e5e7eb;
-            text-decoration: none;
-            padding: 18px 22px;
-            font-weight: 500;
-            transition: all 0.3s;
-        }
-
-        .menu-item:hover > a {
-            background-color: #687b6c;
-            color: #ffffff;
-        }
-
-        .dropdown-menu {
-            list-style: none;
-            position: absolute;
-            top: 100%;
-            left: 0;
-            background-color: #526456;
-            min-width: 220px;
-            display: none;
-            box-shadow: 0px 8px 16px rgba(0,0,0,0.15);
-        }
-
-        .dropdown-menu a {
-            padding: 12px 20px;
-            font-size: 0.95rem;
-            border-bottom: 1px solid #1a3038;
-        }
-
-        .dropdown-menu a:hover {
-            background-color: #687b6c;
-            padding-left: 25px;
-        }
-
-        .menu-item:hover .dropdown-menu {
-            display: block;
-        }
-
-        /* --- 4. HIỂN THỊ TRÊN MOBILE --- */
-        .navbar-mobile,
-        .banner-mobile,
-        .footer-mobile {
-            display: none !important;
-        }
-
-        @media (max-width: 768px) {
-            .navbar,
-            .banner,
-            footer {
-                display: none !important;
-            }
-
-            .navbar-mobile {
-                display: flex !important;
-                justify-content: space-around;
-                background: #526456;
-                padding: 12px 5px;
-                position: sticky;
-                top: 0;
-                z-index: 999;
-            }
-            .navbar-mobile a {
-                color: #ffffff;
-                text-decoration: none;
-                font-weight: bold;
-                font-size: 14.5px;
-            }
-
-            .banner-mobile {
-                display: block !important;
-                width: 100%;
-                margin-bottom: 10px;
-            }
-            .banner-mobile img {
-                width: 100%;
-                height: auto;
-                display: block;
-            }
-        }
-
-        /* --- 5. NỘI DUNG BÀI VIẾT CHÍNH --- */
-        .bai-viet-container {
-            max-width: 900px;
-            margin: 30px auto;
-            background: #ffffff;
-            padding: 35px 40px;
-            border-radius: 8px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
-        }
-
-        .bai-viet-tieu-de {
-            font-size: 2rem;
-            color: #2c3e50;
-            margin-bottom: 15px;
-            line-height: 1.3;
-            text-align: center;
-        }
-
-        .bai-viet-meta {
-            text-align: center;
-            font-size: 0.9rem;
-            color: #777;
-            margin-bottom: 25px;
-            border-bottom: 1px solid #eee;
-            padding-bottom: 15px;
-        }
-
-        .bai-viet-tom-tat {
-            font-size: 1.05rem;
-            font-weight: bold;
-            color: #4a5568;
-            background-color: #f8fafc;
-            padding: 15px 20px;
-            border-left: 4px solid #526456;
-            margin-bottom: 25px;
-            border-radius: 0 6px 6px 0;
-        }
-
-        .bai-viet-noi-dung h2 {
-            color: #526456;
-            font-size: 1.4rem;
-            margin: 25px 0 12px 0;
-            border-bottom: 2px solid #e2e8f0;
-            padding-bottom: 5px;
-        }
-
-        .bai-viet-noi-dung h3 {
-            color: #2d3748;
-            font-size: 1.15rem;
-            margin: 18px 0 8px 0;
-        }
-
-        .bai-viet-noi-dung p {
-            margin-bottom: 15px;
-            text-align: justify;
-        }
-
-        .bai-viet-noi-dung ul, .bai-viet-noi-dung ol {
-            margin-left: 20px;
-            margin-bottom: 15px;
-        }
-
-        .bai-viet-noi-dung li {
-            margin-bottom: 8px;
-        }
-
-        /* MÔ TẢ VÀ KHUNG HÌNH ẢNH */
-        .khung-anh-bai-viet {
-            margin: 25px 0;
-            text-align: center;
-        }
-
-        .khung-anh-bai-viet img {
-            max-width: 100%;
-            height: auto;
-            border-radius: 6px;
-            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
-        }
-
-        .mo-ta-anh {
-            font-size: 0.88rem;
-            color: #666;
-            font-style: italic;
-            margin-top: 8px;
-            display: block;
-        }
-
-        .meo-ghi-chu {
-            background-color: #fff9db;
-            border-left: 4px solid #f59e0b;
-            padding: 12px 18px;
-            margin: 18px 0;
-            border-radius: 0 6px 6px 0;
-        }
-
-        @media (max-width: 768px) {
-            .bai-viet-container {
-                padding: 20px 15px;
-                margin: 10px;
-            }
-            .bai-viet-tieu-de {
-                font-size: 1.5rem;
-            }
-        }
-
-        /* --- 6. UTILITY BAR (LƯỢT XEM & CHIA SẺ) --- */
-        .vung-tien-ich-bai-viet {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin: 30px 0 15px 0;
-            padding-top: 15px;
-            border-top: 1px dashed #c8d6c9;
-            font-family: Arial, sans-serif;
-        }
-
-        .o-luot-xem {
-            font-size: 14px;
-            color: #555555;
-            font-weight: bold;
-        }
-        #so-luot-xem {
-            color: #115e07;
-        }
-
-        .nhom-nut-chia-se {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-size: 14px;
-            color: #333333;
-        }
-
-        .nut-cs {
-            border: none;
-            padding: 6px 12px;
-            border-radius: 4px;
-            color: #ffffff;
-            font-weight: bold;
-            font-size: 12.5px;
-            cursor: pointer;
-            transition: opacity 0.2s;
-        }
-        .nut-cs:hover {
-            opacity: 0.9;
-        }
-
-        .nut-fb { background-color: #1877f2; }
-        .nut-zalo { background-color: #0068ff; }
-
-        /* --- 7. FOOTER --- */
-        footer {
-            background-color: #e0e1e0;
-            color: #000;
-            font-size: 0.9rem;
-            line-height: 1.8;
-            padding: 40px 0 20px 0;
-            margin-top: 60px;
-        }
-
-        .footer-container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 0 20px;
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-        }
-
-        .footer-col {
-            flex: 1;
-            min-width: 280px;
-            margin-bottom: 30px;
-            padding-right: 20px;
-        }
-
-        .footer-col h3 {
-            color: #000;
-            font-size: 1.1rem;
-            margin-bottom: 20px;
-            text-transform: uppercase;
-        }
-
-        .footer-links { list-style: none; padding: 0; margin: 0; }
-        .footer-links li { margin-bottom: 8px; }
-        .footer-links a { color: #000; text-decoration: none; }
-        .footer-links a:hover { color: #03692a; }
-
-        .footer-copyright {
-            text-align: center;
-            border-top: 1px solid #bab6b6;
-            margin-top: 20px;
-            padding-top: 20px;
-            font-size: 0.8rem;
-            color: #000;
-            width: 100%;
-        }
-
-        .footer-mobile {
-            display: none !important;
-        }
-
-        @media (max-width: 768px) {
-            .footer-mobile {
-                display: block !important;
-                background: #526456;
-                color: #ffffff;
-                text-align: center;
-                padding: 25px 15px;
-                font-size: 13.5px;
-                line-height: 1.6;
-                margin-top: 30px;
-            }
-            .footer-mobile h4 {
-                color: #ffffff;
-                font-size: 15px;
-                margin-bottom: 10px;
-                text-transform: uppercase;
-            }
-            .footer-mobile p {
-                margin-bottom: 8px;
-            }
-            .footer-mobile-actions {
-                display: flex;
-                justify-content: center;
-                gap: 15px;
-                margin: 15px 0;
-            }
-            .footer-mobile-actions a {
-                background: #ffffff;
-                color: #526456;
-                padding: 8px 16px;
-                border-radius: 20px;
-                text-decoration: none;
-                font-weight: bold;
-                font-size: 13px;
-                box-shadow: 0 2px 5px rgba(0,0,0,0.2);
-            }
-            .footer-mobile-copy {
-                border-top: 1px solid rgba(255,255,255,0.1);
-                margin-top: 15px;
-                padding-top: 12px;
-                font-size: 12px;
-                color: #bbb;
-            }
-        }
-             @media (max-width: 768px) {
-    /* Giữ nguyên cấu trúc ẩn desktop */
-    .main-menu, .banner, .footer, .menu-item, .banner-search, .vung-chua-2-box { 
-        display: none !important; 
-    }
-
-    /* Thanh Menu Mobile Chính */
-    .navbar-mobile {
-        display: flex !important;
-        justify-content: space-around;
-        align-items: center;
-        background: #526456;
-        padding: 8px 5px;
-        position: sticky;
-        top: 0;
-        z-index: 999;
-    }
-
-    .navbar-mobile > a, 
-    .mobile-dropdown-btn {
-        color: #ffffff;
-        text-decoration: none;
-        font-weight: bold;
-        font-size: 14.5px;
-        cursor: pointer;
-        list-style: none; /* Xóa dấu mũi tên mặc định của summary */
-        user-select: none;
-    }
-
-    .mobile-dropdown-btn::-webkit-details-marker {
-        display: none; /* Xóa mũi tên mặc định trên Safari/Chrome */
-    }
-
-    /* Khung chứa Menu Con Xổ Xuống */
-    .mobile-dropdown {
-        position: relative;
-    }
-
-    .mobile-dropdown-content {
-        position: absolute;
-        top: 100%;
-        left: 0;
-        background-color: #435247; /* Tông màu tối hơn menu chính để phân biệt */
-        min-width: 200px;
-        box-shadow: 0px 8px 16px rgba(0,0,0,0.25);
-        border-radius: 6px;
-        margin-top: 8px;
-        overflow: hidden;
-        z-index: 1000;
-    }
-
-    .mobile-dropdown-content a {
-        color: #ffffff;
-        padding: 10px 16px;
-        text-decoration: none;
-        display: block;
-        font-size: 13.5px;
-        font-weight: normal;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    }
-
-    .mobile-dropdown-content a:last-child {
-        border-bottom: none;
-    }
-
-    .mobile-dropdown-content a:active {
-        background-color: #687b6c;
-    }
+       /* ==========================================================================
+   PHẦN RIÊNG: HƯỚNG DẪN ĐẶT THIỆP (huong-dan-dat-thiep.html)
+   ========================================================================== */
+.buoc-dat-thiep {
+    background: #f8fafc;
+    border-left: 4px solid #526456;
+    padding: 20px;
+    margin: 20px 0;
+    border-radius: 0 6px 6px 0;
 }
-/*-------------------Thanh menu Mobile------------*/
-/* Mặc định ẩn trên PC */
-.mobile-search-bar {
-    display: none;
+
+.buoc-dat-thiep h3 {
+    color: #526456;
+    margin-bottom: 10px;
+    font-size: 1.2rem;
+}
+
+.lien-he-ho-tro {
+    background: #fff9db;
+    padding: 20px;
+    border-radius: 6px;
+    text-align: center;
+    margin-top: 30px;
+    font-weight: bold;
+}
+
+/* ==========================================================================
+   PHẦN RIÊNG: HƯỚNG DẪN VIẾT THIỆP CƯỚI (huong-dan-viet-thiep.html)
+   ========================================================================== */
+.bai-viet-container {
+    max-width: 900px;
+    margin: 30px auto;
+    background: #ffffff;
+    padding: 35px 40px;
+    border-radius: 8px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+}
+
+.bai-viet-tieu-de {
+    font-size: 2rem;
+    color: #2c3e50;
+    margin-bottom: 15px;
+    line-height: 1.3;
+    text-align: center;
+}
+
+.bai-viet-meta {
+    text-align: center;
+    font-size: 0.9rem;
+    color: #777777;
+    margin-bottom: 25px;
+    border-bottom: 1px solid #eeeeee;
+    padding-bottom: 15px;
+}
+
+.bai-viet-tom-tat {
+    font-size: 1.05rem;
+    font-weight: bold;
+    color: #4a5568;
+    background-color: #f8fafc;
+    padding: 15px 20px;
+    border-left: 4px solid #526456;
+    margin-bottom: 25px;
+    border-radius: 0 6px 6px 0;
+}
+
+.bai-viet-noi-dung h2 {
+    color: #526456;
+    font-size: 1.4rem;
+    margin: 25px 0 12px 0;
+    border-bottom: 2px solid #e2e8f0;
+    padding-bottom: 5px;
+}
+
+.bai-viet-noi-dung h3 {
+    color: #2d3748;
+    font-size: 1.15rem;
+    margin: 18px 0 8px 0;
+}
+
+.bai-viet-noi-dung p {
+    margin-bottom: 15px;
+    text-align: justify;
+}
+
+.bai-viet-noi-dung ul,
+.bai-viet-noi-dung ol {
+    margin-left: 20px;
+    margin-bottom: 15px;
+}
+
+.bai-viet-noi-dung li {
+    margin-bottom: 8px;
+}
+
+.khung-anh-bai-viet {
+    margin: 25px 0;
+    text-align: center;
+}
+
+.khung-anh-bai-viet img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 6px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+}
+
+.mo-ta-anh {
+    font-size: 0.88rem;
+    color: #666666;
+    font-style: italic;
+    margin-top: 8px;
+    display: block;
+}
+
+.meo-ghi-chu {
+    background-color: #fff9db;
+    border-left: 4px solid #f59e0b;
+    padding: 12px 18px;
+    margin: 18px 0;
+    border-radius: 0 6px 6px 0;
 }
 
 @media (max-width: 768px) {
-    .mobile-search-bar {
-        display: block;
-        padding: 8px 15px 4px 15px;
-        max-width: 1200px;
-        margin: 0 auto;
+    .bai-viet-container {
+        padding: 20px 15px;
+        margin: 10px;
     }
 
-    .mobile-search-bar form {
-        display: flex;
-        align-items: center;
-        width: 100%;
-        height: 40px;
-        background: #ffffff;
-        border: 1px solid #d8c4bc;
-        border-radius: 22px;
-        overflow: hidden;
-        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    .bai-viet-tieu-de {
+        font-size: 1.5rem;
     }
-
-    .mobile-search-bar input {
-        flex: 1;
-        min-width: 0;
-        height: 100%;
-        padding: 0 14px;
-        border: none;
-        outline: none;
-        background: transparent;
-        color: #333;
-        font-size: 14px;
-    }
-
-    .mobile-search-bar button {
-        height: 100%;
-        padding: 0 14px;
-        border: none;
-        background: #526456;
-        color: #ffffff;
-        cursor: pointer;
-        font-size: 15px;
-    }
-}
+} 
     </style>
 </head>
 <body>
@@ -592,12 +170,12 @@
         </div>
     </div>
     <!-- 2. THANH MENU NGANG -->
-    <nav class="navbar">
+      <nav class="navbar">
         <ul class="main-menu">
             <li class="menu-item"><a href="index.html">Trang Chủ</a></li>
             <li class="menu-item"><a href="gioi-thieu.html">Giới Thiệu</a></li>
             <li class="menu-item">
-                <a href="thiepcuoi-docquyen.html">Mẫu Thiệp Cưới ▾</a>
+                <a href="mau-thiep-cuoi.html">Mẫu Thiệp Cưới ▾</a>
                 <ul class="dropdown-menu">
                     <li><a href="thiepcuoi-kts-dq-06.html">Thiệp Cưới KTS DQ-06</a></li>
                     <li><a href="thiepcuoi-hiendai.html">Thiệp Cưới Hiện Đại</a></li>
@@ -607,7 +185,7 @@
                 </ul>
             </li>
             <li class="menu-item">
-                <a href="thiep-tangia.html">Thiệp Mời ▾</a>
+                <a href="mau-thiep-moi.html">Thiệp Mời ▾</a>
                 <ul class="dropdown-menu">
                     <li><a href="thiep-tangia.html">Thiệp Tân Gia</a></li>
                     <li><a href="thiep-sinhnhat.html">Thiệp Sinh Nhật</a></li>
