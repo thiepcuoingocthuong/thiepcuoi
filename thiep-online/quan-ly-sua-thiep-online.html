@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ Thống Quản Trị Tổng - 32 Mẫu Thiệp Cưới</title>
+    <style>
+        :root {
+            --bg-header: #1e1e2e;
+            --bg-body: #f4f6f9;
+            --accent: #e11d48;
+            --accent-hover: #be123c;
+            --text-light: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: #334155;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden; /* Chống cuộn kép giữa trang chính và iframe */
+        }
+
+        /* THANH MENU ĐIỀU KHIỂN TRÊN CÙNG */
+        .master-navbar {
+            height: 60px;
+            background-color: var(--bg-header);
+            color: var(--text-light);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 100;
+            flex-shrink: 0;
+        }
+
+        .brand-area {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-icon {
+            background: var(--accent);
+            color: #fff;
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .brand-title {
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+        }
+
+        /* KHU VỰC MENU SỔ XUỐNG */
+        .control-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .control-area label {
+            font-size: 14px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .template-dropdown {
+            background-color: #0f172a;
+            color: #ffffff;
+            border: 1px solid var(--border);
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            min-width: 240px;
+            cursor: pointer;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .template-dropdown:focus,
+        .template-dropdown:hover {
+            border-color: var(--accent);
+        }
+
+        .btn-action {
+            background-color: rgba(255, 255, 255, 0.08);
+            color: var(--text-light);
+            border: 1px solid var(--border);
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+
+        .btn-action:hover {
+            background-color: var(--accent);
+            border-color: var(--accent);
+            color: #ffffff;
+        }
+
+        /* KHUNG HIỂN THỊ TRANG ADMIN CON BÊN DƯỚI */
+        .workspace-container {
+            flex: 1;
+            position: relative;
+            width: 100%;
+            height: calc(100vh - 60px);
+            background: #ffffff;
+        }
+
+        #admin-frame {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: block;
+        }
+
+        /* MÀN HÌNH CHỜ KHI CHƯA CHỌN MẪU */
+        .welcome-screen {
+            position: absolute;
+            inset: 0;
+            background: var(--bg-body);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px;
+            z-index: 10;
+        }
+
+        .welcome-card {
+            background: #ffffff;
+            padding: 36px 40px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.06);
+            max-width: 460px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .welcome-card h2 {
+            color: #1e293b;
+            font-size: 20px;
+            margin-bottom: 10px;
+        }
+
+        .welcome-card p {
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .btn-quick-start {
+            background-color: var(--accent);
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-quick-start:hover {
+            background-color: var(--accent-hover);
+        }
+
+        /* RESPONSIVE CHO MÀN HÌNH NHỎ */
+        @media (max-width: 768px) {
+            .master-navbar {
+                height: auto;
+                padding: 12px 16px;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+            }
+            .control-area {
+                justify-content: space-between;
+            }
+            .template-dropdown {
+                flex: 1;
+                min-width: 0;
+            }
+            .workspace-container {
+                height: calc(100vh - 105px);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- THANH MENU SỔ XUỐNG PHÍA TRÊN -->
+    <header class="master-navbar">
+        <div class="brand-area">
+            <div class="brand-icon">💍</div>
+            <div class="brand-title">QUẢN TRỊ MẪU THIỆP CƯỚI</div>
+        </div>
+
+        <div class="control-area">
+            <label for="mau-select">Chọn mẫu cần sửa:</label>
+            <select id="mau-select" class="template-dropdown" onchange="loadAdminPage(this.value)">
+                <option value="">-- Vui lòng chọn mẫu (01 - 32) --</option>
+                <!-- Danh sách 32 mẫu sẽ được tự động tạo bằng JS bên dưới -->
+            </select>
+
+            <button type="button" class="btn-action" id="btn-reload" onclick="reloadAdminFrame()" style="display: none;" title="Tải lại trang quản trị đang mở">
+                ↻ Tải lại
+            </button>
+
+            <a href="#" target="_blank" class="btn-action" id="btn-new-tab" style="display: none;" title="Mở trang admin này ở tab trình duyệt mới">
+                ↗ Mở tab riêng
+            </a>
+        </div>
+    </header>
+
+    <!-- KHUNG BÊN DƯỚI HIỂN THỊ TRANG ADMIN CỦA MẪU ĐƯỢC CHỌN -->
+    <main class="workspace-container">
+        <!-- Màn hình hướng dẫn ban đầu -->
+        <div class="welcome-screen" id="welcome-screen">
+            <div class="welcome-card">
+                <h2>Chào mừng đến Trang Quản Trị Tổng</h2>
+                <p>Chọn một mẫu thiệp từ <b>Mẫu 01</b> đến <b>Mẫu 32</b> ở thanh menu phía trên để mở giao diện chỉnh sửa tương ứng ngay tại đây.</p>
+                <button type="button" class="btn-quick-start" onclick="quickOpenFirst()">Mở nhanh Mẫu 01 (admin-mau-01.html)</button>
+            </div>
+        </div>
+
+        <!-- Khung nhúng trang admin-mau-XX.html -->
+        <iframe id="admin-frame" name="admin-frame" title="Giao diện quản trị mẫu thiệp"></iframe>
+    </main>
+
+    <script>
+        const TOTAL_TEMPLATES = 32;
+        const STORAGE_LAST_SELECTED = "master_admin_last_template";
+
+        const selectEl = document.getElementById("mau-select");
+        const iframeEl = document.getElementById("admin-frame");
+        const welcomeScreen = document.getElementById("welcome-screen");
+        const btnReload = document.getElementById("btn-reload");
+        const btnNewTab = document.getElementById("btn-new-tab");
+
+        // 1. Tự động tạo danh sách từ admin-mau-01.html đến admin-mau-32.html
+        function initDropdown() {
+            for (let i = 1; i <= TOTAL_TEMPLATES; i++) {
+                const num = String(i).padStart(2, "0"); // Định dạng 01, 02... 32
+                const fileName = `admin-mau-${num}.html`;
+                
+                const option = document.createElement("option");
+                option.value = fileName;
+                option.textContent = `Mẫu ${num} — (${fileName})`;
+                selectEl.appendChild(option);
+            }
+
+            // Tự động mở lại mẫu bạn đã chọn ở lần làm việc trước (nếu có)
+            const lastSelected = localStorage.getItem(STORAGE_LAST_SELECTED);
+            if (lastSelected) {
+                selectEl.value = lastSelected;
+                loadAdminPage(lastSelected);
+            }
+        }
+
+        // 2. Hàm nạp trang admin tương ứng vào khung bên dưới
+        function loadAdminPage(fileUrl) {
+            if (!fileUrl) {
+                // Nếu chọn lại dòng "-- Vui lòng chọn mẫu --" thì dọn iframe và hiện màn hình chờ
+                iframeEl.src = "about:blank";
+                welcomeScreen.style.display = "flex";
+                btnReload.style.display = "none";
+                btnNewTab.style.display = "none";
+                localStorage.removeItem(STORAGE_LAST_SELECTED);
+                return;
+            }
+
+            // Ẩn màn hình chào, nạp file mới vào iframe (tự động đóng trang cũ)
+            welcomeScreen.style.display = "none";
+            iframeEl.src = fileUrl;
+
+            // Cập nhật các nút phụ trợ
+            btnReload.style.display = "inline-flex";
+            btnNewTab.style.display = "inline-flex";
+            btnNewTab.href = fileUrl;
+
+            // Lưu ghi nhớ mẫu đang chọn
+            localStorage.setItem(STORAGE_LAST_SELECTED, fileUrl);
+        }
+
+        // 3. Các hàm hỗ trợ nút bấm
+        function reloadAdminFrame() {
+            if (selectEl.value) {
+                iframeEl.src = selectEl.value;
+            }
+        }
+
+        function quickOpenFirst() {
+            selectEl.value = "admin-mau-01.html";
+            loadAdminPage("admin-mau-01.html");
+        }
+
+        // Khởi chạy khi tải trang
+        initDropdown();
+    </script>
+</body>
+</html>
