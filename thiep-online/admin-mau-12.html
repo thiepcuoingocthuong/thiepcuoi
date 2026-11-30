@@ -324,7 +324,7 @@ fileInput.addEventListener("change", async () => {
 
     // Đặt public_id gọn theo mã khách hàng để dễ quản lý trên Cloudinary
     const customerSlug = getCustomerId().replace(/[^a-z0-9_-]/g, "") || "mac-dinh";
-    const folderPath = `thiep-cuoi/${customerSlug}`;
+    const folderPath = `thiep-cuoi/mau-12/${customerSlug}`;
 
     const formData = new FormData();
     formData.append("file", file);

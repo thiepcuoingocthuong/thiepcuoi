@@ -533,10 +533,34 @@
       }
     };
 
-    async function uploadSingleFileToCloudinary(file) {
+function getCloudinaryFolder() {
+      const rawId = document.getElementById("cardIdInput")?.value || "";
+      if (window.CloudinaryHelper) {
+        return window.CloudinaryHelper.buildWeddingFolder({
+          templateCode: "mau-27",
+          cardId: rawId
+        });
+      }
+      const cleanId = rawId.trim().toLowerCase().replace(/[^a-z0-9_-]/gi, "") || "mac-dinh";
+      return `thiep-cuoi/mau-27/${cleanId}`;
+    }
+
+    async function uploadSingleFileToCloudinary(file, folder) {
+      if (window.CloudinaryHelper) {
+        const res = await window.CloudinaryHelper.uploadFileToCloudinary(file, {
+          cloudName: CLOUDINARY_CLOUD_NAME,
+          uploadPreset: CLOUDINARY_UPLOAD_PRESET,
+          folder
+        });
+        return res.url;
+      }
+
       const formData = new FormData();
       formData.append("file", file);
       formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+      if (folder) {
+        formData.append("folder", folder);
+      }
 
       const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/auto/upload`, {
         method: "POST",
@@ -558,13 +582,14 @@
       const statusEl = document.getElementById(`status_${targetFieldId}`);
       const wrapEl = fileInput.closest(".upload-field-wrap");
       const buttons = wrapEl ? wrapEl.querySelectorAll("button") : [];
+      const folder = getCloudinaryFolder();
 
       buttons.forEach(btn => btn.disabled = true);
       try {
-        if (statusEl) statusEl.textContent = `⏳ Đang tải: ${file.name}...`;
-        const url = await uploadSingleFileToCloudinary(file);
+        if (statusEl) statusEl.textContent = `⏳ Đang tải vào ${folder}: ${file.name}...`;
+        const url = await uploadSingleFileToCloudinary(file, folder);
         if (targetEl) targetEl.value = url;
-        if (statusEl) statusEl.textContent = `✅ Đã lấy link: ${file.name} (nhớ bấm "Lưu Cấu Hình Thiệp Lên Firebase")`;
+        if (statusEl) statusEl.textContent = `✅ Đã lấy link (${folder}): ${file.name} (nhớ bấm "Lưu Cấu Hình Thiệp Lên Firebase")`;
       } catch (err) {
         if (statusEl) statusEl.textContent = `❌ Lỗi: ${err.message}`;
         alert(`Lỗi tải lên Cloudinary: ${err.message}`);
@@ -581,13 +606,14 @@
       const statusEl = document.getElementById("status_album_batch");
       const wrapEl = fileInput.closest(".upload-field-wrap");
       const buttons = wrapEl ? wrapEl.querySelectorAll("button") : [];
+      const folder = getCloudinaryFolder();
 
       buttons.forEach(btn => btn.disabled = true);
       try {
         const uploadedUrls = [];
         for (let i = 0; i < files.length; i++) {
-          if (statusEl) statusEl.textContent = `⏳ Đang tải (${i + 1}/${files.length}): ${files[i].name}...`;
-          const url = await uploadSingleFileToCloudinary(files[i]);
+          if (statusEl) statusEl.textContent = `⏳ Đang tải (${i + 1}/${files.length}) vào ${folder}: ${files[i].name}...`;
+          const url = await uploadSingleFileToCloudinary(files[i], folder);
           uploadedUrls.push(url);
         }
         if (targetEl && uploadedUrls.length) {
@@ -598,7 +624,7 @@
           targetEl.value = [...existingLines, ...uploadedUrls].join("\n");
         }
         if (statusEl) {
-          statusEl.textContent = `✅ Đã thêm ${uploadedUrls.length} ảnh vào album (nhớ bấm "Lưu Cấu Hình Thiệp Lên Firebase")`;
+          statusEl.textContent = `✅ Đã thêm ${uploadedUrls.length} ảnh vào ${folder} (nhớ bấm "Lưu Cấu Hình Thiệp Lên Firebase")`;
         }
       } catch (err) {
         if (statusEl) statusEl.textContent = `❌ Lỗi: ${err.message}`;

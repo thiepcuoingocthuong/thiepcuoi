@@ -530,7 +530,7 @@ Ba Đình, Hà Nội</textarea></div>
     </div>
   </div>
 
-  <script type="module">
+  <script type="module">//mau-31
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
       getFirestore, doc, getDoc, setDoc, collection, query, where, orderBy, onSnapshot, deleteDoc, serverTimestamp
@@ -616,7 +616,7 @@ Ba Đình, Hà Nội</textarea></div>
       const targetId = activeTargetId;
       const inputEl = document.getElementById(targetId);
       const triggerBtn = document.querySelector(`.btn-pick[data-target="${targetId}"]`);
-      const folder = `thiep-cuoi/mau-31/${getCardId().replace(/[^a-z0-9_-]/gi, "")}`;
+      const folder = `thiep-cuoi/mau-32/${getCardId().replace(/[^a-z0-9_-]/gi, "")}`;
 
       if (triggerBtn) triggerBtn.disabled = true;
       setUploadHint(targetId, `Đang tải "${file.name}" lên Cloudinary...`);

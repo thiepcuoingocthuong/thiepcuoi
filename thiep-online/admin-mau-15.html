@@ -226,47 +226,77 @@
         input.click();
       }
     }
-
-    async function uploadSingleFileToCloudinary(file) {
-      const formData = new FormData();
-      formData.append("file", file);
-      formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
-
-      const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/auto/upload`, {
-        method: "POST",
-        body: formData
-      });
-      const result = await res.json();
-      if (!res.ok) {
-        throw new Error(result.error?.message || "Tải file lên Cloudinary thất bại");
-      }
-      return result.secure_url;
+//------------------------------------------------------------------
+function getCloudinaryFolder() {
+        const cleanId = getCustomerId().replace(/[^a-z0-9_-]/gi, "") || "mac-dinh";
+        return `thiep-cuoi/mau-15/${cleanId}`;
     }
 
-    async function handleFileSelect(fileInput, targetFieldId) {
-      const files = Array.from(fileInput.files || []);
-      if (!files.length) return;
+    async function uploadSingleFileToCloudinary(file, folder) {
+        const formData = new FormData();
+        formData.append("file", file);
+        formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+        if (folder) {
+            formData.append("folder", folder);
+        }
 
-      const file = files[0];
-      const targetEl = document.getElementById(targetFieldId);
-      const statusEl = document.getElementById(`status_${targetFieldId}`);
-      const wrapEl = fileInput.closest(".upload-field-wrap");
-      const buttons = wrapEl ? wrapEl.querySelectorAll("button") : [];
-
-      buttons.forEach(btn => btn.disabled = true);
-      try {
-        if (statusEl) statusEl.textContent = `⏳ Đang tải: ${file.name}...`;
-        const url = await uploadSingleFileToCloudinary(file);
-        if (targetEl) targetEl.value = url;
-        if (statusEl) statusEl.textContent = `✅ Đã lấy link: ${file.name} (nhớ bấm "LƯU ĐỒNG BỘ THIỆP MẪU 15")`;
-      } catch (err) {
-        if (statusEl) statusEl.textContent = `❌ Lỗi: ${err.message}`;
-        alert(`Lỗi tải lên Cloudinary: ${err.message}`);
-      } finally {
-        buttons.forEach(btn => btn.disabled = false);
-      }
+        const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/auto/upload`, {
+            method: "POST",
+            body: formData
+        });
+        const result = await res.json();
+        if (!res.ok) {
+            throw new Error(result.error?.message || "Tải file lên Cloudinary thất bại");
+        }
+        return result.secure_url;
     }
 
+    async function handleFileSelect(fileInput, targetFieldId, isMultipleGallery) {
+        const files = Array.from(fileInput.files || []);
+        if (!files.length) return;
+
+        const targetEl = document.getElementById(targetFieldId);
+        const statusEl = document.getElementById(`status_${targetFieldId}`);
+        const groupEl = fileInput.closest(".form-group");
+        const buttons = groupEl ? groupEl.querySelectorAll("button") : [];
+        const folder = getCloudinaryFolder();
+
+        buttons.forEach(btn => btn.disabled = true);
+
+        try {
+            if (!isMultipleGallery) {
+                const file = files[0];
+                if (statusEl) statusEl.textContent = `⏳ Đang tải vào ${folder}: ${file.name}...`;
+                const url = await uploadSingleFileToCloudinary(file, folder);
+                if (targetEl) targetEl.value = url;
+                if (statusEl) statusEl.textContent = `✅ Đã lấy link (${folder}): ${file.name} (nhớ bấm "Lưu Thay Đổi")`;
+            } else {
+                const uploadedUrls = [];
+                for (let i = 0; i < files.length; i++) {
+                    if (statusEl) statusEl.textContent = `⏳ Đang tải (${i + 1}/${files.length}) vào ${folder}: ${files[i].name}...`;
+                    const url = await uploadSingleFileToCloudinary(files[i], folder);
+                    uploadedUrls.push(url);
+                }
+                if (targetEl) {
+                    const shouldReplace = document.getElementById("replaceGalleryMode")?.checked;
+                    if (shouldReplace) {
+                        targetEl.value = uploadedUrls.join("\n");
+                    } else {
+                        const existing = targetEl.value.trim();
+                        targetEl.value = existing ? `${existing}\n${uploadedUrls.join("\n")}` : uploadedUrls.join("\n");
+                    }
+                    updateGalleryCounter();
+                }
+                if (statusEl) statusEl.textContent = `✅ Đã cập nhật ${uploadedUrls.length} link ảnh vào ${folder} (nhớ bấm "Lưu Thay Đổi")`;
+            }
+        } catch (err) {
+            if (statusEl) statusEl.textContent = `❌ Lỗi: ${err.message}`;
+            alert(`Lỗi tải lên Cloudinary: ${err.message}`);
+        } finally {
+            buttons.forEach(btn => btn.disabled = false);
+        }
+    }
+//---------------------------------------------------------------------------
     async function handleAlbumBatchSelect(fileInput) {
       const files = Array.from(fileInput.files || []);
       if (!files.length) return;
