@@ -352,7 +352,7 @@
       <i class="fas fa-cloud-arrow-up mr-1.5 text-sky-700"></i>Tải nhạc lên Cloudinary & lưu link nhạc
     </p>
     <p class="text-stone-500 mt-0.5">
-      Tự động tải file nhạc lên thư mục <code class="bg-white px-1.5 py-0.5 rounded border">thiep-cuoi/nhac-nen</code> trên Cloudinary, lấy link & đồng bộ Firebase.
+      Tự động tải file nhạc lên thư mục <code class="bg-white px-1.5 py-0.5 rounded border">albumanh-nhacnen/nhac-nen</code> trên Cloudinary, lấy link & đồng bộ Firebase.
     </p>
   </div>
   <div class="flex items-center gap-2.5">
@@ -1377,7 +1377,7 @@
     const formData = new FormData();
     formData.append('file', file);
     formData.append('upload_preset', CLOUDINARY_CONFIG.uploadPreset);
-    formData.append('folder', `thiep-cuoi/${slugifyFolder(albumName)}`);
+    formData.append('folder', `albumanh-nhacnen/${slugifyFolder(albumName)}`);
 
     const res = await fetch(url, {
       method: 'POST',
@@ -1518,7 +1518,7 @@ async function uploadSingleFileToCloudinaryWithFolder(file, folderSlug, mediaTyp
   const formData = new FormData();
   formData.append('file', file);
   formData.append('upload_preset', CLOUDINARY_CONFIG.uploadPreset);
-  formData.append('folder', `thiep-cuoi/${folderSlug}`);
+  formData.append('folder', `albumanh-nhacnen/${folderSlug}`);
 
   const res = await fetch(url, {
     method: 'POST',
