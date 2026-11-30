@@ -290,7 +290,8 @@
       varName: "ktsdq06Products",
       defaultDetailUrl: "chi-tiet-kts-dq06.html",
       codePrefix: "KTSDQ-",
-      startNumber: 6181
+      startNumber: 6181,
+      folder: "mau-thiep-cuoi/thiep-DQ-06"
     },
     {
       id: "hiendai",
@@ -299,7 +300,8 @@
       varName: "hienDaiProducts",
       defaultDetailUrl: "chi-tiet-hien-dai.html",
       codePrefix: "HHY-",
-      startNumber: 6180
+      startNumber: 6180,
+      folder: "mau-thiep-cuoi/thiep-hien-dai"
     },
     {
       id: "truyenthong",
@@ -308,7 +310,8 @@
       varName: "truyenthongProducts",
       defaultDetailUrl: "chi-tiet-truyen-thong.html",
       codePrefix: "HD-",
-      startNumber: 1001
+      startNumber: 1001,
+      folder: "mau-thiep-cuoi/thiep-truyen-thong"
     },
     {
       id: "docquyen",
@@ -317,7 +320,8 @@
       varName: "docQuyenProducts",
       defaultDetailUrl: "chi-tiet-doc-quyen.html",
       codePrefix: "TT-",
-      startNumber: 1002
+      startNumber: 1002,
+      folder: "mau-thiep-cuoi/thiep-doc-quyen"
     },
     {
       id: "dq25",
@@ -327,6 +331,7 @@
       defaultDetailUrl: "chi-tiet-dq-25.html",
       codePrefix: "EK-",
       startNumber: 1003
+      ,folder: "mau-thiep-cuoi/thiep-DQ-25"
     },
     {
       id: "tangia",
@@ -335,7 +340,8 @@
       varName: "tangiaProducts",
       defaultDetailUrl: "chi-tiet-tan-gia.html",
       codePrefix: "HL-",
-      startNumber: 1004
+      startNumber: 1004,
+      folder: "mau-thiep-cuoi/thiep-tan-gia"
     },
     {
       id: "sinhnhat",
@@ -344,7 +350,8 @@
       varName: "sinhnhatProducts",
       defaultDetailUrl: "chi-tiet-sinh-nhat.html",
       codePrefix: "GR-",
-      startNumber: 1005
+      startNumber: 1005,
+      folder: "mau-thiep-cuoi/thiep-sinh-nhat"
     },
     {
       id: "conggiao",
@@ -353,7 +360,8 @@
       varName: "conggiaoProducts",
       defaultDetailUrl: "chi-tiet-ta-on.html",
       codePrefix: "IH-",
-      startNumber: 1006
+      startNumber: 1006,
+      folder: "mau-thiep-cuoi/thiep-cong-giao"
     }
   ];
 
@@ -765,14 +773,17 @@
 
     let uploadedCount = 0;
     const currentList = [...existing];
+//------------------------------------------------------------------------------------
+const folder = currentCat.folder || `san-pham/${currentCat.id}`;
 
     for (let i = 0; i < filesToUpload.length; i++) {
       els.uploadStatus.style.color = "#1565c0";
-      els.uploadStatus.textContent = `Đang tải ảnh ${i + 1}/${filesToUpload.length} lên Cloudinary...`;
+      els.uploadStatus.textContent = `Đang tải ảnh ${i + 1}/${filesToUpload.length} vào thư mục "${folder}"...`;
 
       const formData = new FormData();
       formData.append("file", filesToUpload[i]);
       formData.append("upload_preset", uploadPreset);
+      formData.append("folder", folder);
 
       try {
         const res = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
@@ -800,9 +811,9 @@
 
     els.fileInput.value = "";
     els.uploadStatus.style.color = "#1f7a4c";
-    els.uploadStatus.textContent = `Upload thành công ${uploadedCount} ảnh! Hiện có ${currentList.length}/4 ảnh.`;
+    els.uploadStatus.textContent = `Upload thành công ${uploadedCount} ảnh vào "${folder}"! Hiện có ${currentList.length}/4 ảnh.`;
   });
-
+//------------------------------------------------------------------------------------------------------------
   function buildJsFileContent() {
     const esc = (str) =>
       String(str ?? "")

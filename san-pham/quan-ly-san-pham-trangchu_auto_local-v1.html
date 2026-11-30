@@ -298,9 +298,10 @@
   ];
 
   const TABS = [
-    { key: "best-seller", label: "Tab 1: Bán chạy (best-seller)", prefix: "NT-2026", badge: "hot-badge" },
-    { key: "new-arrival", label: "Tab 2: Hàng mới (new-arrival)", prefix: "NT-NEW", badge: "new-badge" },
-    { key: "on-sale", label: "Tab 3: Khuyến mãi (on-sale)", prefix: "SALE-", badge: "sale-badge" }
+    { key: "best-seller", label: "Tab 1: Bán chạy (best-seller)", prefix: "NT-2026", badge: "hot-badge",folder: "mau-thiep-trang-chu/ban-chay" },
+    { key: "new-arrival", label: "Tab 2: Hàng mới (new-arrival)", prefix: "NT-NEW", badge: "new-badge",folder: "mau-thiep-trang-chu/hang-moi" },
+    { key: "on-sale", label: "Tab 3: Khuyến mãi (on-sale)", prefix: "SALE-", badge: "sale-badge",folder: "mau-thiep-trang-chu/khuyen-mai" }
+
   ];
 
   let tabData = {
@@ -713,14 +714,18 @@
 
     let uploadedCount = 0;
     const currentList = [...existing];
+//---------------------------------------------------------------------------------------------------------
+const currentTab = TABS.find(t => t.key === currentTabKey) || TABS[0];
+    const folder = currentTab.folder || `trang-chu/${currentTabKey}`;
 
     for (let i = 0; i < filesToUpload.length; i++) {
       els.uploadStatus.style.color = "#1565c0";
-      els.uploadStatus.textContent = `Đang tải ảnh ${i + 1}/${filesToUpload.length} lên Cloudinary...`;
+      els.uploadStatus.textContent = `Đang tải ảnh ${i + 1}/${filesToUpload.length} vào thư mục "${folder}"...`;
 
       const formData = new FormData();
       formData.append("file", filesToUpload[i]);
       formData.append("upload_preset", uploadPreset);
+      formData.append("folder", folder);
 
       try {
         const res = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
@@ -744,9 +749,9 @@
 
     els.fileInput.value = "";
     els.uploadStatus.style.color = "#1f7a4c";
-    els.uploadStatus.textContent = `Upload thành công ${uploadedCount} ảnh! Hiện có ${currentList.length}/4 ảnh.`;
+    els.uploadStatus.textContent = `Upload thành công ${uploadedCount} ảnh vào "${folder}"! Hiện có ${currentList.length}/4 ảnh.`;
   });
-
+//---------------------------------------------------------------------------------------------------------------------
   function esc(str) {
     return String(str ?? "")
       .replace(/\\/g, "\\\\")
