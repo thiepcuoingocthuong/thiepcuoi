@@ -12,6 +12,9 @@
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
 
+  <!-- Thư viện tạo mã QR thuần JS -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
   <style>
     .custom-scroll::-webkit-scrollbar {
       width: 8px;
@@ -29,32 +32,32 @@
       background: #78716c;
     }
 
-       .action-buttons {
-    display: flex;
-    justify-content: flex-end;
-    gap: 10px;
-    width: 100%;
-    justify-content: right;
-}
+    .action-buttons {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      width: 100%;
+      justify-content: right;
+    }
 
-/* Giao diện của từng nút */
-.home-btn { 
-    background-color: #035730; 
-    color: white; 
-    text-decoration: none; 
-    padding: 8px 15px; 
-    border-radius: 10px; 
-    font-weight: 500; 
-    display: inline-block; 
-    margin-bottom: 20px; 
-    transition: background-color 0.3s ease; 
-}
+    /* Giao diện của từng nút */
+    .home-btn { 
+      background-color: #035730; 
+      color: white; 
+      text-decoration: none; 
+      padding: 8px 15px; 
+      border-radius: 10px; 
+      font-weight: 500; 
+      display: inline-block; 
+      margin-bottom: 20px; 
+      transition: background-color 0.3s ease; 
+    }
 
-/* Đổi màu khi rê chuột vào */
-.home-btn:hover {
-    background-color: #3c6d54;
-    color: white;
-}
+    /* Đổi màu khi rê chuột vào */
+    .home-btn:hover {
+      background-color: #3c6d54;
+      color: white;
+    }
   </style>
 </head>
 <body class="bg-stone-100 text-stone-800 min-h-screen p-4 sm:p-8">
@@ -77,10 +80,10 @@
       </div>
 
       <div class="flex flex-wrap gap-2">
-<a href="https://console.cloudinary.com/console/media_library/folders/home" target="_blank" rel="noopener noreferrer"
-   class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shadow-sm inline-flex items-center">
-  <i class="fas fa-cloud mr-1.5"></i> Mở Cloudinary
-</a>
+        <a href="https://console.cloudinary.com/console/media_library/folders/home" target="_blank" rel="noopener noreferrer"
+           class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shadow-sm inline-flex items-center">
+          <i class="fas fa-cloud mr-1.5"></i> Mở Cloudinary
+        </a>
 
         <button type="button" onclick="syncNowToFirebase()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm">
           <i class="fas fa-cloud-arrow-up mr-1"></i> Lưu lên Firebase
@@ -115,53 +118,54 @@
       </div>
 
 
-<!-- KHỐI UPLOAD ẢNH & NHẠC LÊN CLOUDINARY VÀO ALBUM TÙY CHỌN -->
-<div class="bg-sky-50/80 border border-sky-200 rounded-xl p-4 space-y-3">
-  <div class="flex flex-wrap items-center justify-between gap-2">
-    <p class="text-sm font-bold text-sky-950">
-      <i class="fas fa-cloud-arrow-up mr-1.5 text-sky-700"></i>
-      Đưa Ảnh & vào Album Tùy Chọn & Lưu Trên Cloudinary
-    </p>
-    <span id="cloudinaryStatus" class="text-xs font-semibold text-sky-800 bg-white px-2.5 py-1 rounded-full border border-sky-200">
-      Sẵn sàng upload
-    </span>
-  </div>
+      <!-- KHỐI UPLOAD ẢNH & NHẠC LÊN CLOUDINARY VÀO ALBUM TÙY CHỌN -->
+      <div class="bg-sky-50/80 border border-sky-200 rounded-xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <p class="text-sm font-bold text-sky-950">
+            <i class="fas fa-cloud-arrow-up mr-1.5 text-sky-700"></i>
+            Đưa Ảnh vào Album Tùy Chọn & Lưu Trên Cloudinary
+          </p>
+          <span id="cloudinaryStatus" class="text-xs font-semibold text-sky-800 bg-white px-2.5 py-1 rounded-full border border-sky-200">
+            Sẵn sàng upload
+          </span>
+        </div>
 
-  <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
-    <div class="md:col-span-4">
-      <label class="block text-xs font-semibold text-stone-700 mb-1">Chọn album có sẵn</label>
-      <select id="cldAlbumSelect" class="w-full px-3 py-2 rounded-lg border border-sky-300 bg-white text-xs font-semibold">
-        <option value="Ảnh bìa">Ảnh bìa</option>
-        <option value="Hình nền">Hình nền</option>
-        <option value="Chân dung">Chân dung</option>
-        <option value="Album cưới" selected>Album cưới</option>
-        <option value="Album cưới 01">Album cưới 01</option>
-        <option value="Album cưới 02">Album cưới 02</option>
-        <option value="Album cưới 03">Album cưới 03</option>
-        <option value="Album cưới 04">Album cưới 04</option>
-        <option value="Album cưới 05">Album cưới 05</option>
-        <option value="Album cưới 06">Album cưới 06</option>
-        <option value="Album cưới 07">Album cưới 07</option>
-        <option value="Album cưới 08">Album cưới 08</option>
-        <option value="Album cưới 09">Album cưới 09</option>
-        <option value="Album cưới 10">Album cưới 10</option>
-      </select>
-    </div>
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+          <div class="md:col-span-4">
+            <label class="block text-xs font-semibold text-stone-700 mb-1">Chọn album có sẵn</label>
+            <select id="cldAlbumSelect" class="w-full px-3 py-2 rounded-lg border border-sky-300 bg-white text-xs font-semibold">
+              <option value="Ảnh bìa">Ảnh bìa</option>
+              <option value="Hình nền">Hình nền</option>
+              <option value="Chân dung">Chân dung</option>
+              <option value="Album cưới" selected>Album cưới</option>
+              <option value="Album cưới 01">Album cưới 01</option>
+              <option value="Album cưới 02">Album cưới 02</option>
+              <option value="Album cưới 03">Album cưới 03</option>
+              <option value="Album cưới 04">Album cưới 04</option>
+              <option value="Album cưới 05">Album cưới 05</option>
+              <option value="Album cưới 06">Album cưới 06</option>
+              <option value="Album cưới 07">Album cưới 07</option>
+              <option value="Album cưới 08">Album cưới 08</option>
+              <option value="Album cưới 09">Album cưới 09</option>
+              <option value="Album cưới 10">Album cưới 10</option>
+              <option value="Mã QR">Mã QR</option>
+            </select>
+          </div>
 
-    <div class="md:col-span-4">
-      <label class="block text-xs font-semibold text-stone-700 mb-1">Hoặc nhập tên album tùy chọn mới</label>
-      <input type="text" id="cldCustomAlbum" placeholder="VD: Album Khách Anh Minh"
-        class="w-full px-3 py-2 rounded-lg border border-sky-300 bg-white text-xs" />
-    </div>
+          <div class="md:col-span-4">
+            <label class="block text-xs font-semibold text-stone-700 mb-1">Hoặc nhập tên album tùy chọn mới</label>
+            <input type="text" id="cldCustomAlbum" placeholder="VD: Album Khách Anh Minh"
+              class="w-full px-3 py-2 rounded-lg border border-sky-300 bg-white text-xs" />
+          </div>
 
-    <div class="md:col-span-4 flex flex-wrap gap-2">
-      <label class="flex-1 text-center px-3 py-2 rounded-lg bg-sky-700 hover:bg-sky-800 text-white text-xs font-semibold cursor-pointer shadow-sm">
-        <i class="fas fa-image mr-1"></i> Chọn Ảnh
-        <input type="file" accept="image/*" multiple onchange="handleCloudinaryUpload(event, 'image')" class="hidden" />
-      </label>
-    </div>
-  </div>
-</div>
+          <div class="md:col-span-4 flex flex-wrap gap-2">
+            <label class="flex-1 text-center px-3 py-2 rounded-lg bg-sky-700 hover:bg-sky-800 text-white text-xs font-semibold cursor-pointer shadow-sm">
+              <i class="fas fa-image mr-1"></i> Chọn Ảnh
+              <input type="file" accept="image/*" multiple onchange="handleCloudinaryUpload(event, 'image')" class="hidden" />
+            </label>
+          </div>
+        </div>
+      </div>
 
       <!-- CÁCH 1 (NHƯ BẢN CŨ): Quét nhanh thư mục ảnh trên máy -->
       <div class="flex flex-wrap items-center justify-between gap-3 bg-rose-50/70 border border-rose-200/80 rounded-xl p-3.5">
@@ -184,10 +188,10 @@
             <option value="Album cưới 06">Album cưới 06</option>
             <option value="Album cưới 07">Album cưới 07</option>
             <option value="Album cưới 08">Album cưới 08</option>
-            <option value="Album cưới 07">Album cưới 09</option>
-            <option value="Album cưới 08">Album cưới 10</option>
+            <option value="Album cưới 09">Album cưới 09</option>
+            <option value="Album cưới 10">Album cưới 10</option>
+            <option value="Mã QR">Mã QR</option>
           </select>
-
 
           <label class="px-3.5 py-2 rounded-lg bg-rose-900 hover:bg-rose-800 text-white text-xs font-semibold cursor-pointer shadow-sm">
             <i class="fas fa-folder-open mr-1 text-white"></i> Chọn thư mục ảnh
@@ -196,8 +200,6 @@
           </label>
         </div>
       </div>
-
-      
 
       <!-- Form thêm ảnh (URL hoặc đường dẫn thư mục) -->
       <form onsubmit="addImage(event)" class="grid grid-cols-1 md:grid-cols-12 gap-3 bg-stone-50 p-4 rounded-xl border border-stone-200">
@@ -216,8 +218,9 @@
             <option value="Album cưới 06">Album cưới 06</option>
             <option value="Album cưới 07">Album cưới 07</option>
             <option value="Album cưới 08">Album cưới 08</option>
-            <option value="Album cưới 07">Album cưới 09</option>
-            <option value="Album cưới 08">Album cưới 10</option>
+            <option value="Album cưới 09">Album cưới 09</option>
+            <option value="Album cưới 10">Album cưới 10</option>
+            <option value="Mã QR">Mã QR</option>
           </select>
         </div>
         <div class="md:col-span-3">
@@ -262,8 +265,8 @@
           <div class="flex flex-wrap items-center gap-2 shrink-0">
             <button type="button" onclick="connectRootAnhCuoiFolder()"
               class="px-3.5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold shadow-sm">
-              <svg class="w-4 h-4 mr-1 text-white inline-block" fill="currentColor" viewBox="0 0 512 512" xmlns="http://w3.org"><path d="M448 96H272l-64-64H64C28.7 32 0 60.7 0 96v320c0 35.3 28.7 64 64 64h384c35.3 0 64-28.7 64-64V160c0-35.3-28.7-64-64-64zM280 340.7l-48 48c-9.4 9.4-24.6 9.4-33.9 0l-48-48c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l7 7V216c0-13.3 10.7-24 24-24s24 10.7 24 24v97.7l7-7c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9z"/>
-              </svg>Chọn thư mục lưu:      <span class="underline">anh-cuoi</span>
+              <svg class="w-4 h-4 mr-1 text-white inline-block" fill="currentColor" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M448 96H272l-64-64H64C28.7 32 0 60.7 0 96v320c0 35.3 28.7 64 64 64h384c35.3 0 64-28.7 64-64V160c0-35.3-28.7-64-64-64zM280 340.7l-48 48c-9.4 9.4-24.6 9.4-33.9 0l-48-48c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l7 7V216c0-13.3 10.7-24 24-24s24 10.7 24 24v97.7l7-7c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9z"/>
+              </svg>Chọn thư mục lưu: <span class="underline">anh-cuoi</span>
             </button>
           </div>
         </div>
@@ -285,8 +288,9 @@
               <option value="Album cưới 06">Album cưới 06 (&rarr; album-06)</option>
               <option value="Album cưới 07">Album cưới 07 (&rarr; album-07)</option>
               <option value="Album cưới 08">Album cưới 08 (&rarr; album-08)</option>
-              <option value="Album cưới 07">Album cưới 09 (&rarr; album-09)</option>
-              <option value="Album cưới 08">Album cưới 10 (&rarr; album-10)</option>
+              <option value="Album cưới 09">Album cưới 09 (&rarr; album-09)</option>
+              <option value="Album cưới 10">Album cưới 10 (&rarr; album-10)</option>
+              <option value="Mã QR">Mã QR (&rarr; ma-qr)</option>
             </select>
           </div>
 
@@ -302,11 +306,10 @@
               onchange="stagePickedImages(event)" class="hidden" />
           </label>
 
-          <label class="px-3.5 py-2 rounded-lg bg-white hover:bg-emerald-50 text-emerald-900 border border-emerald-300 text-xs font-semibold cursor-pointer shadow-2xs">
-            <a href="https://github.com/inngocthuong/thiepcuoi/tree/main/anh-cuoi" target="_blank" rel="noopener noreferrer">⬆️ Tải thư mục ảnh lên github</a>
-            <input type="file" id="pickAnyFolderInput" webkitdirectory directory multiple accept="image/*"
-              onchange="stagePickedImages(event)" class="hidden" />
-          </label>
+          <a href="https://github.com/inngocthuong/thiepcuoi/tree/main/anh-cuoi" target="_blank" rel="noopener noreferrer"
+            class="px-3.5 py-2 rounded-lg bg-white hover:bg-emerald-50 text-emerald-900 border border-emerald-300 text-xs font-semibold cursor-pointer shadow-2xs">
+            ⬆️ Tải thư mục ảnh lên github
+          </a>
 
           <button type="button" id="btnSaveStagedImages" onclick="saveStagedImagesToAlbum()" disabled
             class="ml-auto px-4 py-2 rounded-lg bg-rose-900 hover:bg-rose-800 disabled:bg-stone-300 disabled:cursor-not-allowed text-white text-xs font-bold shadow-sm">
@@ -338,32 +341,30 @@
     </section>
 
     <!-- PHẦN 2: QUẢN LÝ TÊN FILE NHẠC -->
-
     <section class="bg-white rounded-2xl p-6 shadow-sm border border-stone-200 space-y-6">
-      <div class="border-b pb-4">
+      <div class="border-b pb-4 space-y-3">
         <h2 class="text-lg font-bold text-stone-800">
           <i class="fas fa-music mr-2 text-amber-600"></i>2. Danh Sách Tên File Nhạc (<span id="musicCount">0</span>)
         </h2>
 
-    <!-- TẢI NHẠC LÊN CLOUDINARY (KHÔNG CẦN CHỌN ALBUM ẢNH) -->
-<div class="flex flex-wrap items-center justify-between gap-3 bg-sky-50/80 border border-sky-200 rounded-xl p-3.5">
-  <div class="text-xs text-stone-700">
-    <p class="font-bold text-sky-950">
-      <i class="fas fa-cloud-arrow-up mr-1.5 text-sky-700"></i>Tải nhạc lên Cloudinary & lưu link nhạc
-    </p>
-    <p class="text-stone-500 mt-0.5">
-      Tự động tải file nhạc lên thư mục <code class="bg-white px-1.5 py-0.5 rounded border">albumanh-nhacnen/nhac-nen</code> trên Cloudinary, lấy link & đồng bộ Firebase.
-    </p>
-  </div>
-  <div class="flex items-center gap-2.5">
-    <span id="cloudinaryMusicStatus" class="text-xs font-semibold text-sky-800"></span>
-    <label class="px-3.5 py-2 rounded-lg bg-sky-700 hover:bg-sky-800 text-white text-xs font-semibold cursor-pointer shadow-sm">
-      <i class="fas fa-music mr-1"></i> Chọn nhạc
-      <input type="file" accept="audio/*" multiple onchange="handleCloudinaryUpload(event, 'music')" class="hidden" />
-    </label>
-  </div>
-</div>
-    
+        <!-- TẢI NHẠC LÊN CLOUDINARY (KHÔNG CẦN CHỌN ALBUM ẢNH) -->
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-sky-50/80 border border-sky-200 rounded-xl p-3.5">
+          <div class="text-xs text-stone-700">
+            <p class="font-bold text-sky-950">
+              <i class="fas fa-cloud-arrow-up mr-1.5 text-sky-700"></i>Tải nhạc lên Cloudinary & lưu link nhạc
+            </p>
+            <p class="text-stone-500 mt-0.5">
+              Tự động tải file nhạc lên thư mục <code class="bg-white px-1.5 py-0.5 rounded border">albumanh-nhacnen/nhac-nen</code> trên Cloudinary, lấy link & đồng bộ Firebase.
+            </p>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <span id="cloudinaryMusicStatus" class="text-xs font-semibold text-sky-800"></span>
+            <label class="px-3.5 py-2 rounded-lg bg-sky-700 hover:bg-sky-800 text-white text-xs font-semibold cursor-pointer shadow-sm">
+              <i class="fas fa-music mr-1"></i> Chọn nhạc
+              <input type="file" accept="audio/*" multiple onchange="handleCloudinaryUpload(event, 'music')" class="hidden" />
+            </label>
+          </div>
+        </div>
       </div>
 
       <!-- Quét nhanh thư mục nhạc trên máy -->
@@ -373,19 +374,97 @@
           <p class="text-stone-500 mt-0.5">Tự tạo đường dẫn dạng <code class="bg-white px-1.5 py-0.5 rounded border">../nhac/ten-file.mp3</code> và đồng bộ Firebase.</p>
         </div>
 
-       
-
         <label class="px-3.5 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold cursor-pointer shadow-sm">
           <i class="fas fa-music mr-1"></i> Chọn thư mục nhạc
           <input type="file" id="folderMusicInput" webkitdirectory directory multiple accept="audio/*"
             onchange="handleFolderMusicsSelected(event)" class="hidden" />
         </label>
       </div>
-   
-      </form>
 
       <!-- Danh sách nhạc -->
       <div id="musicList" class="custom-scroll space-y-3 max-h-[380px] overflow-y-auto pr-2"></div>
+    </section>
+
+    <!-- PHẦN 3: TẠO MÃ QR GOOGLE MAPS / LINK TÙY CHỌN -->
+    <section class="bg-white rounded-2xl p-6 shadow-sm border border-stone-200 space-y-6">
+      <div class="border-b pb-4 flex flex-col md:flex-row md:items-center md:justify-between gap-2">
+        <div>
+          <h2 class="text-lg font-bold text-stone-800">
+            <i class="fas fa-qrcode mr-2 text-emerald-700"></i>3. Tạo Mã QR Bản Đồ Google Maps & Link
+          </h2>
+          <p class="text-xs text-stone-500 mt-0.5">
+            Dán link chia sẻ vị trí Google Maps (nhà trai, nhà gái, nhà hàng...) hoặc link bất kỳ để tạo mã QR tải về in thiệp hoặc lưu lên Cloudinary.
+          </p>
+        </div>
+        <a href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer"
+          class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-semibold inline-flex items-center w-fit">
+          <i class="fas fa-location-dot mr-1.5 text-rose-600"></i> Mở Google Maps lấy link
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Cột nhập thông tin -->
+        <div class="lg:col-span-7 space-y-4 bg-stone-50 p-4 rounded-xl border border-stone-200">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-stone-700 mb-1">Tên gợi nhớ mã QR</label>
+              <input type="text" id="qrTitleInput" oninput="updateQrCaption()" placeholder="VD: QR Bản đồ Nhà Trai - Anh Minh"
+                class="w-full px-3 py-2 rounded-lg border border-stone-300 bg-white text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-stone-700 mb-1">Màu mã QR</label>
+              <div class="flex items-center gap-2">
+                <input type="color" id="qrColorInput" value="#000000" onchange="generateCustomQrCode()"
+                  class="h-9 w-12 rounded border border-stone-300 cursor-pointer bg-white p-0.5" />
+                <select onchange="document.getElementById('qrColorInput').value = this.value; generateCustomQrCode();"
+                  class="flex-1 px-2.5 py-2 rounded-lg border border-stone-300 bg-white text-xs font-medium">
+                  <option value="#000000">Đen chuẩn (Dễ quét nhất)</option>
+                  <option value="#881337">Đỏ đô thiệp cưới</option>
+                  <option value="#065f46">Xanh ngọc lục bảo</option>
+                  <option value="#1e3a8a">Xanh navy</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1">
+              Dán link Google Maps hoặc đường dẫn bất kỳ <span class="text-rose-600">*</span>
+            </label>
+            <textarea id="qrContentInput" rows="2" oninput="generateCustomQrCode()"
+              placeholder="VD: https://maps.app.goo.gl/xxxxx hoặc https://www.google.com/maps/place/..."
+              class="w-full px-3 py-2 rounded-lg border border-stone-300 bg-white text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+            <p class="text-[11px] text-stone-500 mt-1">
+              Mẹo: Trên Google Maps, bấm nút <strong>Chia sẻ (Share)</strong> &rarr; <strong>Sao chép đường liên kết</strong> rồi dán vào ô trên.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button type="button" onclick="generateCustomQrCode()"
+              class="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold shadow-sm">
+              <i class="fas fa-wand-magic-sparkles mr-1"></i> Tạo / Cập nhật QR
+            </button>
+            <button type="button" onclick="downloadQrPng()"
+              class="px-4 py-2 rounded-lg bg-stone-800 hover:bg-stone-700 text-white text-xs font-semibold shadow-sm">
+              <i class="fas fa-download mr-1"></i> Tải ảnh QR (.PNG)
+            </button>
+            <button type="button" id="btnUploadQrCloud" onclick="uploadQrToCloudinaryAndVault()"
+              class="px-4 py-2 rounded-lg bg-sky-700 hover:bg-sky-800 text-white text-xs font-semibold shadow-sm">
+              <i class="fas fa-cloud-arrow-up mr-1"></i> Lưu QR lên Cloudinary & Kho
+            </button>
+          </div>
+        </div>
+
+        <!-- Cột xem trước mã QR -->
+        <div class="lg:col-span-5 flex flex-col items-center justify-center bg-emerald-50/50 border border-emerald-200 rounded-xl p-5 text-center space-y-3">
+          <p class="text-xs font-bold text-emerald-950 uppercase tracking-wide">Xem trước mã QR</p>
+          <div id="qrPreviewContainer"
+            class="w-52 h-52 bg-white p-3 rounded-xl border border-stone-200 shadow-xs flex items-center justify-center">
+            <span class="text-xs text-stone-400">Nhập link bên trái để hiện mã QR</span>
+          </div>
+          <p id="qrPreviewCaption" class="text-xs font-semibold text-stone-700 max-w-xs truncate"></p>
+        </div>
+      </div>
     </section>
 
   </div>
@@ -457,12 +536,12 @@
       'Album cưới 07',
       'Album cưới 08',
       'Album cưới 09',
-      'Album cưới 10'
+      'Album cưới 10',
+      'Mã QR'
     ];
     const IMAGE_EXT_REGEX = /\.(jpe?g|png|webp|gif|avif|bmp)$/i;
     const MUSIC_EXT_REGEX = /\.(mp3|wav|ogg|m4a|aac|flac)$/i;
 
-    // Giữ nguyên y hệt bản gốc của bạn
     const CATEGORY_FOLDER_MAP = {
       'Ảnh bìa': '../anh-cuoi/anh-bia',
       'Hình nền': '../anh-cuoi/hinh-nen',
@@ -476,8 +555,9 @@
       'Album cưới 06': '../anh-cuoi/album-06',
       'Album cưới 07': '../anh-cuoi/album-07',
       'Album cưới 08': '../anh-cuoi/album-08',
-      'Album cưới 07': '../anh-cuoi/album-09',
-      'Album cưới 08': '../anh-cuoi/album-10'
+      'Album cưới 09': '../anh-cuoi/album-09',
+      'Album cưới 10': '../anh-cuoi/album-10',
+      'Mã QR': '../anh-cuoi/ma-qr'
     };
 
     const DEFAULT_DATA = {
@@ -545,7 +625,6 @@
       return CATEGORY_FOLDER_MAP[category] || '../anh-cuoi/album';
     }
 
-    // Lấy tên thư mục con (ví dụ: '../anh-cuoi/album-02' -> 'album-02')
     function getSubfolderNameByCategory(category) {
       const fullPrefix = getFolderPrefixByCategory(category);
       const parts = fullPrefix.split('/').filter(Boolean);
@@ -585,7 +664,6 @@
       }
     }
 
-    // Bước 1: Kết nối trực tiếp tới thư mục gốc anh-cuoi trên ổ cứng
     async function connectRootAnhCuoiFolder() {
       if (!('showDirectoryPicker' in window)) {
         alert('Trình duyệt hiện tại chưa hỗ trợ ghi trực tiếp vào thư mục trên máy. Hãy dùng Google Chrome hoặc Microsoft Edge trên máy tính nhé!');
@@ -609,7 +687,6 @@
       }
     }
 
-    // Chuẩn hóa tên file gọn gàng để không lỗi URL trên trình duyệt
     function sanitizeAssetFileName(originalName) {
       const dotIdx = originalName.lastIndexOf('.');
       const rawBase = dotIdx > 0 ? originalName.slice(0, dotIdx) : originalName;
@@ -628,7 +705,6 @@
       return `${normalizedBase || 'anh-cuoi'}${ext}`;
     }
 
-    // Bước 2: Chọn ảnh từ bất kỳ thư mục nào trên máy đưa vào hàng chờ
     function stagePickedImages(e) {
       const files = Array.from(e.target.files || []);
       e.target.value = '';
@@ -716,7 +792,6 @@
       });
     }
 
-    // Bước 3: Tự động sinh thư mục con trong anh-cuoi, chép ảnh vào & lưu đường dẫn chuẩn ../anh-cuoi/...
     async function saveStagedImagesToAlbum() {
       if (!stagedFiles.length) return;
 
@@ -746,7 +821,6 @@
       }
 
       try {
-        // Nếu người dùng chọn thư mục cha của anh-cuoi thì tự đi vào anh-cuoi, còn nếu đã chọn thẳng anh-cuoi thì dùng luôn
         let baseAnhCuoiHandle = anhCuoiRootHandle;
         if (anhCuoiRootHandle.name.toLowerCase() !== 'anh-cuoi') {
           baseAnhCuoiHandle = await anhCuoiRootHandle.getDirectoryHandle('anh-cuoi', { create: true });
@@ -1102,7 +1176,14 @@
       const tabsEl = document.getElementById('categoryTabs');
       tabsEl.innerHTML = '';
 
-      CATEGORIES.forEach(cat => {
+      const dynamicCats = [...CATEGORIES];
+      state.images.forEach(img => {
+        if (img.category && !dynamicCats.includes(img.category)) {
+          dynamicCats.push(img.category);
+        }
+      });
+
+      dynamicCats.forEach(cat => {
         const count = cat === 'Tất cả'
           ? state.images.length
           : state.images.filter(img => img.category === cat).length;
@@ -1206,19 +1287,19 @@
             </div>
           </div>
           <div class="px-3.5 pb-3.5 flex items-center gap-2">
-  <button type="button" onclick="copyImageById('${escapeAttr(item.id)}')"
-    class="flex-1 py-2 px-3 rounded-lg bg-rose-900 hover:bg-rose-800 text-white text-xs font-semibold">
-    <i class="fas fa-copy mr-1"></i> ${folderMode ? 'Copy Đường Dẫn' : 'Copy Link'}
-  </button>
-  <a href="${escapeAttr(item.url)}" target="_blank" rel="noopener noreferrer" title="Mở xem link gốc"
-    class="py-2 px-3 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-semibold">
-    <i class="fas fa-arrow-up-right-from-square"></i>
-  </a>
-  <button type="button" onclick="deleteImage('${escapeAttr(item.id)}')" title="Xóa"
-    class="py-2 px-3 rounded-lg bg-stone-50 hover:bg-red-50 text-red-600 border border-stone-200 text-xs">
-    <i class="fas fa-trash"></i>
-  </button>
-</div>
+            <button type="button" onclick="copyImageById('${escapeAttr(item.id)}')"
+              class="flex-1 py-2 px-3 rounded-lg bg-rose-900 hover:bg-rose-800 text-white text-xs font-semibold">
+              <i class="fas fa-copy mr-1"></i> ${folderMode ? 'Copy Đường Dẫn' : 'Copy Link'}
+            </button>
+            <a href="${escapeAttr(item.url)}" target="_blank" rel="noopener noreferrer" title="Mở xem link gốc"
+              class="py-2 px-3 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-semibold">
+              <i class="fas fa-arrow-up-right-from-square"></i>
+            </a>
+            <button type="button" onclick="deleteImage('${escapeAttr(item.id)}')" title="Xóa"
+              class="py-2 px-3 rounded-lg bg-stone-50 hover:bg-red-50 text-red-600 border border-stone-200 text-xs">
+              <i class="fas fa-trash"></i>
+            </button>
+          </div>
         `;
         grid.appendChild(card);
       });
@@ -1341,200 +1422,250 @@
     renderMusics();
     initFirebaseRealtime();
 
-//--------------------------------------------------------------------------------------------
-  const CLOUDINARY_CONFIG = {
-    cloudName: 'a6goixuq',         // Thay bằng Cloud name của bạn
-    uploadPreset: 'thiep_cuoi_online'  // Thay bằng Unsigned upload preset của bạn
-  };
+    // =========================================================================
+    // CẤU HÌNH CLOUDINARY UPLOAD ẢNH & NHẠC
+    // =========================================================================
+    const CLOUDINARY_CONFIG = {
+      cloudName: 'a6goixuq',
+      uploadPreset: 'thiep_cuoi_online'
+    };
 
-  function getSelectedCloudinaryAlbum() {
-    const custom = (document.getElementById('cldCustomAlbum')?.value || '').trim();
-    if (custom) return custom;
-    return document.getElementById('cldAlbumSelect')?.value || 'Album cưới';
-  }
-
-  function slugifyFolder(name) {
-    return String(name || 'album')
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .replace(/đ/g, 'd').replace(/Đ/g, 'D')
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-|-$/g, '') || 'album';
-  }
-
-  async function uploadSingleFileToCloudinary(file, albumName, mediaType) {
-    if (
-      CLOUDINARY_CONFIG.cloudName === 'YOUR_CLOUD_NAME' ||
-      CLOUDINARY_CONFIG.uploadPreset === 'YOUR_UNSIGNED_PRESET'
-    ) {
-      throw new Error('Bạn chưa cấu hình cloudName hoặc uploadPreset của Cloudinary.');
+    function getSelectedCloudinaryAlbum() {
+      const custom = (document.getElementById('cldCustomAlbum')?.value || '').trim();
+      if (custom) return custom;
+      return document.getElementById('cldAlbumSelect')?.value || 'Album cưới';
     }
 
-    const endpointType = mediaType === 'music' ? 'video' : 'image';
-    const url = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CONFIG.cloudName}/${endpointType}/upload`;
-
-    const formData = new FormData();
-    formData.append('file', file);
-    formData.append('upload_preset', CLOUDINARY_CONFIG.uploadPreset);
-    formData.append('folder', `albumanh-nhacnen/${slugifyFolder(albumName)}`);
-
-    const res = await fetch(url, {
-      method: 'POST',
-      body: formData
-    });
-
-    const data = await res.json();
-    if (!res.ok || !data.secure_url) {
-      throw new Error(data?.error?.message || 'Upload Cloudinary thất bại');
+    function slugifyFolder(name) {
+      return String(name || 'album')
+        .normalize('NFD')
+        .replace(/[̀-ͯ]/g, '')
+        .replace(/đ/g, 'd').replace(/Đ/g, 'D')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '') || 'album';
     }
-    return data.secure_url;
-  }
 
-  async function handleCloudinaryUpload(event, mediaType) {
-    const files = Array.from(event.target.files || []);
-    event.target.value = '';
-    if (!files.length) return;
+    async function handleCloudinaryUpload(event, mediaType) {
+      const files = Array.from(event.target.files || []);
+      event.target.value = '';
+      if (!files.length) return;
 
-    const albumName = getSelectedCloudinaryAlbum();
-    const statusEl = document.getElementById('cloudinaryStatus');
-    let successCount = 0;
+      const isMusic = mediaType === 'music';
+      const albumName = isMusic ? 'Nhạc nền' : getSelectedCloudinaryAlbum();
+      const folderSlug = isMusic ? 'nhac-nen' : slugifyFolder(albumName);
+      const statusEl = isMusic
+        ? document.getElementById('cloudinaryMusicStatus')
+        : document.getElementById('cloudinaryStatus');
 
-    for (let i = 0; i < files.length; i++) {
-      const file = files[i];
+      let successCount = 0;
+
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        if (statusEl) {
+          statusEl.textContent = `Đang tải ${i + 1}/${files.length}: ${file.name}...`;
+        }
+
+        try {
+          const secureUrl = await uploadSingleFileToCloudinaryWithFolder(file, folderSlug, mediaType);
+          const title = formatTitleFromFilename(file.name);
+
+          if (!isMusic) {
+            state.images.unshift({
+              id: 'img-' + Date.now() + '-' + i,
+              category: albumName,
+              title,
+              url: secureUrl
+            });
+          } else {
+            state.musics.unshift({
+              id: 'mus-' + Date.now() + '-' + i,
+              title,
+              path: secureUrl
+            });
+          }
+          successCount++;
+        } catch (err) {
+          console.error(err);
+          alert(`Lỗi tải "${file.name}": ${err.message}`);
+        }
+      }
+
+      if (successCount > 0) {
+        if (!isMusic) {
+          activeCategory = albumName;
+          await persistState(`Đã lưu ${successCount} ảnh vào "${albumName}" trên Cloudinary & Firebase!`);
+        } else {
+          await persistState(`Đã lưu ${successCount} bài nhạc lên Cloudinary & Firebase!`);
+        }
+      }
+
       if (statusEl) {
-        statusEl.textContent = `Đang tải ${i + 1}/${files.length}: ${file.name}...`;
+        statusEl.textContent = isMusic ? '' : 'Sẵn sàng upload';
+      }
+    }
+
+    async function uploadSingleFileToCloudinaryWithFolder(file, folderSlug, mediaType) {
+      if (
+        CLOUDINARY_CONFIG.cloudName === 'YOUR_CLOUD_NAME' ||
+        CLOUDINARY_CONFIG.uploadPreset === 'YOUR_UNSIGNED_PRESET'
+      ) {
+        throw new Error('Bạn chưa cấu hình cloudName hoặc uploadPreset của Cloudinary.');
+      }
+
+      const endpointType = mediaType === 'music' ? 'video' : 'image';
+      const url = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CONFIG.cloudName}/${endpointType}/upload`;
+
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('upload_preset', CLOUDINARY_CONFIG.uploadPreset);
+      formData.append('folder', `albumanh-nhacnen/${folderSlug}`);
+
+      const res = await fetch(url, {
+        method: 'POST',
+        body: formData
+      });
+
+      const data = await res.json();
+      if (!res.ok || !data.secure_url) {
+        throw new Error(data?.error?.message || 'Upload Cloudinary thất bại');
+      }
+      return data.secure_url;
+    }
+
+    // =========================================================================
+    // CHỨC NĂNG TẠO MÃ QR GOOGLE MAPS / LINK TÙY CHỌN
+    // =========================================================================
+    let currentQrDataUrl = '';
+
+    function updateQrCaption() {
+      const title = (document.getElementById('qrTitleInput')?.value || '').trim();
+      const text = (document.getElementById('qrContentInput')?.value || '').trim();
+      const captionEl = document.getElementById('qrPreviewCaption');
+      if (captionEl && currentQrDataUrl) {
+        captionEl.textContent = title || text;
+      }
+    }
+
+    function generateCustomQrCode() {
+      const text = (document.getElementById('qrContentInput')?.value || '').trim();
+      const title = (document.getElementById('qrTitleInput')?.value || '').trim();
+      const colorDark = document.getElementById('qrColorInput')?.value || '#000000';
+      const container = document.getElementById('qrPreviewContainer');
+      const captionEl = document.getElementById('qrPreviewCaption');
+
+      if (!container) return;
+      container.innerHTML = '';
+      currentQrDataUrl = '';
+
+      if (!text) {
+        container.innerHTML = '<span class="text-xs text-stone-400">Nhập link bên trái để hiện mã QR</span>';
+        if (captionEl) captionEl.textContent = '';
+        return;
+      }
+
+      const tempDiv = document.createElement('div');
+      new QRCode(tempDiv, {
+        text: text,
+        width: 512,
+        height: 512,
+        colorDark: colorDark,
+        colorLight: '#ffffff',
+        correctLevel: QRCode.CorrectLevel.M
+      });
+
+      setTimeout(() => {
+        const sourceCanvas = tempDiv.querySelector('canvas');
+        if (!sourceCanvas) return;
+
+        // Vẽ thêm lề trắng 24px xung quanh (quiet zone) giúp in thiệp không bị lỗi khó quét
+        const pad = 24;
+        const outCanvas = document.createElement('canvas');
+        outCanvas.width = sourceCanvas.width + pad * 2;
+        outCanvas.height = sourceCanvas.height + pad * 2;
+        const ctx = outCanvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, outCanvas.width, outCanvas.height);
+        ctx.drawImage(sourceCanvas, pad, pad);
+
+        currentQrDataUrl = outCanvas.toDataURL('image/png');
+
+        const previewImg = document.createElement('img');
+        previewImg.src = currentQrDataUrl;
+        previewImg.alt = title || 'Mã QR';
+        previewImg.className = 'w-full h-full object-contain';
+        container.appendChild(previewImg);
+
+        if (captionEl) {
+          captionEl.textContent = title || text;
+        }
+      }, 30);
+    }
+
+    function downloadQrPng() {
+      if (!currentQrDataUrl) {
+        showToast('Vui lòng nhập link để tạo mã QR trước!');
+        return;
+      }
+      const rawTitle = (document.getElementById('qrTitleInput')?.value || '').trim();
+      const fileName = `${slugifyFolder(rawTitle || 'ma-qr-google-maps')}.png`;
+
+      const link = document.createElement('a');
+      link.href = currentQrDataUrl;
+      link.download = fileName;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast(`Đã tải xuống ${fileName}`);
+    }
+
+    async function uploadQrToCloudinaryAndVault() {
+      if (!currentQrDataUrl) {
+        showToast('Vui lòng nhập link để tạo mã QR trước!');
+        return;
+      }
+
+      const btn = document.getElementById('btnUploadQrCloud');
+      const originalHtml = btn ? btn.innerHTML : '';
+      const rawTitle = (document.getElementById('qrTitleInput')?.value || '').trim();
+      const qrTitle = rawTitle || 'Mã QR Google Maps';
+      const fileSlug = slugifyFolder(qrTitle);
+
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> Đang lưu QR...';
       }
 
       try {
-        const secureUrl = await uploadSingleFileToCloudinary(file, albumName, mediaType);
-        const title = formatTitleFromFilename(file.name);
+        const blobRes = await fetch(currentQrDataUrl);
+        const blob = await blobRes.blob();
+        const file = new File([blob], `${fileSlug}.png`, { type: 'image/png' });
 
-        if (mediaType === 'image') {
-          state.images.unshift({
-            id: 'img-' + Date.now() + '-' + i,
-            category: albumName,
-            title,
-            url: secureUrl
-          });
-        } else {
-          state.musics.unshift({
-            id: 'mus-' + Date.now() + '-' + i,
-            title: `[${albumName}] ${title}`,
-            path: secureUrl
-          });
-        }
-        successCount++;
-      } catch (err) {
-        console.error(err);
-        alert(`Lỗi tải "${file.name}": ${err.message}`);
-      }
-    }
+        const secureUrl = await uploadSingleFileToCloudinaryWithFolder(file, 'ma-qr', 'image');
 
-    if (successCount > 0) {
-      if (mediaType === 'image') {
-        activeCategory = albumName;
-      }
-      await persistState(`Đã lưu ${successCount} file vào "${albumName}" trên Cloudinary & Firebase!`);
-    }
-
-    if (statusEl) {
-      statusEl.textContent = 'Sẵn sàng upload';
-    }
-  }
-
-//-------------------------------------------------
-
-async function handleCloudinaryUpload(event, mediaType) {
-  const files = Array.from(event.target.files || []);
-  event.target.value = '';
-  if (!files.length) return;
-
-  const isMusic = mediaType === 'music';
-  const albumName = isMusic ? 'Nhạc nền' : getSelectedCloudinaryAlbum();
-  const folderSlug = isMusic ? 'nhac-nen' : slugifyFolder(albumName);
-  const statusEl = isMusic
-    ? document.getElementById('cloudinaryMusicStatus')
-    : document.getElementById('cloudinaryStatus');
-
-  let successCount = 0;
-
-  for (let i = 0; i < files.length; i++) {
-    const file = files[i];
-    if (statusEl) {
-      statusEl.textContent = `Đang tải ${i + 1}/${files.length}: ${file.name}...`;
-    }
-
-    try {
-      const secureUrl = await uploadSingleFileToCloudinaryWithFolder(file, folderSlug, mediaType);
-      const title = formatTitleFromFilename(file.name);
-
-      if (!isMusic) {
         state.images.unshift({
-          id: 'img-' + Date.now() + '-' + i,
-          category: albumName,
-          title,
+          id: 'img-' + Date.now(),
+          category: 'Mã QR',
+          title: qrTitle,
           url: secureUrl
         });
-      } else {
-        state.musics.unshift({
-          id: 'mus-' + Date.now() + '-' + i,
-          title,
-          path: secureUrl
-        });
+
+        if (!CATEGORIES.includes('Mã QR')) {
+          CATEGORIES.push('Mã QR');
+        }
+        activeCategory = 'Mã QR';
+
+        await persistState(`Đã tạo & lưu "${qrTitle}" lên Cloudinary & Firebase!`);
+      } catch (err) {
+        console.error(err);
+        alert('Lỗi lưu mã QR lên Cloudinary: ' + (err?.message || err));
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = originalHtml;
+        }
       }
-      successCount++;
-    } catch (err) {
-      console.error(err);
-      alert(`Lỗi tải "${file.name}": ${err.message}`);
     }
-  }
-
-  if (successCount > 0) {
-    if (!isMusic) {
-      activeCategory = albumName;
-      await persistState(`Đã lưu ${successCount} ảnh vào "${albumName}" trên Cloudinary & Firebase!`);
-    } else {
-      await persistState(`Đã lưu ${successCount} bài nhạc lên Cloudinary & Firebase!`);
-    }
-  }
-
-  if (statusEl) {
-    statusEl.textContent = '';
-  }
-}
-
-async function uploadSingleFileToCloudinaryWithFolder(file, folderSlug, mediaType) {
-  if (
-    CLOUDINARY_CONFIG.cloudName === 'YOUR_CLOUD_NAME' ||
-    CLOUDINARY_CONFIG.uploadPreset === 'YOUR_UNSIGNED_PRESET'
-  ) {
-    throw new Error('Bạn chưa cấu hình cloudName hoặc uploadPreset của Cloudinary.');
-  }
-
-  const endpointType = mediaType === 'music' ? 'video' : 'image';
-  const url = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CONFIG.cloudName}/${endpointType}/upload`;
-
-  const formData = new FormData();
-  formData.append('file', file);
-  formData.append('upload_preset', CLOUDINARY_CONFIG.uploadPreset);
-  formData.append('folder', `albumanh-nhacnen/${folderSlug}`);
-
-  const res = await fetch(url, {
-    method: 'POST',
-    body: formData
-  });
-
-  const data = await res.json();
-  if (!res.ok || !data.secure_url) {
-    throw new Error(data?.error?.message || 'Upload Cloudinary thất bại');
-  }
-  return data.secure_url;
-}
-
-
-
-
   </script>
 </body>
 </html>
