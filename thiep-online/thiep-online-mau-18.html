@@ -242,18 +242,24 @@
     <p style="font-size: 0.875rem; color: #a8a29e; max-width: 32rem; margin: 0 auto; line-height: 1.6;">Cảm ơn tất cả tình cảm quý báu của gia đình, quan khách và bạn bè đã đến chung vui cùng chúng tôi!</p>
   </footer>
 
-  <div id="qr-modal" class="modal-backdrop hidden">
+   <div id="qr-modal" class="modal-backdrop hidden">
     <div class="modal-box" style="text-align: center;">
-      <button onclick="closeQRModal()" style="position: absolute; top: 0.75rem; right: 0.75rem; color: #a8a29e; background: none; border: none; font-size: 1.25rem;">&times;</button>
+      <button onclick="closeQRModal()" style="position: absolute; top: 0.75rem; right: 0.75rem; color: #94a3b8; background: none; border: none; font-size: 1.25rem; cursor: pointer;">&times;</button>
       <h3 class="gold-title" style="font-size: 1.25rem; margin-bottom: 1rem;">Mừng Cưới Online</h3>
       <div class="grid-2">
-        <div style="background: rgba(0,0,0,0.3); padding: 0.75rem; border-radius: 0.75rem; border: 1px solid rgba(212,175,55,0.3);">
-          <p style="font-size: 0.75rem; color: var(--wedding-gold); font-weight: bold;">CHÚ RỂ</p>
-          <img id="qr-groom" src="https://api.vietqr.io/image/970422-0987654321-compact.png" style="width:8rem; height:8rem; margin:0.5rem auto; display:block;">
+        <div id="qr-groom-card" style="background: rgba(0,0,0,0.4); padding: 0.75rem; border-radius: 0.75rem; border: 1px solid rgba(212,175,55,0.25);">
+          <p style="font-size: 0.75rem; color: var(--wedding-goldaccent); font-weight: bold;">CHÚ RỂ</p>
+          <p id="qr-groom-name" style="font-size: 0.8rem; color: #f8fafc; font-weight: 600; margin-top: 2px;">Minh Quân</p>
+          <img id="qr-groom" src="https://img.vietqr.io/image/970422-0987654321-compact2.png" style="width:9rem; height:9rem; margin:0.5rem auto; display:block; background:#fff; padding:4px; border-radius:0.5rem;">
+          <p id="qr-groom-info" style="font-size: 0.7rem; color: #cbd5e1; margin-bottom: 0.4rem;">MB - 0987654321</p>
+          <button type="button" id="copy-groom-acc" onclick="copyAccNumber('groom')" style="font-size: 0.7rem; background: rgba(212,175,55,0.2); color: #fde047; border: 1px solid rgba(212,175,55,0.4); padding: 0.25rem 0.6rem; border-radius: 9999px; cursor: pointer;">Sao chép STK</button>
         </div>
-        <div style="background: rgba(0,0,0,0.3); padding: 0.75rem; border-radius: 0.75rem; border: 1px solid rgba(212,175,55,0.3);">
-          <p style="font-size: 0.75rem; color: var(--wedding-gold); font-weight: bold;">CÔ DÂU</p>
-          <img id="qr-bride" src="https://api.vietqr.io/image/970422-1234567890-compact.png" style="width:8rem; height:8rem; margin:0.5rem auto; display:block;">
+        <div id="qr-bride-card" style="background: rgba(0,0,0,0.4); padding: 0.75rem; border-radius: 0.75rem; border: 1px solid rgba(212,175,55,0.25);">
+          <p style="font-size: 0.75rem; color: var(--wedding-goldaccent); font-weight: bold;">CÔ DÂU</p>
+          <p id="qr-bride-name" style="font-size: 0.8rem; color: #f8fafc; font-weight: 600; margin-top: 2px;">Ngọc Hân</p>
+          <img id="qr-bride" src="https://img.vietqr.io/image/970422-1234567890-compact2.png" style="width:9rem; height:9rem; margin:0.5rem auto; display:block; background:#fff; padding:4px; border-radius:0.5rem;">
+          <p id="qr-bride-info" style="font-size: 0.7rem; color: #cbd5e1; margin-bottom: 0.4rem;">MB - 1234567890</p>
+          <button type="button" id="copy-bride-acc" onclick="copyAccNumber('bride')" style="font-size: 0.7rem; background: rgba(212,175,55,0.2); color: #fde047; border: 1px solid rgba(212,175,55,0.4); padding: 0.25rem 0.6rem; border-radius: 9999px; cursor: pointer;">Sao chép STK</button>
         </div>
       </div>
     </div>
@@ -269,7 +275,7 @@ const firebaseConfig = {
   appId: "1:677765348842:web:001834792642097f5e4693"
 };
 
-    let db = null, isFirebaseReady = false;
+  let db = null, isFirebaseReady = false;
     try { firebase.initializeApp(firebaseConfig); db = firebase.firestore(); isFirebaseReady = true; } catch(e) {}
 
     const urlParams = new URLSearchParams(window.location.search);
@@ -294,6 +300,65 @@ const firebaseConfig = {
           }
         }, err => { applyDataToUI({}); });
       }
+    }
+     const BANK_ALIAS_MAP = {
+      "mb": "970422", "mbbank": "970422", "mb bank": "970422", "quan doi": "970422",
+      "vcb": "970436", "vietcombank": "970436", "ngoai thuong": "970436",
+      "icb": "970415", "vietinbank": "970415", "vietin": "970415", "cong thuong": "970415",
+      "bidv": "970418", "dau tu": "970418",
+      "tcb": "970407", "techcombank": "970407", "techcom": "970407", "ky thuong": "970407",
+      "acb": "970416", "a chau": "970416",
+      "stb": "970403", "sacombank": "970403", "sacom": "970403",
+      "vpb": "970432", "vpbank": "970432", "vp": "970432", "vietnam thinh vuong": "970432",
+      "tpb": "970423", "tpbank": "970423", "tien phong": "970423",
+      "vba": "970405", "agribank": "970405", "agri": "970405", "nong nghiep": "970405",
+      "ocb": "970448", "phuong dong": "970448",
+      "msb": "970426", "maritime": "970426", "hang hai": "970426",
+      "hdb": "970437", "hdbank": "970437",
+      "shb": "970443", "sai gon ha noi": "970443",
+      "vib": "970441", "quoc te": "970441",
+      "lpb": "970449", "lpbank": "970449", "lienvietpostbank": "970449", "lien viet": "970449",
+      "ssb": "970440", "seabank": "970440",
+      "eib": "970431", "eximbank": "970431",
+      "nab": "970428", "nam a": "970428", "namabank": "970428",
+      "cake": "546034", "timo": "963388", "viettel money": "971025", "vnpt money": "971011"
+    };
+    const BANK_SHORT_NAMES = {
+      "970422": "MB Bank", "970436": "Vietcombank", "970415": "VietinBank", "970418": "BIDV",
+      "970407": "Techcombank", "970416": "ACB", "970403": "Sacombank", "970432": "VPBank",
+      "970423": "TPBank", "970405": "Agribank", "970448": "OCB", "970426": "MSB",
+      "970437": "HDBank", "970443": "SHB", "970441": "VIB", "970449": "LPBank",
+      "970440": "SeABank", "970431": "Eximbank", "970428": "Nam A Bank", "546034": "Cake",
+      "963388": "Timo", "971025": "Viettel Money", "971011": "VNPT Money"
+    };
+    let savedGroomAcc = "", savedBrideAcc = "";
+
+    function resolveBankCode(rawBank) {
+      if (!rawBank) return "";
+      const val = rawBank.trim();
+      if (/^\d{6}$/.test(val)) return val;
+      const binMatch = val.match(/\b(\d{6})\b/);
+      if (binMatch) return binMatch[1];
+      const norm = val.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").trim();
+      return BANK_ALIAS_MAP[norm] || val;
+    }
+
+    function buildVietQRUrl(bankInput, accInput, accountName) {
+      const bankCode = resolveBankCode(bankInput);
+      const accNo = (accInput || "").replace(/\s+/g, "").trim();
+      if (!bankCode || !accNo) return "";
+      let url = `https://img.vietqr.io/image/${encodeURIComponent(bankCode)}-${encodeURIComponent(accNo)}-compact2.png`;
+      const params = new URLSearchParams();
+      if (accountName && accountName.trim()) params.set("accountName", accountName.trim());
+      params.set("addInfo", "Mung cuoi");
+      return `${url}?${params.toString()}`;
+    }
+
+    function copyAccNumber(who) {
+      const acc = who === 'groom' ? savedGroomAcc : savedBrideAcc;
+      if (!acc) return;
+      navigator.clipboard.writeText(acc);
+      alert('Đã sao chép số tài khoản: ' + acc);
     }
 
     function applyDataToUI(data) {
@@ -320,9 +385,31 @@ const firebaseConfig = {
       if(data.imgBride) document.getElementById('img-bride').src = data.imgBride;
       if(data.musicUrl) { document.getElementById('music-source').src = data.musicUrl; document.getElementById('bg-music').load(); }
       if(data.gallery && Array.isArray(data.gallery) && data.gallery.length > 0) { galleryPhotos = data.gallery; renderGallery(); }
-    }
 
-    // Hiệu ứng dừng cuộn tự động khi người dùng chạm/cuộn
+      const gName = data.nameGroom || 'Minh Quân';
+      const bName = data.nameBride || 'Ngọc Hân';
+      document.getElementById('qr-groom-name').innerText = gName;
+      document.getElementById('qr-bride-name').innerText = bName;
+
+      if (data.groomBank && data.groomAcc) {
+        const gCode = resolveBankCode(data.groomBank);
+        const gLabel = BANK_SHORT_NAMES[gCode] || data.groomBank;
+        savedGroomAcc = data.groomAcc.trim();
+        document.getElementById('qr-groom').src = buildVietQRUrl(data.groomBank, data.groomAcc, gName);
+        document.getElementById('qr-groom-info').innerText = `${gLabel} - ${savedGroomAcc}`;
+      }
+      if (data.brideBank && data.brideAcc) {
+        const bCode = resolveBankCode(data.brideBank);
+        const bLabel = BANK_SHORT_NAMES[bCode] || data.brideBank;
+        savedBrideAcc = data.brideAcc.trim();
+        document.getElementById('qr-bride').src = buildVietQRUrl(data.brideBank, data.brideAcc, bName);
+        document.getElementById('qr-bride-info').innerText = `${bLabel} - ${savedBrideAcc}`;
+      }
+    }
+    
+    
+
+ // Hiệu ứng dừng cuộn tự động khi người dùng chạm/cuộn
     function stopAutoScroll() {
       if (autoScrollReq) {
         cancelAnimationFrame(autoScrollReq);
@@ -336,7 +423,7 @@ const firebaseConfig = {
       }
     }
 
-    function openInvitation() {
+   function openInvitation() {
       document.getElementById('cover-screen').classList.add('opacity-0');
       document.getElementById('main-nav').classList.remove('hidden');
       document.getElementById('main-content').classList.remove('hidden');
@@ -381,6 +468,7 @@ const firebaseConfig = {
           autoScrollReq = requestAnimationFrame(stepAutoScroll);
       }, 500);
     }
+
     function returnToCover() {
       stopAutoScroll();
       document.getElementById('cover-screen').classList.remove('opacity-0');
@@ -484,21 +572,15 @@ const firebaseConfig = {
       if(isFirebaseReady) {
         db.collection(COLLECTION_RSVP)
           .where("card_id", "==", customerId)
-          .orderBy('timestamp', 'desc')
           .onSnapshot(snap => {
             const list = [];
             snap.forEach(doc => list.push(doc.data()));
-            renderWishes(list);
-          }, err => {
-            // Fallback nếu chưa có index
-            db.collection(COLLECTION_RSVP).orderBy('timestamp', 'desc').get().then(snap => {
-              const list = [];
-              snap.forEach(doc => {
-                const d = doc.data();
-                if(d.card_id === customerId || !d.card_id) list.push(d);
-              });
-              renderWishes(list);
+            list.sort((a, b) => {
+              const ta = a.timestamp?.toMillis ? a.timestamp.toMillis() : (a.timestamp ? new Date(a.timestamp).getTime() : 0);
+              const tb = b.timestamp?.toMillis ? b.timestamp.toMillis() : (b.timestamp ? new Date(b.timestamp).getTime() : 0);
+              return tb - ta;
             });
+            renderWishes(list);
           });
       }
     }

@@ -558,13 +558,39 @@ $('shareBtn').onclick = async () => {
 // AUTO-SCROLL
 let autoScrollTimer = null;
 let autoScrollAnimation = null;
+let isAutoScrolling = false;
 
 function stopAutoScroll() {
-    if (autoScrollTimer) { clearTimeout(autoScrollTimer); autoScrollTimer = null; }
-    if (autoScrollAnimation) { cancelAnimationFrame(autoScrollAnimation); autoScrollAnimation = null; }
+    isAutoScrolling = false;
+    if (autoScrollTimer) {
+        clearTimeout(autoScrollTimer);
+        autoScrollTimer = null;
+    }
+    if (autoScrollAnimation) {
+        cancelAnimationFrame(autoScrollAnimation);
+        autoScrollAnimation = null;
+    }
+    document.documentElement.style.scrollBehavior = 'smooth';
     window.removeEventListener('wheel', stopAutoScroll);
-    window.removeEventListener('touchstart', stopAutoScroll);
-    window.removeEventListener('pointerdown', stopAutoScroll);
+    window.removeEventListener('touchmove', stopAutoScroll);
+}
+
+function runAutoScrollStep() {
+    if (!isAutoScrolling) return;
+    const currentY = window.scrollY || window.pageYOffset || 0;
+    const maxScroll = Math.max(
+        document.body.scrollHeight,
+        document.documentElement.scrollHeight
+    ) - window.innerHeight;
+
+    if (maxScroll <= 0 || currentY >= maxScroll - 2) {
+        stopAutoScroll();
+        return;
+    }
+
+    const scrollSpeed = 1.2;
+    window.scrollTo({ top: currentY + scrollSpeed, behavior: 'instant' });
+    autoScrollAnimation = requestAnimationFrame(runAutoScrollStep);
 }
 
 const btnOpenCard = document.getElementById("btnOpenCard");
@@ -576,21 +602,15 @@ if (btnOpenCard) {
         if (familySec) {
             familySec.scrollIntoView({ behavior: 'smooth' });
             autoScrollTimer = setTimeout(() => {
-                window.addEventListener('wheel', stopAutoScroll, { passive: true });
-                window.addEventListener('touchstart', stopAutoScroll, { passive: true });
-                window.addEventListener('pointerdown', stopAutoScroll, { passive: true });
-                const scrollSpeed = 1.5;
-                function step() {
-                    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-                    if (window.scrollY < maxScroll) {
-                        window.scrollBy(0, scrollSpeed);
-                        autoScrollAnimation = requestAnimationFrame(step);
-                    } else {
-                        stopAutoScroll();
-                    }
-                }
-                autoScrollAnimation = requestAnimationFrame(step);
-            }, 1000);
+                isAutoScrolling = true;
+                document.documentElement.style.scrollBehavior = 'auto';
+                autoScrollAnimation = requestAnimationFrame(runAutoScrollStep);
+
+                setTimeout(() => {
+                    window.addEventListener('wheel', stopAutoScroll, { passive: true });
+                    window.addEventListener('touchmove', stopAutoScroll, { passive: true });
+                }, 300);
+            }, 900);
         }
     });
 }

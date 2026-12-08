@@ -194,6 +194,38 @@ body {
   background: #141a15; color: #fff; border-radius: 6px; font-size: 13px; outline: none; transition: border-color 0.3s;
 }
 .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--accent); }
+ /* Hộp quà cưới - đồng bộ tông xanh olive, nền tối và ánh vàng champagne */
+.gift-section { max-width:760px; margin:90px auto; padding:0 20px; }
+.gift-card {
+  background:linear-gradient(145deg,#121813 0%,#344232 100%);
+  border:1px solid rgba(212,163,115,.55); border-radius:18px;
+  padding:38px 28px; text-align:center; box-shadow:var(--shadow);
+  position:relative; overflow:hidden;
+}
+.gift-card::before {
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background:radial-gradient(ellipse at top,rgba(212,163,115,.12),transparent 65%);
+}
+.gift-card > * { position:relative; z-index:1; }
+.gift-icon { font-size:42px; margin-bottom:10px; }
+.gift-card h2 { font-size:38px; font-weight:300; margin:8px 0 12px; color:var(--text-primary); }
+.gift-card .gift-intro { color:var(--text-muted); font-size:13px; line-height:1.8; }
+.gift-bank-card {
+  max-width:390px; margin:24px auto 0; padding:22px;
+  background:rgba(20,26,21,.88); border:1px solid rgba(212,163,115,.38);
+  border-radius:12px; box-shadow:0 10px 28px rgba(0,0,0,.22);
+}
+.gift-bank-name { color:var(--accent); font-size:12px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; }
+.gift-account { color:var(--text-primary); font-size:20px; font-weight:600; letter-spacing:.04em; margin:10px 0 4px; overflow-wrap:anywhere; }
+.gift-owner { font-size:13px; color:var(--text-muted); text-transform:uppercase; }
+.gift-qr {
+  display:block; width:min(250px,100%); aspect-ratio:1; object-fit:contain;
+  margin:18px auto 8px; padding:8px; background:#fff;
+  border:1px solid rgba(212,163,115,.55); border-radius:10px;
+}
+.gift-transfer-note { font-size:12px; color:var(--text-muted); line-height:1.7; margin-top:12px; overflow-wrap:anywhere; }
+.gift-hidden { display:none !important; }
+@media(max-width:600px) { .gift-card { padding:30px 18px; } .gift-card h2 { font-size:32px; } }
 
 footer {
   text-align: center; padding: 60px 20px; border-top: 1px solid var(--border-line);
@@ -240,6 +272,7 @@ footer p { font-size: 10px; text-transform: uppercase; letter-spacing: 0.2em; co
     <li><a href="#family">Gia Đình</a></li>
     <li><a href="#event">Sự Kiện</a></li>
     <li><a href="#gallery">Bộ Ảnh</a></li>
+    <li><a href="#gift">Hộp Quà</a></li>
     <li><a href="#rsvp">Xác Nhận</a></li>
   </ul>
 </header>
@@ -339,6 +372,22 @@ footer p { font-size: 10px; text-transform: uppercase; letter-spacing: 0.2em; co
       <div class="gallery-grid" id="galleryGrid"></div>
     </section>
 
+    <section class="gift-section gift-hidden" id="gift">
+      <div class="gift-card">
+        <div class="gift-icon">🎁</div>
+        <span style="font-size:10px;letter-spacing:.25em;color:var(--accent);font-weight:600;text-transform:uppercase;">Wedding Gift</span>
+        <h2 class="serif">Hộp Quà Cưới</h2>
+        <p class="gift-intro">Sự hiện diện và lời chúc phúc của bạn đã là món quà quý giá đối với chúng mình. Chân thành cảm ơn!</p>
+        <div class="gift-bank-card">
+          <div class="gift-bank-name" id="giftBankName"></div>
+          <div class="gift-account" id="giftAccountNumber"></div>
+          <div class="gift-owner" id="giftAccountName"></div>
+          <img class="gift-qr" id="giftQrImage" alt="Mã QR nhận mừng cưới" loading="lazy">
+          <div class="gift-transfer-note" id="giftTransferNote"></div>
+        </div>
+      </div>
+    </section>
+
     <section class="rsvp-section" id="rsvp">
       <div class="rsvp-card">
         <div class="section-header" style="margin-bottom: 20px;">
@@ -409,7 +458,7 @@ const DEFAULTS = {
   invitation_text: "Trân trọng kính mời bạn đến chung vui trong ngày hạnh phúc của chúng mình.",
   event_time: "09:00 · Ngày 15 tháng 06 năm 2027", event_address: "Trung tâm Hội nghị & Tiệc cưới",
   event_detail: "Địa chỉ chi tiết sẽ được ghi tại đây", google_maps_link: "",
-  hero_image: "", img_happyDay: "", cover_bg_color: "",
+  hero_image: "../anh/bia-thiep.jpg", img_happyDay: "", cover_bg_color: "",
   gallery_images: [], music_url: ""
 };
 
@@ -425,7 +474,7 @@ function setStatus(id, text, color = "") {
 function formatImgSrc(path) {
   const v = (path || "").trim();
   if (!v) return "";
-  if (v.startsWith("http://") || v.startsWith("https://") || v.startsWith("data:") || v.startsWith("../") || v.startsWith("./") || v.startsWith("/")) {
+  if (v.startsWith("http://") || v.startsWith("https://") || v.startsWith("../") || v.startsWith("./") || v.startsWith("/")) {
     return v;
   }
   return "../anh/" + v;
@@ -446,6 +495,31 @@ function renderGallery(urls) {
   });
 }
 
+function renderGiftBox(data) {
+  const section = $("gift");
+  const bin = String(data.gift_bank_bin || "").trim();
+  const account = String(data.gift_account_number || "").trim();
+  if (!section || !bin || !account) {
+    section?.classList.add("gift-hidden");
+    return;
+  }
+  const params = new URLSearchParams();
+  const amount = Number(data.gift_amount || 0);
+  if (amount > 0) params.set("amount", String(Math.round(amount)));
+  if (data.gift_message) params.set("addInfo", data.gift_message);
+  if (data.gift_account_name) params.set("accountName", data.gift_account_name);
+  const qrUrl = `https://img.vietqr.io/image/${encodeURIComponent(bin)}-${encodeURIComponent(account)}-compact2.png${params.toString() ? "?" + params.toString() : ""}`;
+  $("giftBankName").textContent = data.gift_bank_name || "Ngân hàng";
+  $("giftAccountNumber").textContent = account;
+  $("giftAccountName").textContent = data.gift_account_name || "";
+  $("giftQrImage").src = qrUrl;
+  const noteParts = [];
+  if (amount > 0) noteParts.push("Số tiền: " + amount.toLocaleString("vi-VN") + " VNĐ");
+  if (data.gift_message) noteParts.push("Nội dung: " + data.gift_message);
+  $("giftTransferNote").textContent = noteParts.join(" · ");
+  section.classList.remove("gift-hidden");
+}
+
 function renderCard(d) {
   cardData = { ...DEFAULTS, ...(d || {}) };
   const groom = cardData.groom_name || DEFAULTS.groom_name;
@@ -463,9 +537,9 @@ function renderCard(d) {
   $("eventAddress").textContent = cardData.event_address || DEFAULTS.event_address;
   $("eventDetail").textContent = cardData.event_detail || DEFAULTS.event_detail;
 
-  const specialDayImg = $("img_happyDay");
+  const specialDayImg = document.getElementById("img_happyDay");
   if (specialDayImg) {
-    const happyDaySrc = formatImgSrc(cardData.img_happyDay);
+    const happyDaySrc = formatImgSrc(cardData.img_happyDay || "../anh/dac-biet.jpg");
     if (happyDaySrc) {
       specialDayImg.src = happyDaySrc;
       specialDayImg.style.display = "block";
@@ -478,13 +552,13 @@ function renderCard(d) {
     $("heroPhoto").src = formatImgSrc(cardData.hero_image);
   }
 
-  const oliveCard = $("oliveCardBg");
-  if (oliveCard) {
+  const heroContentBox = $("heroContentBox");
+  if (heroContentBox) {
     const bgUrl = formatImgSrc(cardData.cover_bg_color);
     if (bgUrl) {
-      oliveCard.style.setProperty("--custom-olive-bg", `url('${bgUrl}')`);
+      heroContentBox.style.setProperty("--custom-hero-bg", `url('${bgUrl}')`);
     } else {
-      oliveCard.style.removeProperty("--custom-olive-bg");
+      heroContentBox.style.removeProperty("--custom-hero-bg");
     }
   }
 
@@ -501,6 +575,7 @@ function renderCard(d) {
   $("footerMonogram").textContent = `${gInitial} & ${bInitial}`;
 
   renderGallery(cardData.gallery_images);
+  renderGiftBox(cardData);
   setupMusic(cardData.music_url);
   updateCountdown();
 }
@@ -556,21 +631,48 @@ $("musicToggle").addEventListener("click", async () => {
   } catch (err) {}
 });
 
-let autoScrollInterval = null;
+//let autoScrollInterval = null;
+
+
+
+
+
+let autoScrollFrame = null;
+let isAutoScrolling = false;
 
 function stopAutoScroll() {
-    if (autoScrollInterval) {
-        clearInterval(autoScrollInterval);
-        autoScrollInterval = null;
-        ['wheel', 'touchstart', 'mousedown', 'keydown'].forEach(evt => {
-            window.removeEventListener(evt, stopAutoScroll);
-        });
-    }
+  isAutoScrolling = false;
+  if (autoScrollFrame) {
+    cancelAnimationFrame(autoScrollFrame);
+    autoScrollFrame = null;
+  }
+  document.documentElement.style.scrollBehavior = "smooth";
+  ["wheel", "touchstart", "mousedown", "keydown"].forEach(evt => {
+    window.removeEventListener(evt, stopAutoScroll);
+  });
+}
+
+function runAutoScroll() {
+  if (!isAutoScrolling) return;
+  const currentY = window.scrollY || window.pageYOffset || 0;
+  const maxScrollY = Math.max(
+    document.body.scrollHeight,
+    document.documentElement.scrollHeight
+  ) - window.innerHeight;
+
+  if (maxScrollY <= 0 || currentY >= maxScrollY - 2) {
+    stopAutoScroll();
+    return;
+  }
+
+  const scrollSpeed = 1.0; // Tăng lên 1.5 nếu muốn cuộn nhanh hơn
+  window.scrollTo({ top: currentY + scrollSpeed, behavior: "instant" });
+  autoScrollFrame = requestAnimationFrame(runAutoScroll);
 }
 
 async function handleOpenCard(e) {
   e.preventDefault();
-  
+
   const audio = $("bgMusic"), button = $("musicToggle");
   if (currentMusicUrl && audio.paused) {
     try {
@@ -582,29 +684,24 @@ async function handleOpenCard(e) {
 
   const target = $("welcome");
   if (target) {
-    target.scrollIntoView({ behavior: 'smooth' });
+    target.scrollIntoView({ behavior: "smooth" });
   }
 
+  stopAutoScroll();
   setTimeout(() => {
-    stopAutoScroll();
-    ['wheel', 'touchstart', 'mousedown', 'keydown'].forEach(evt => {
+    isAutoScrolling = true;
+    document.documentElement.style.scrollBehavior = "auto";
+    autoScrollFrame = requestAnimationFrame(runAutoScroll);
+
+    setTimeout(() => {
+      ["wheel", "touchstart", "mousedown", "keydown"].forEach(evt => {
         window.addEventListener(evt, stopAutoScroll, { passive: true });
-    });
-
-    const scrollSpeed = 1.0;
-    autoScrollInterval = setInterval(() => {
-        window.scrollBy(0, scrollSpeed);
-        if ((window.innerHeight + window.scrollY) >= document.body.offsetHeight - 10) {
-            stopAutoScroll();
-        }
-    }, 16);
-  }, 800);
+      });
+    }, 300);
+  }, 850);
 }
 
-const openBtn = $("openCardBtn");
-if (openBtn) {
-  openBtn.addEventListener("click", handleOpenCard);
-}
+$("openCardBtn").addEventListener("click", handleOpenCard);
 
 function handleBackToCover(e) {
   if (e) e.preventDefault();
@@ -646,10 +743,10 @@ $("rsvpForm").addEventListener("submit", async e => {
 
     await addDoc(collection(db, COLLECTION_RSVP), {
       card_id: customerId,
-      name: guestName,
-      message: wishes,
-      attending: attending,
+      guest_name: guestName,
+      is_attending: attending,
       guest_count: attending ? count : 0,
+      wishes: wishes,
       createdAt: serverTimestamp()
     });
 
@@ -682,7 +779,7 @@ try {
         height = canvas.height = window.innerHeight;
     });
 
-    const starCount = 100;
+    const starCount = 200;
     const stars = [];
 
     for (let i = 0; i < starCount; i++) {
@@ -714,8 +811,7 @@ try {
             ctx.beginPath();
             ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
             ctx.fillStyle = `rgba(243, 229, 171, ${Math.abs(star.opacity)})`;
-            ctx.shadowBlur = 6;
-            ctx.shadowColor = '#d4af37';
+           
             ctx.fill();
         });
         requestAnimationFrame(render);

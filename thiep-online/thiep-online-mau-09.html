@@ -547,19 +547,42 @@ $("musicToggle").addEventListener("click", async () => {
 
 let autoScrollInterval = null;
 
+let autoScrollFrame = null;
+let isAutoScrolling = false;
+
 function stopAutoScroll() {
-    if (autoScrollInterval) {
-        clearInterval(autoScrollInterval);
-        autoScrollInterval = null;
-        ['wheel', 'touchstart', 'mousedown', 'keydown'].forEach(evt => {
-            window.removeEventListener(evt, stopAutoScroll);
-        });
-    }
+  isAutoScrolling = false;
+  if (autoScrollFrame) {
+    cancelAnimationFrame(autoScrollFrame);
+    autoScrollFrame = null;
+  }
+  document.documentElement.style.scrollBehavior = "smooth";
+  ["wheel", "touchstart", "mousedown", "keydown"].forEach(evt => {
+    window.removeEventListener(evt, stopAutoScroll);
+  });
+}
+
+function runAutoScroll() {
+  if (!isAutoScrolling) return;
+  const currentY = window.scrollY || window.pageYOffset || 0;
+  const maxScrollY = Math.max(
+    document.body.scrollHeight,
+    document.documentElement.scrollHeight
+  ) - window.innerHeight;
+
+  if (maxScrollY <= 0 || currentY >= maxScrollY - 2) {
+    stopAutoScroll();
+    return;
+  }
+
+  const scrollSpeed = 1.0; // Tăng lên 1.5 nếu muốn cuộn nhanh hơn
+  window.scrollTo({ top: currentY + scrollSpeed, behavior: "instant" });
+  autoScrollFrame = requestAnimationFrame(runAutoScroll);
 }
 
 async function handleOpenCard(e) {
   e.preventDefault();
-  
+
   const audio = $("bgMusic"), button = $("musicToggle");
   if (currentMusicUrl && audio.paused) {
     try {
@@ -571,23 +594,21 @@ async function handleOpenCard(e) {
 
   const target = $("welcome");
   if (target) {
-    target.scrollIntoView({ behavior: 'smooth' });
+    target.scrollIntoView({ behavior: "smooth" });
   }
 
+  stopAutoScroll();
   setTimeout(() => {
-    stopAutoScroll();
-    ['wheel', 'touchstart', 'mousedown', 'keydown'].forEach(evt => {
-        window.addEventListener(evt, stopAutoScroll, { passive: true });
-    });
+    isAutoScrolling = true;
+    document.documentElement.style.scrollBehavior = "auto";
+    autoScrollFrame = requestAnimationFrame(runAutoScroll);
 
-    const scrollSpeed = 1.0;
-    autoScrollInterval = setInterval(() => {
-        window.scrollBy(0, scrollSpeed);
-        if ((window.innerHeight + window.scrollY) >= document.body.offsetHeight - 10) {
-            stopAutoScroll();
-        }
-    }, 16);
-  }, 800);
+    setTimeout(() => {
+      ["wheel", "touchstart", "mousedown", "keydown"].forEach(evt => {
+        window.addEventListener(evt, stopAutoScroll, { passive: true });
+      });
+    }, 300);
+  }, 850);
 }
 
 const openBtn = $("openCardBtn");

@@ -616,7 +616,7 @@ Ba Đình, Hà Nội</textarea></div>
       const targetId = activeTargetId;
       const inputEl = document.getElementById(targetId);
       const triggerBtn = document.querySelector(`.btn-pick[data-target="${targetId}"]`);
-      const folder = `thiep-cuoi/mau-31/${getCardId().replace(/[^a-z0-9_-]/gi, "")}`;
+      const folder = `thiepcuoi-online/mau-31/${getCardId().replace(/[^a-z0-9_-]/gi, "")}`;
 
       if (triggerBtn) triggerBtn.disabled = true;
       setUploadHint(targetId, `Đang tải "${file.name}" lên Cloudinary...`);

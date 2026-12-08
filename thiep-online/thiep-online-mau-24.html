@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Thiệp Cưới Hiện Đại | Trần Lan & Nguyễn Minh</title>
+  <title>Thiệp Cưới Hiện Đại | Trần Lan &amp; Nguyễn Minh</title>
   <link rel="icon" type="image/png" href="../anh/logo.png">
 
   <!-- Tailwind CSS -->
@@ -108,36 +108,33 @@
       pointer-events: none;
     }
 
-    /* Khung ảnh kép cho phần Trân Trọng Kính Mời */
-#mainInvitation .invitation-frame {
-  position: relative;
-  background: #ffffff;
-  box-sizing: border-box;
-  border-radius: 15px;
-  margin-top: 60px;
-  margin-bottom: 30px;
-  padding: 80px 35px;
-}
+    #mainInvitation .invitation-frame {
+      position: relative;
+      background: #ffffff;
+      box-sizing: border-box;
+      border-radius: 15px;
+      margin-top: 60px;
+      margin-bottom: 30px;
+      padding: 80px 35px;
+    }
 
-/* Viền trắng thứ nhất */
-#mainInvitation .invitation-frame::before {
-  content: "";
-  position: absolute;
-  inset: 18px;
-  border: 1px solid #e0c57f;
-  border-radius: 16px;
-  pointer-events: none;
-}
+    #mainInvitation .invitation-frame::before {
+      content: "";
+      position: absolute;
+      inset: 18px;
+      border: 1px solid #e0c57f;
+      border-radius: 16px;
+      pointer-events: none;
+    }
 
-/* Viền trắng thứ hai */
-#mainInvitation .invitation-frame::after {
-  content: "";
-  position: absolute;
-  inset: 25px;
-  border: 1px solid rgba(199, 202, 202, 0.75);
-  border-radius: 0;
-  pointer-events: none;
-}
+    #mainInvitation .invitation-frame::after {
+      content: "";
+      position: absolute;
+      inset: 25px;
+      border: 1px solid rgba(199, 202, 202, 0.75);
+      border-radius: 0;
+      pointer-events: none;
+    }
   </style>
 </head>
 <body class="relative min-h-screen selection:bg-olive selection:text-champagne-light">
@@ -199,6 +196,7 @@
         <a href="#sukien" class="hover:text-champagne-dark transition">Sự kiện</a>
         <a href="#album" class="hover:text-champagne-dark transition">Album</a>
         <a href="#rsvp" class="hover:text-champagne-dark transition">Xác nhận</a>
+        <a href="#mungcuoi" class="hover:text-champagne-dark transition">Mừng cưới</a>
       </div>
       <a href="#rsvp" class="bg-olive text-champagne-light text-[11px] uppercase tracking-wider font-semibold px-3.5 py-1.5 rounded-full hover:bg-olive-light transition">
         Gửi lời chúc
@@ -231,7 +229,7 @@
       </div>
     </section>
 
-    <!-- PHẦN ẢNH NGÀY VUI (ẢNH NGANG) -->
+    <!-- ẢNH NGÀY VUI (ẢNH NGANG) -->
     <section id="weddingDaySection" class="hidden py-12 px-5 max-w-4xl mx-auto text-center">
       <p class="text-xs uppercase tracking-[0.3em] text-champagne-dark font-semibold mb-2">Our Wedding</p>
       <h2 class="font-serif text-3xl sm:text-4xl text-olive font-semibold mb-10">Lễ Thành Hôn</h2>
@@ -246,7 +244,7 @@
     </section>
 
     <!-- LỜI NGỎ -->
-    <section id="loingo" class="py-20 sm:py-24 px-5 max-w-3xl mx-auto text-center invitation-frame ">
+    <section id="loingo" class="py-20 sm:py-24 px-5 max-w-3xl mx-auto text-center invitation-frame">
       <p class="text-xs uppercase tracking-[0.3em] text-champagne-dark font-semibold mb-2">Save The Date</p>
       <h2 class="font-serif text-4xl sm:text-5xl text-olive font-semibold">Trân Trọng Kính Mời</h2>
       <div class="text-champagne text-xl my-4">❧ ✧ ❧</div>
@@ -346,6 +344,23 @@
       </form>
     </section>
 
+    <!-- MỪNG CƯỚI ONLINE / HỘP QUÀ MỪNG CƯỚI -->
+    <section id="mungcuoi" class="py-16 px-5 bg-[#f1f2ec] border-t border-olive/15 text-center">
+      <div class="max-w-2xl mx-auto space-y-5">
+        <p class="text-xs uppercase tracking-[0.3em] text-champagne-dark font-semibold">Wedding Gift</p>
+        <h2 class="font-serif text-3xl sm:text-4xl text-olive font-semibold">Hộp Quà Mừng Cưới</h2>
+        <div class="text-champagne text-lg">❧ ✧ ❧</div>
+        <p class="text-xs sm:text-sm text-stone-600 leading-relaxed max-w-md mx-auto">
+          Nếu không thể tham dự trực tiếp, quý khách có thể gửi quà mừng chúc phúc đến cô dâu chú rể qua mã VietQR dưới đây:
+        </p>
+
+        <button type="button" onclick="toggleGiftModal(true)" class="inline-flex items-center gap-2.5 bg-olive hover:bg-olive-light text-champagne-light border border-champagne/60 font-semibold text-xs uppercase tracking-widest px-8 py-3.5 rounded-full shadow-lg transition">
+          <i class="fas fa-gift text-champagne"></i>
+          <span>Mở Hộp Quà Mừng Cưới</span>
+        </button>
+      </div>
+    </section>
+
     <!-- CHIA SẺ & CHÂN TRANG -->
     <section class="py-12 px-5 text-center border-t border-olive/15">
       <div class="flex justify-center gap-3 flex-wrap">
@@ -365,6 +380,39 @@
       <p class="text-xs tracking-widest uppercase text-ivory/70">Trân trọng cảm ơn và hẹn gặp bạn!</p>
     </footer>
   </main>
+
+  <!-- MODAL HỘP QUÀ MỪNG CƯỚI (2 MÃ VIETQR) -->
+  <div id="giftModal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-black/75 backdrop-blur-sm p-4" onclick="if(event.target === this) toggleGiftModal(false)">
+    <div class="bg-ivory p-6 sm:p-8 rounded-2xl max-w-xl w-full text-center relative border-2 border-champagne shadow-2xl max-h-[90vh] overflow-y-auto">
+      <button type="button" onclick="toggleGiftModal(false)" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-olive/10 text-olive hover:bg-olive hover:text-champagne-light flex items-center justify-center transition">
+        <i class="fas fa-times"></i>
+      </button>
+
+      <p class="text-[11px] uppercase tracking-[0.28em] text-champagne-dark font-semibold mb-1">Wedding Gift Box</p>
+      <h3 class="font-serif text-2xl sm:text-3xl text-olive font-semibold">Hộp Quà Mừng Cưới</h3>
+      <div class="text-champagne text-base my-2">❧ ✧ ❧</div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 my-5">
+        <!-- QR Cô Dâu -->
+        <div id="qr-bride-card" class="olive-frame p-4 rounded-xl text-center space-y-2 shadow-sm">
+          <p class="text-xs font-bold text-olive uppercase tracking-wider">Cô Dâu: <span id="qr-bride-name" class="text-champagne-dark">Trần Lan</span></p>
+          <img id="qr-bride-img" src="https://img.vietqr.io/image/970436-1234567890-compact2.png?accountName=TRAN%20LAN&addInfo=Mung%20cuoi" alt="QR Cô Dâu" class="mx-auto w-40 h-40 object-contain rounded-lg border border-olive/15 bg-white p-1"/>
+          <p id="qr-bride-bank" class="text-xs font-bold text-olive">VIETCOMBANK</p>
+          <p id="qr-bride-acc" class="text-xs text-stone-600 font-mono">1234 567 890</p>
+        </div>
+
+        <!-- QR Chú Rể -->
+        <div id="qr-groom-card" class="olive-frame p-4 rounded-xl text-center space-y-2 shadow-sm">
+          <p class="text-xs font-bold text-olive uppercase tracking-wider">Chú Rể: <span id="qr-groom-name" class="text-champagne-dark">Nguyễn Minh</span></p>
+          <img id="qr-groom-img" src="https://img.vietqr.io/image/970422-0987654321-compact2.png?accountName=NGUYEN%20MINH&addInfo=Mung%20cuoi" alt="QR Chú Rể" class="mx-auto w-40 h-40 object-contain rounded-lg border border-olive/15 bg-white p-1"/>
+          <p id="qr-groom-bank" class="text-xs font-bold text-olive">MB BANK</p>
+          <p id="qr-groom-acc" class="text-xs text-stone-600 font-mono">0987 654 321</p>
+        </div>
+      </div>
+
+      <p class="text-xs text-stone-500 italic">Trân trọng cảm ơn tình cảm quý báu của quý khách!</p>
+    </div>
+  </div>
 
   <!-- Lightbox -->
   <div id="lightbox" class="fixed inset-0 z-50 hidden bg-black/90 flex items-center justify-center p-4" onclick="this.classList.add('hidden')">
@@ -386,7 +434,6 @@ const firebaseConfig = {
     const urlParams = new URLSearchParams(window.location.search);
     const customerId = (urlParams.get('id') || 'mac-dinh').trim().toLowerCase();
 
-    // Collection riêng cho Mẫu 24
     const COLLECTION_THIEP = 'wedding_mau_24';
     const COLLECTION_RSVP  = 'rsvp_mau_24';
 
@@ -394,6 +441,66 @@ const firebaseConfig = {
     let isMusicPlaying = false;
     let isAutoScrolling = false;
     let autoScrollReq = null;
+
+    const BANK_ALIAS_MAP_24 = {
+      "mb": "970422", "mbbank": "970422", "mb bank": "970422", "quan doi": "970422",
+      "vcb": "970436", "vietcombank": "970436", "ngoai thuong": "970436",
+      "icb": "970415", "vietinbank": "970415", "vietin": "970415", "cong thuong": "970415",
+      "bidv": "970418", "dau tu": "970418",
+      "tcb": "970407", "techcombank": "970407", "techcom": "970407", "ky thuong": "970407",
+      "acb": "970416", "a chau": "970416",
+      "stb": "970403", "sacombank": "970403", "sacom": "970403",
+      "vpb": "970432", "vpbank": "970432", "vp": "970432", "vietnam thinh vuong": "970432",
+      "tpb": "970423", "tpbank": "970423", "tien phong": "970423",
+      "vba": "970405", "agribank": "970405", "agri": "970405", "nong nghiep": "970405",
+      "ocb": "970448", "phuong dong": "970448",
+      "msb": "970426", "maritime": "970426", "hang hai": "970426",
+      "hdb": "970437", "hdbank": "970437",
+      "shb": "970443", "sai gon ha noi": "970443",
+      "vib": "970441", "quoc te": "970441",
+      "lpb": "970449", "lpbank": "970449", "lienvietpostbank": "970449", "lien viet": "970449",
+      "ssb": "970440", "seabank": "970440",
+      "eib": "970431", "eximbank": "970431",
+      "nab": "970428", "nam a": "970428", "namabank": "970428",
+      "cake": "546034", "timo": "963388", "viettel money": "971025", "vnpt money": "971011"
+    };
+
+    const BANK_SHORT_NAMES_24 = {
+      "970422": "MB BANK", "970436": "VIETCOMBANK", "970415": "VIETINBANK", "970418": "BIDV",
+      "970407": "TECHCOMBANK", "970416": "ACB", "970403": "SACOMBANK", "970432": "VPBANK",
+      "970423": "TPBANK", "970405": "AGRIBANK", "970448": "OCB", "970426": "MSB",
+      "970437": "HDBANK", "970443": "SHB", "970441": "VIB", "970449": "LPBANK",
+      "970440": "SEABANK", "970431": "EXIMBANK", "970428": "NAM A BANK", "546034": "CAKE",
+      "963388": "TIMO", "971025": "VIETTEL MONEY", "971011": "VNPT MONEY"
+    };
+
+    function resolveBankCode24(rawBank) {
+      if (!rawBank) return "";
+      const val = rawBank.trim();
+      if (/^\d{6}$/.test(val)) return val;
+      const binMatch = val.match(/\b(\d{6})\b/);
+      if (binMatch) return binMatch[1];
+      const norm = val.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").trim();
+      return BANK_ALIAS_MAP_24[norm] || val;
+    }
+
+    function buildVietQRUrl24(bankInput, accInput, accountName) {
+      const bankCode = resolveBankCode24(bankInput);
+      const accNo = (accInput || "").replace(/\s+/g, "").trim();
+      if (!bankCode || !accNo) return "";
+      const url = `https://img.vietqr.io/image/${encodeURIComponent(bankCode)}-${encodeURIComponent(accNo)}-compact2.png`;
+      const params = new URLSearchParams();
+      if (accountName && accountName.trim()) {
+        const cleanName = accountName.trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toUpperCase();
+        params.set("accountName", cleanName);
+      }
+      params.set("addInfo", "Mung cuoi");
+      return `${url}?${params.toString()}`;
+    }
+
+    function toggleGiftModal(show) {
+      document.getElementById('giftModal').classList.toggle('hidden', !show);
+    }
 
     function initMagicCanvas() {
       const canvas = document.getElementById('magicCanvas');
@@ -434,7 +541,6 @@ const firebaseConfig = {
             ctx.shadowColor = '#c5a869';
             ctx.fill();
           } else {
-            // Lá ô-liu xanh nhạt rơi nhẹ nhàng
             ctx.beginPath();
             ctx.ellipse(0, 0, p.size, p.size * 0.48, 0, 0, Math.PI * 2);
             ctx.fillStyle = '#7b947c';
@@ -584,8 +690,14 @@ const firebaseConfig = {
       const prettyDate = parts.length === 3 ? `${parts[2]} · ${parts[1]} · ${parts[0]}` : '15 · 06 · 2027';
       const vnDate = parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : '15/06/2027';
 
-      if (d.bride) document.getElementById('coverBride').textContent = d.bride;
-      if (d.groom) document.getElementById('coverGroom').textContent = d.groom;
+      if (d.bride) {
+        document.getElementById('coverBride').textContent = d.bride;
+        document.getElementById('qr-bride-name').textContent = d.bride;
+      }
+      if (d.groom) {
+        document.getElementById('coverGroom').textContent = d.groom;
+        document.getElementById('qr-groom-name').textContent = d.groom;
+      }
       document.getElementById('coverDate').textContent = `${prettyDate}  |  ${d.time || '09:00'}`;
 
       if (d.message) {
@@ -605,10 +717,9 @@ const firebaseConfig = {
         weddingDaySec.classList.add('hidden');
       }
 
-      document.getElementById('wCeremonyTime').textContent = `${d.time || '09:00'} · ${vnDate}`;
-      document.getElementById('wReceptionTime').textContent = `${d.time || '11:00'} · ${vnDate}`;
+      document.getElementById('wCeremonyTime').textContent = d.ceremonyTime || `${d.time || '09:00'} · ${vnDate}`;
+      document.getElementById('wReceptionTime').textContent = d.receptionTime || `${d.time || '11:00'} · ${vnDate}`;
       if (d.ceremony) document.getElementById('wCeremony').textContent = d.ceremony;
-      if (d.ceremonyTime) document.getElementById('wCeremonyTime').textContent = d.ceremonyTime;
       if (d.reception) document.getElementById('wReception').textContent = d.reception;
 
       if (d.ceremonyMap) document.getElementById('wCeremonyMap').href = d.ceremonyMap;
@@ -617,7 +728,34 @@ const firebaseConfig = {
       document.getElementById('wFooterNames').textContent = `${d.bride || 'Trần Lan'} & ${d.groom || 'Nguyễn Minh'}`;
       document.getElementById('wNgayvuiNames').textContent = `${d.bride || 'Trần Lan'} & ${d.groom || 'Nguyễn Minh'}`;
 
-      // Lớp phủ Dark Green / Olive trên ảnh bìa phong bì
+      // Tự sinh mã VietQR từ ngân hàng + số tài khoản
+      const hasBrideAcc = !!(d.brideAcc && d.brideAcc.trim());
+      const hasGroomAcc = !!(d.groomAcc && d.groomAcc.trim());
+
+      if (hasBrideAcc) {
+        const bBankRaw = d.brideBank || '970436';
+        const bCode = resolveBankCode24(bBankRaw);
+        const bUrl = buildVietQRUrl24(bBankRaw, d.brideAcc, d.bride || 'CO DAU');
+        if (bUrl) document.getElementById('qr-bride-img').src = bUrl;
+        document.getElementById('qr-bride-bank').textContent = BANK_SHORT_NAMES_24[bCode] || bBankRaw.toUpperCase();
+        document.getElementById('qr-bride-acc').textContent = d.brideAcc.trim();
+        document.getElementById('qr-bride-card').classList.remove('hidden');
+      } else if (hasGroomAcc) {
+        document.getElementById('qr-bride-card').classList.add('hidden');
+      }
+
+      if (hasGroomAcc) {
+        const gBankRaw = d.groomBank || '970422';
+        const gCode = resolveBankCode24(gBankRaw);
+        const gUrl = buildVietQRUrl24(gBankRaw, d.groomAcc, d.groom || 'CHU RE');
+        if (gUrl) document.getElementById('qr-groom-img').src = gUrl;
+        document.getElementById('qr-groom-bank').textContent = BANK_SHORT_NAMES_24[gCode] || gBankRaw.toUpperCase();
+        document.getElementById('qr-groom-acc').textContent = d.groomAcc.trim();
+        document.getElementById('qr-groom-card').classList.remove('hidden');
+      } else if (hasBrideAcc) {
+        document.getElementById('qr-groom-card').classList.add('hidden');
+      }
+
       if (d.cover) {
         document.getElementById('oliveEnvelope').style.backgroundImage = `linear-gradient(rgba(42, 56, 44, 0.82), rgba(18, 26, 19, 0.9)), url("${d.cover.replace(/"/g, '%22')}")`;
       }

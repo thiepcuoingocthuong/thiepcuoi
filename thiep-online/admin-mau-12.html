@@ -13,8 +13,8 @@
         .form-group { margin-bottom: 14px; }
         .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
         label { display: block; font-weight: 600; margin-bottom: 4px; color: #334155; font-size: 13px; }
-        input, textarea { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; font-size: 14px; }
-        input:focus, textarea:focus { border-color: #0b2545; outline: none; }
+        input, select, textarea { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; font-size: 14px; font-family: inherit; background: #fff; }
+        input:focus, select:focus, textarea:focus { border-color: #0b2545; outline: none; }
         button { width: 100%; padding: 14px; background-color: #0b2545; color: #d4af37; border: 1px solid #d4af37; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.2s; }
         button:hover:not(:disabled) { background-color: #134074; }
         button:disabled { opacity: 0.65; cursor: not-allowed; }
@@ -24,7 +24,21 @@
         .btn-link-view { display: block; margin: 10px auto; background-color:#16a34a; color:white; padding:10px 20px; text-decoration:none; font-weight:bold; border-radius:6px; max-width:200px; text-align:center;}
         @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
 
-        /* Nhóm ô nhập link + nút tải lên Cloudinary */
+             /* === [MỚI THÊM 1] CSS chia 2 cột: ô nhập Giờ bên trái (140px) và ô nhập Sự kiện bên phải === */
+        .schedule-row {
+            display: grid;
+            grid-template-columns: 140px 1fr;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        @media (max-width: 600px) {
+            .schedule-row {
+                grid-template-columns: 1fr;
+            }
+        }
+        /* === [HẾT PHẦN MỚI THÊM 1] === */
+
         .upload-row { display: flex; gap: 8px; align-items: stretch; }
         .upload-row input { flex: 1; min-width: 0; margin-bottom: 0 !important; }
         .btn-pick-file {
@@ -43,7 +57,27 @@
         .upload-hint.ok { color: #15803d; }
         .upload-hint.err { color: #dc2626; }
 
-        /* Khung bao ngoài để đẩy nút sang phải */
+        .qr-preview-box {
+            margin-top: 10px;
+            text-align: center;
+            background: #fff;
+            border: 1px dashed #cbd5e1;
+            border-radius: 8px;
+            padding: 8px;
+        }
+        .qr-preview-box img {
+            width: 130px;
+            height: 130px;
+            object-fit: contain;
+            display: none;
+            margin: 0 auto;
+        }
+        .qr-preview-note {
+            font-size: 11px;
+            color: #64748b;
+            margin-top: 4px;
+        }
+
         .action-buttons {
             display: flex;
             flex-wrap: wrap;
@@ -162,7 +196,161 @@
         </div>
     </div>
 
-    <div class="section-title">4. Nhạc Nền & Album Ảnh Cưới</div>
+    <div class="section-title">4. Chương Trình Hôn Lễ, Bản Đồ & Sắc Màu Ngày Vui</div>
+    <!-- === [MỚI THÊM 2] Thay ô textarea cũ bằng 4 hàng 2 cột (Giờ + Sự kiện mặc định) === -->
+    <div class="form-group">
+        <label>Chương Trình Hôn Lễ (Nhập Giờ — nếu để trống ô Sự kiện sẽ tự lấy tên mặc định):</label>
+        <div id="scheduleRows">
+            <div class="schedule-row">
+                <input type="text" class="sched-time" data-default="Đón khách & Chụp ảnh" placeholder="Giờ (VD: 10:30)">
+                <input type="text" class="sched-event" placeholder="Mặc định: Đón khách & Chụp ảnh">
+            </div>
+            <div class="schedule-row">
+                <input type="text" class="sched-time" data-default="Cử hành nghi thức hôn lễ" placeholder="Giờ (VD: 11:00)">
+                <input type="text" class="sched-event" placeholder="Mặc định: Cử hành nghi thức hôn lễ">
+            </div>
+            <div class="schedule-row">
+                <input type="text" class="sched-time" data-default="Khai tiệc chung vui" placeholder="Giờ (VD: 11:30)">
+                <input type="text" class="sched-event" placeholder="Mặc định: Khai tiệc chung vui">
+            </div>
+            <div class="schedule-row">
+                <input type="text" class="sched-time" data-default="Giao lưu & Chụp ảnh lưu niệm" placeholder="Giờ (VD: 13:00)">
+                <input type="text" class="sched-event" placeholder="Mặc định: Giao lưu & Chụp ảnh lưu niệm">
+            </div>
+        </div>
+    </div>
+    <!-- === [HẾT PHẦN MỚI THÊM 2] === -->
+    <div class="grid-2">
+        <div class="form-group">
+            <label>Link Embed hoặc Địa Chỉ Bản Đồ Tiệc Cưới:</label>
+            <input type="text" id="mapEmbed" placeholder="Dán link embed Google Maps hoặc địa chỉ...">
+        </div>
+        <div class="form-group">
+            <label>Dòng Chú Thích Địa Chỉ Dưới Bản Đồ:</label>
+            <input type="text" id="mapAddressText" placeholder="VD: Nhà hàng Đồng Khánh — 86 Nguyễn Sinh Cung, TP. Huế">
+        </div>
+    </div>
+    <div class="form-group">
+        <label>Sắc Màu Dresscode (Định dạng: <code>#MãMàu : Tên Màu</code>, phân cách bằng dấu phẩy):</label>
+        <input type="text" id="dresscodeText" placeholder="#6B7B5F: Xanh Rêu, #F4ECDC: Kem Sữa, #EAC98E: Vàng Đồng, #E6AACB: Hồng Đào">
+    </div>
+
+    <div class="section-title">5. Hộp Mừng Cưới (Tự Sinh VietQR Từ STK & Ngân Hàng)</div>
+    <div class="grid-2">
+        <div style="background: #fafafa; padding: 12px; border-radius: 6px; border: 1px solid #eee;">
+            <strong style="color: #0b2545; font-size:14px;">QR & STK CHÚ RỂ</strong>
+            <div class="form-group" style="margin-top:8px;">
+                <label>Chọn Ngân Hàng (Tự điền mã BIN):</label>
+                <select id="groomBankSelect" data-prefix="groom">
+                    <option value="">-- Chọn ngân hàng phổ biến --</option>
+                    <option value="970436|Vietcombank">Vietcombank (970436)</option>
+                    <option value="970407|Techcombank">Techcombank (970407)</option>
+                    <option value="970422|MB Bank">MB Bank (970422)</option>
+                    <option value="970415|VietinBank">VietinBank (970415)</option>
+                    <option value="970416|ACB">ACB (970416)</option>
+                    <option value="970418|BIDV">BIDV (970418)</option>
+                    <option value="970423|TPBank">TPBank (970423)</option>
+                    <option value="970432|VPBank">VPBank (970432)</option>
+                    <option value="970403|Sacombank">Sacombank (970403)</option>
+                    <option value="970405|Agribank">Agribank (970405)</option>
+                    <option value="970448|OCB">OCB (970448)</option>
+                    <option value="970454|VietCapitalBank">VietCapitalBank / Bản Việt (970454)</option>
+                </select>
+            </div>
+            <div class="grid-2" style="gap:8px;">
+                <div class="form-group">
+                    <label>Mã BIN Ngân Hàng:</label>
+                    <input type="text" id="groomBankBin" placeholder="VD: 970436">
+                </div>
+                <div class="form-group">
+                    <label>Tên Ngân Hàng:</label>
+                    <input type="text" id="groomBankName" placeholder="VD: Vietcombank">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Số Tài Khoản (Tự sinh QR):</label>
+                <input type="text" id="groomStk" placeholder="VD: 0123456789">
+            </div>
+            <div class="form-group">
+                <label>Tên Chủ Tài Khoản (Không dấu):</label>
+                <input type="text" id="groomAccountName" placeholder="VD: NGUYEN QUANG HUY">
+            </div>
+            <div class="form-group">
+                <label>Thông Tin Hiển Thị Thêm (Tùy chọn):</label>
+                <textarea id="groomBankInfo" rows="2" placeholder="Để trống nếu muốn tự tạo từ Ngân hàng + STK + Tên"></textarea>
+            </div>
+            <div class="form-group">
+                <label>Ảnh QR Riêng (Nếu có, ưu tiên hơn VietQR tự sinh):</label>
+                <div class="upload-row">
+                    <input type="text" id="groomQrImg" placeholder="Để trống để tự sinh VietQR...">
+                    <button type="button" class="btn-pick-file" data-target="groomQrImg" data-type="image">🖼️ QR Nam</button>
+                </div>
+                <div class="upload-hint" id="hint-groomQrImg"></div>
+            </div>
+            <div class="qr-preview-box">
+                <img id="previewGroomQr" alt="Xem trước QR Chú Rể">
+                <div class="qr-preview-note" id="noteGroomQr">Nhập Ngân hàng & STK để xem trước mã VietQR</div>
+            </div>
+        </div>
+
+        <div style="background: #fafafa; padding: 12px; border-radius: 6px; border: 1px solid #eee;">
+            <strong style="color: #0b2545; font-size:14px;">QR & STK CÔ DÂU</strong>
+            <div class="form-group" style="margin-top:8px;">
+                <label>Chọn Ngân Hàng (Tự điền mã BIN):</label>
+                <select id="brideBankSelect" data-prefix="bride">
+                    <option value="">-- Chọn ngân hàng phổ biến --</option>
+                    <option value="970436|Vietcombank">Vietcombank (970436)</option>
+                    <option value="970407|Techcombank">Techcombank (970407)</option>
+                    <option value="970422|MB Bank">MB Bank (970422)</option>
+                    <option value="970415|VietinBank">VietinBank (970415)</option>
+                    <option value="970416|ACB">ACB (970416)</option>
+                    <option value="970418|BIDV">BIDV (970418)</option>
+                    <option value="970423|TPBank">TPBank (970423)</option>
+                    <option value="970432|VPBank">VPBank (970432)</option>
+                    <option value="970403|Sacombank">Sacombank (970403)</option>
+                    <option value="970405|Agribank">Agribank (970405)</option>
+                    <option value="970448|OCB">OCB (970448)</option>
+                    <option value="970454|VietCapitalBank">VietCapitalBank / Bản Việt (970454)</option>
+                </select>
+            </div>
+            <div class="grid-2" style="gap:8px;">
+                <div class="form-group">
+                    <label>Mã BIN Ngân Hàng:</label>
+                    <input type="text" id="brideBankBin" placeholder="VD: 970407">
+                </div>
+                <div class="form-group">
+                    <label>Tên Ngân Hàng:</label>
+                    <input type="text" id="brideBankName" placeholder="VD: Techcombank">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Số Tài Khoản (Tự sinh QR):</label>
+                <input type="text" id="brideStk" placeholder="VD: 190355558888">
+            </div>
+            <div class="form-group">
+                <label>Tên Chủ Tài Khoản (Không dấu):</label>
+                <input type="text" id="brideAccountName" placeholder="VD: TRAN BAO NGOC">
+            </div>
+            <div class="form-group">
+                <label>Thông Tin Hiển Thị Thêm (Tùy chọn):</label>
+                <textarea id="brideBankInfo" rows="2" placeholder="Để trống nếu muốn tự tạo từ Ngân hàng + STK + Tên"></textarea>
+            </div>
+            <div class="form-group">
+                <label>Ảnh QR Riêng (Nếu có, ưu tiên hơn VietQR tự sinh):</label>
+                <div class="upload-row">
+                    <input type="text" id="brideQrImg" placeholder="Để trống để tự sinh VietQR...">
+                    <button type="button" class="btn-pick-file" data-target="brideQrImg" data-type="image">🖼️ QR Nữ</button>
+                </div>
+                <div class="upload-hint" id="hint-brideQrImg"></div>
+            </div>
+            <div class="qr-preview-box">
+                <img id="previewBrideQr" alt="Xem trước QR Cô Dâu">
+                <div class="qr-preview-note" id="noteBrideQr">Nhập Ngân hàng & STK để xem trước mã VietQR</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="section-title">6. Nhạc Nền & Album Ảnh Cưới</div>
     <div class="form-group">
         <label>Đường Link Nhạc Nền (.mp3 online):</label>
         <div class="upload-row">
@@ -220,7 +408,6 @@
         </div>
     </div>
 
-    <!-- Input file ẩn dùng chung cho mọi nút chọn ảnh / nhạc -->
     <input type="file" id="cloudinaryFileInput" style="display: none;">
 
     <button id="btnSave" style="margin-top:15px;">🎉 TẠO & ĐỒNG BỘ THIỆP CƯỚI MẪU 12</button>
@@ -242,7 +429,6 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
 <script>
-// Cấu hình Cloudinary
 const CLOUDINARY_CLOUD_NAME = "a6goixuq";
 const CLOUDINARY_UPLOAD_PRESET = "thiep_cuoi_online";
 
@@ -282,8 +468,75 @@ const fields = [
     'groom', 'bride', 'weddingDate', 'coverBg', 'specialDayImg', 'message',
     'groomFather', 'groomMother', 'groomAddress', 'brideFather', 'brideMother', 'brideAddress',
     'ceremonyTime', 'ceremonyAddress', 'ceremonyMap', 'partyTime', 'partyAddress', 'partyMap',
+    'scheduleText', 'mapEmbed', 'mapAddressText', 'dresscodeText',
+    'groomBankBin', 'groomBankName', 'groomStk', 'groomAccountName', 'groomQrImg', 'groomBankInfo',
+    'brideBankBin', 'brideBankName', 'brideStk', 'brideAccountName', 'brideQrImg', 'brideBankInfo',
     'musicLink', 'img1', 'img2', 'img3', 'img4', 'img5', 'img6'
 ];
+
+function buildVietQrUrl(bankBin, accountNo, accountName) {
+    const bin = String(bankBin || "").trim();
+    const stk = String(accountNo || "").trim();
+    if (!bin || !stk) return "";
+    const accName = encodeURIComponent(String(accountName || "").trim().toUpperCase());
+    return `https://img.vietqr.io/image/${encodeURIComponent(bin)}-${encodeURIComponent(stk)}-compact2.png?accountName=${accName}`;
+}
+
+function updateQrPreview(prefix) {
+    const customImg = document.getElementById(prefix + "QrImg").value.trim();
+    const bin = document.getElementById(prefix + "BankBin").value.trim();
+    const stk = document.getElementById(prefix + "Stk").value.trim();
+    const accName = document.getElementById(prefix + "AccountName").value.trim();
+
+    const imgEl = document.getElementById(prefix === "groom" ? "previewGroomQr" : "previewBrideQr");
+    const noteEl = document.getElementById(prefix === "groom" ? "noteGroomQr" : "noteBrideQr");
+
+    const autoUrl = buildVietQrUrl(bin, stk, accName);
+    const finalSrc = customImg || autoUrl;
+
+    if (finalSrc) {
+        imgEl.src = finalSrc;
+        imgEl.style.display = "block";
+        noteEl.textContent = customImg ? "Đang dùng ảnh QR tải lên" : "Tự sinh mã VietQR từ Ngân hàng & STK";
+    } else {
+        imgEl.removeAttribute("src");
+        imgEl.style.display = "none";
+        noteEl.textContent = "Nhập Ngân hàng & STK để xem trước mã VietQR";
+    }
+}
+
+["groom", "bride"].forEach(prefix => {
+    const sel = document.getElementById(prefix + "BankSelect");
+    const binInput = document.getElementById(prefix + "BankBin");
+    const nameInput = document.getElementById(prefix + "BankName");
+
+    sel.addEventListener("change", () => {
+        if (!sel.value) return;
+        const [bin, bName] = sel.value.split("|");
+        binInput.value = bin || "";
+        if (bName && !nameInput.value.trim()) {
+            nameInput.value = bName;
+        } else if (bName) {
+            nameInput.value = bName;
+        }
+        updateQrPreview(prefix);
+    });
+
+    [prefix + "BankBin", prefix + "Stk", prefix + "AccountName", prefix + "QrImg"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+            el.addEventListener("input", () => updateQrPreview(prefix));
+            el.addEventListener("change", () => updateQrPreview(prefix));
+        }
+    });
+});
+
+function syncBankSelectFromBin(prefix) {
+    const bin = document.getElementById(prefix + "BankBin").value.trim();
+    const sel = document.getElementById(prefix + "BankSelect");
+    const matched = Array.from(sel.options).find(opt => opt.value.startsWith(bin + "|") && bin);
+    sel.value = matched ? matched.value : "";
+}
 
 function setHint(targetId, msg, type = "") {
     const el = document.getElementById("hint-" + targetId);
@@ -299,7 +552,6 @@ function clearAllHints() {
     });
 }
 
-// Xử lý chọn file từ máy tính / điện thoại và upload lên Cloudinary
 const fileInput = document.getElementById("cloudinaryFileInput");
 let activeTargetId = null;
 let activeMediaType = "image";
@@ -322,9 +574,8 @@ fileInput.addEventListener("change", async () => {
     const inputEl = document.getElementById(targetId);
     const triggerBtn = document.querySelector(`.btn-pick-file[data-target="${targetId}"]`);
 
-    // Đặt public_id gọn theo mã khách hàng để dễ quản lý trên Cloudinary
     const customerSlug = getCustomerId().replace(/[^a-z0-9_-]/g, "") || "mac-dinh";
-    const folderPath = `thiep-cuoi/mau-12/${customerSlug}`;
+    const folderPath = `thiepcuoi-online/mau-12/${customerSlug}`;
 
     const formData = new FormData();
     formData.append("file", file);
@@ -332,11 +583,9 @@ fileInput.addEventListener("change", async () => {
     formData.append("folder", folderPath);
 
     if (triggerBtn) triggerBtn.disabled = true;
-    setHint(`Đang tải "${file.name}" lên Cloudinary...`);
     setHint(targetId, `Đang tải "${file.name}" lên Cloudinary...`);
 
     try {
-        // Endpoint /auto/upload hỗ trợ tự nhận diện ảnh, âm thanh (.mp3) và video
         const endpoint = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/auto/upload`;
         const res = await fetch(endpoint, {
             method: "POST",
@@ -348,7 +597,10 @@ fileInput.addEventListener("change", async () => {
             throw new Error(data.error?.message || "Upload thất bại");
         }
 
-        if (inputEl) inputEl.value = data.secure_url;
+        if (inputEl) {
+            inputEl.value = data.secure_url;
+            inputEl.dispatchEvent(new Event("input"));
+        }
         setHint(targetId, `Đã tải lên: ${file.name}`, "ok");
         document.getElementById("statusText").style.color = "#15803d";
         document.getElementById("statusText").innerText =
@@ -362,6 +614,52 @@ fileInput.addEventListener("change", async () => {
     }
 });
 
+// === [MỚI THÊM 3] Hai hàm xử lý gộp/tách Giờ & Sự kiện mặc định ===
+function buildScheduleTextFromInputs() {
+    const rows = document.querySelectorAll("#scheduleRows .schedule-row");
+    const lines = [];
+
+    rows.forEach(row => {
+        const timeInput = row.querySelector(".sched-time");
+        const eventInput = row.querySelector(".sched-event");
+        const timeVal = (timeInput ? timeInput.value : "").trim();
+        const customEvent = (eventInput ? eventInput.value : "").trim();
+        const defaultEvent = (timeInput?.dataset.default || "").trim();
+
+        // Chỉ lưu dòng khi có nhập giờ hoặc có nhập tên sự kiện riêng
+        if (timeVal || customEvent) {
+            const eventVal = customEvent || defaultEvent;
+            lines.push(`${timeVal} | ${eventVal}`);
+        }
+    });
+
+    return lines.join("\n");
+}
+
+function populateScheduleInputs(rawText) {
+    const rows = document.querySelectorAll("#scheduleRows .schedule-row");
+    rows.forEach(row => {
+        row.querySelector(".sched-time").value = "";
+        row.querySelector(".sched-event").value = "";
+    });
+
+    if (!rawText) return;
+    const lines = String(rawText).split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+
+    lines.forEach((line, idx) => {
+        if (!rows[idx]) return;
+        const parts = line.split("|");
+        const timeVal = (parts[0] || "").trim();
+        const eventVal = parts.slice(1).join("|").trim();
+        const defaultEvent = (rows[idx].querySelector(".sched-time").dataset.default || "").trim();
+
+        rows[idx].querySelector(".sched-time").value = timeVal;
+        // Nếu tên sự kiện trùng với mặc định thì để trống ô sự kiện cho gọn
+        rows[idx].querySelector(".sched-event").value = (eventVal && eventVal !== defaultEvent) ? eventVal : "";
+    });
+}
+// === [HẾT PHẦN MỚI THÊM 3] ===
+
 function loadCurrentData() {
     const customerId = getCustomerId();
     clearAllHints();
@@ -373,8 +671,19 @@ function loadCurrentData() {
             const d = docSnap.data();
             fields.forEach(f => {
                 const el = document.getElementById(f);
-                if (el) el.value = d[f] || "";
+                if (!el) return;
+                if (f === 'groom') el.value = d.groom || d.groomName || "";
+                else if (f === 'bride') el.value = d.bride || d.brideName || "";
+                else if (f === 'weddingDate') el.value = d.weddingDate || d.date || "";
+                else if (f === 'message') el.value = d.message || d.welcomeMessage || "";
+                else el.value = d[f] || "";
             });
+         // === [MỚI THÊM 4a] Đổ dữ liệu scheduleText vào 2 cột Giờ & Sự kiện ===
+            populateScheduleInputs(d.scheduleText || "");
+            syncBankSelectFromBin("groom");
+            syncBankSelectFromBin("bride");
+            updateQrPreview("groom");
+            updateQrPreview("bride");
             document.getElementById('statusText').style.color = "#15803d";
             document.getElementById('statusText').innerText = "Đã tải dữ liệu thành công cho ID: " + customerId;
             showCardUrl(customerId);
@@ -383,6 +692,12 @@ function loadCurrentData() {
                 const el = document.getElementById(f);
                 if (el && f !== 'groom' && f !== 'bride') el.value = "";
             });
+            // === [MỚI THÊM 4b] Xóa trắng 2 cột Giờ & Sự kiện khi tạo mới ===
+            populateScheduleInputs("");
+            document.getElementById("groomBankSelect").value = "";
+            document.getElementById("brideBankSelect").value = "";
+            updateQrPreview("groom");
+            updateQrPreview("bride");
             document.getElementById('statusText').style.color = "orange";
             document.getElementById('statusText').innerText = "Mã ID này chưa có dữ liệu. Hãy điền thông tin và bấm Lưu.";
             document.getElementById('resultBox').style.display = 'none';
@@ -415,6 +730,8 @@ document.getElementById('btnSave').addEventListener('click', function() {
         const el = document.getElementById(f);
         if (el) payload[f] = el.value.trim();
     });
+   // === [MỚI THÊM 5] Gộp 2 cột Giờ & Sự kiện thành chuỗi chuẩn lưu lên Firestore ===
+    payload.scheduleText = buildScheduleTextFromInputs();
     payload.updatedAt = firebase.firestore.FieldValue.serverTimestamp();
 
     db.collection(COLLECTION_THIEP).doc(customerId).set(payload).then(() => {

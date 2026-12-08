@@ -25,6 +25,8 @@
   --text-dark: #2c1810;
   --text-light: #66554b;
   --shadow: 0 15px 35px rgba(74, 4, 13, 0.15);
+  --wedding-lightgreen: #4a040d;
+  --wedding-goldaccent: #fde047;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -41,6 +43,10 @@ body {
   position: relative;
 }
 
+.hidden {
+  display: none !important;
+}
+
 /* ================= AMBIENT MUSIC & NAV BAR ================= */
 .top-nav {
   position: fixed !important;
@@ -55,7 +61,7 @@ body {
   justify-content: space-between !important;
   align-items: center !important;
   border-bottom: 1px solid rgba(212, 175, 55, 0.3);
-  
+
   opacity: 0;
   visibility: hidden;
   transition: opacity 0.5s ease, visibility 0.5s ease;
@@ -449,6 +455,37 @@ main.visible {
   transform: scale(1.08);
 }
 
+.gift-box-card {
+  background: #fff;
+  padding: 36px 28px;
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  margin-top: 20px;
+}
+
+.btn-gift {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: linear-gradient(135deg, #d4af37 0%, #aa820a 100%);
+  color: var(--burgundy-dark);
+  border: none;
+  padding: 14px 30px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(212, 175, 55, 0.35);
+  transition: transform 0.25s ease;
+}
+
+.btn-gift:hover {
+  transform: translateY(-2px);
+}
+
 .wish-form-card {
   background: #fff;
   padding: 40px;
@@ -594,8 +631,8 @@ footer {
 
 @media (max-width: 768px) {
   .family-grid { grid-template-columns: 1fr; }
-  .nav-links { 
-    display: flex !important; 
+  .nav-links {
+    display: flex !important;
     overflow-x: auto !important;
     white-space: nowrap !important;
     max-width: 55vw;
@@ -604,14 +641,54 @@ footer {
   .timer-num { font-size: 22px; }
   .section { padding: 50px 15px; }
 
-  /* 👇 THÊM ĐOẠN NÀY ĐỂ CHỈNH CHIỀU CAO ẢNH ALBUM TRÊN ĐIỆN THOẠI 👇 */
   .gallery-item {
-    height: 620px; /* Em có thể thay đổi số 300px này theo ý muốn (ví dụ: 250px, 350px...) */
+    height: 620px;
   }
 }
 
 .btn-float-cover:hover {
   transform: scale(1.1);
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+@media (max-width: 600px) {
+  .grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.gold-title {
+  font-family: 'Cinzel', serif;
+  color: var(--wedding-goldaccent);
+  font-weight: 700;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  background-color: rgba(0,0,0,0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.modal-box {
+  background-color: var(--wedding-lightgreen);
+  border: 1px solid rgba(212,175,55,0.55);
+  border-radius: 1rem;
+  max-width: 34rem;
+  width: 100%;
+  padding: 1.5rem;
+  position: relative;
+  color: #fff;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.6);
 }
 </style>
 </head>
@@ -627,6 +704,7 @@ footer {
     <li><a href="#gia-dinh">Gia Đình</a></li>
     <li><a href="#thoi-gian">Sự Kiện</a></li>
     <li><a href="#album">Album</a></li>
+    <li><a href="javascript:void(0)" onclick="openQRModal()" style="color: var(--gold); font-weight: bold;"><i class="fa-solid fa-gift"></i> Hộp Quà</a></li>
     <li><a href="#xac-nhan">Lời Chúc</a></li>
   </ul>
   <button class="music-control" id="musicBtn" title="Bật/Tắt nhạc">
@@ -660,7 +738,7 @@ footer {
   <section class="section" id="loi-ngo">
     <h2 class="section-title">Ngày Vui Của Chúng Tôi</h2>
     <img id="out_happyday" class="special-day-img" src="https://wjardin.com/images/2025/09/mau-anh-cong-cuoi-dep-1.jpg" alt="Ngày Vui Của Chúng Tôi" style="display:none;">
-   
+
     <h2 class="section-title" style="margin-top: 50px;">Lời Ngỏ</h2>
     <div class="invitation-card">
       <p class="invitation-text" id="invitationText">
@@ -692,7 +770,7 @@ footer {
       <div class="event-time-highlight" id="eventTime">09:00 · Ngày 15 tháng 06 năm 2027</div>
       <div class="venue-name" id="eventAddress">Trung tâm Hội nghị & Tiệc cưới</div>
       <div class="venue-detail" id="eventDetail">Số 123 Đường ABC, Quận XYZ</div>
-      
+
       <a href="#" target="_blank" class="btn-map" id="mapLink">
         <i class="fa-solid fa-location-dot"></i> Xem Bản Đồ Chỉ Đường
       </a>
@@ -713,6 +791,42 @@ footer {
     <h2 class="section-title">Album Kỷ Niệm</h2>
     <div class="gallery-grid" id="galleryContainer"></div>
   </section>
+
+  <section class="section" id="hop-qua">
+    <h2 class="section-title">Hộp Quà Mừng Cưới</h2>
+    <div class="gift-box-card">
+      <p style="font-size: 15px; color: var(--text-light); margin-bottom: 20px; line-height: 1.7;">
+        Nếu ở xa hoặc muốn gửi lời chúc phúc qua mã QR tới cô dâu chú rể, bạn có thể mở hộp quà dưới đây.
+      </p>
+      <button type="button" class="btn-gift" onclick="openQRModal()">
+        <i class="fa-solid fa-gift"></i> Mở Hộp Quà Mừng Cưới
+      </button>
+    </div>
+  </section>
+
+  <div id="qr-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeQRModal()">
+    <div class="modal-box" style="text-align: center;">
+      <button type="button" onclick="closeQRModal()" style="position: absolute; top: 0.75rem; right: 0.75rem; color: #fde047; background: none; border: none; font-size: 1.5rem; cursor: pointer;">&times;</button>
+      <h3 class="gold-title" style="font-size: 1.25rem; margin-bottom: 1rem;">Mừng Cưới Online</h3>
+      <div class="grid-2">
+        <div id="qr-groom-card" style="background: rgba(0,0,0,0.4); padding: 0.75rem; border-radius: 0.75rem; border: 1px solid rgba(212,175,55,0.25);">
+          <p style="font-size: 0.75rem; color: var(--wedding-goldaccent); font-weight: bold;">CHÚ RỂ</p>
+          <p id="qr-groom-name" style="font-size: 0.85rem; color: #f8fafc; font-weight: 600; margin-top: 2px;">Minh Thông</p>
+          <img id="qr-groom" src="" alt="QR Chú Rể" style="width:9rem; height:9rem; margin:0.5rem auto; display:block; background:#fff; padding:4px; border-radius:0.5rem;">
+          <p id="qr-groom-info" style="font-size: 0.72rem; color: #cbd5e1; margin-bottom: 0.4rem;"></p>
+          <button type="button" id="copy-groom-acc" onclick="copyAccNumber('groom')" style="font-size: 0.7rem; background: rgba(212,175,55,0.2); color: #fde047; border: 1px solid rgba(212,175,55,0.4); padding: 0.25rem 0.6rem; border-radius: 9999px; cursor: pointer;">Sao chép STK</button>
+        </div>
+        <div id="qr-bride-card" style="background: rgba(0,0,0,0.4); padding: 0.75rem; border-radius: 0.75rem; border: 1px solid rgba(212,175,55,0.25);">
+          <p style="font-size: 0.75rem; color: var(--wedding-goldaccent); font-weight: bold;">CÔ DÂU</p>
+          <p id="qr-bride-name" style="font-size: 0.85rem; color: #f8fafc; font-weight: 600; margin-top: 2px;">Ngọc Thương</p>
+          <img id="qr-bride" src="" alt="QR Cô Dâu" style="width:9rem; height:9rem; margin:0.5rem auto; display:block; background:#fff; padding:4px; border-radius:0.5rem;">
+          <p id="qr-bride-info" style="font-size: 0.72rem; color: #cbd5e1; margin-bottom: 0.4rem;"></p>
+          <button type="button" id="copy-bride-acc" onclick="copyAccNumber('bride')" style="font-size: 0.7rem; background: rgba(212,175,55,0.2); color: #fde047; border: 1px solid rgba(212,175,55,0.4); padding: 0.25rem 0.6rem; border-radius: 9999px; cursor: pointer;">Sao chép STK</button>
+        </div>
+      </div>
+      <p id="qr-empty-note" class="hidden" style="font-size: 0.8rem; color: #fde047; margin-top: 0.75rem;">Thông tin tài khoản mừng cưới đang được cập nhật.</p>
+    </div>
+  </div>
 
   <section class="section" id="xac-nhan">
     <h2 class="section-title">Gửi Lời Chúc Mừng</h2>
@@ -771,11 +885,88 @@ const DEFAULTS = {
   event_time: "09:00 · Ngày 15 tháng 06 năm 2027", event_address: "Trung tâm Hội nghị & Tiệc cưới",
   event_detail: "Số 123 Đường ABC, Quận XYZ", google_maps_link: "",
   hero_image: "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1600&q=80",
-  out_happyday: "", music_url: "", gallery_images: []
+  out_happyday: "", music_url: "", gallery_images: [],
+  groom_bank: "", groom_acc: "", bride_bank: "", bride_acc: ""
+};
+//---------------------------them--------------------------------------
+const BANK_BIN_MAP = {
+  "970422": "MB Bank", "MB": "MB Bank", "MBBANK": "MB Bank",
+  "970436": "Vietcombank", "VCB": "Vietcombank", "VIETCOMBANK": "Vietcombank",
+  "970415": "VietinBank", "ICB": "VietinBank", "VIETINBANK": "VietinBank",
+  "970418": "BIDV",
+  "970407": "Techcombank", "TCB": "Techcombank", "TECHCOMBANK": "Techcombank",
+  "970416": "ACB",
+  "970403": "Sacombank", "STB": "Sacombank", "SACOMBANK": "Sacombank",
+  "970432": "VPBank", "VPB": "VPBank", "VPBANK": "VPBank",
+  "970423": "TPBank", "TPB": "TPBank", "TPBANK": "TPBank",
+  "970405": "Agribank", "VBA": "Agribank", "AGRIBANK": "Agribank",
+  "970448": "OCB",
+  "970454": "VietCapitalBank", "BVB": "VietCapitalBank", "BAN VIET": "VietCapitalBank",
+  "970426": "MSB",
+  "970437": "HDBank", "HDB": "HDBank",
+  "970427": "VietABank", "VAB": "VietABank",
+  "970428": "Nam A Bank", "NAB": "Nam A Bank",
+  "970431": "Eximbank", "EIB": "Eximbank",
+  "970443": "SHB",
+  "970406": "DongA Bank", "DAB": "DongA Bank",
+  "970414": "OceanBank", "OJB": "OceanBank", "MBV": "OceanBank",
+  "970419": "NCB",
+  "970429": "SCB",
+  "970440": "SeABank", "SSB": "SeABank",
+  "970441": "VIB",
+  "970449": "LPBank", "LPB": "LPBank",
+  "970409": "BacABank", "BAB": "BacABank",
+  "970412": "PVcomBank", "PVCB": "PVcomBank",
+  "970424": "ShinhanBank", "SHBVN": "ShinhanBank",
+  "970425": "ABBANK", "ABB": "ABBANK",
+  "970430": "PGBank", "PGB": "PGBank",
+  "970452": "KienlongBank", "KLB": "KienlongBank",
+  "970458": "UOB",
+  "970457": "Woori Bank", "WOO": "Woori Bank",
+  "970460": "CIMB",
+  "970468": "Standard Chartered", "SCBL": "Standard Chartered",
+  "970471": "Public Bank VN", "PBVN": "Public Bank VN",
+  "970477": "CBBank", "CBB": "CBBank",
+  "970478": "GPBank", "GPB": "GPBank",
+  "970481": "HSBC",
+  "546034": "Cake by VPBank", "CAKE": "Cake by VPBank",
+  "546035": "Ubank by VPBank", "UBANK": "Ubank by VPBank",
+  "963388": "TIMO",
+  "971011": "VNPT Money", "VNPTMONEY": "VNPT Money",
+  "971025": "Viettel Money", "VTLMONEY": "Viettel Money"
 };
 
+function resolveBankBin(rawInput) {
+  const cleaned = (rawInput || "").trim().toUpperCase();
+  if (!cleaned) return "";
+  if (/^\d{6}$/.test(cleaned)) return cleaned;
+  if (BANK_BIN_MAP[cleaned]) {
+    const matched = Object.keys(BANK_BIN_MAP).find(k => /^\d{6}$/.test(k) && BANK_BIN_MAP[k] === BANK_BIN_MAP[cleaned]);
+    return matched || cleaned;
+  }
+  const byName = Object.entries(BANK_BIN_MAP).find(([k, v]) => /^\d{6}$/.test(k) && v.toUpperCase().includes(cleaned));
+  return byName ? byName[0] : cleaned;
+}
+
+function getBankDisplayName(rawInput) {
+  const cleaned = (rawInput || "").trim();
+  if (!cleaned) return "";
+  return BANK_BIN_MAP[cleaned.toUpperCase()] || cleaned;
+}
+
+function buildVietQRUrl(bankInput, accInput, holderName) {
+  const bin = resolveBankBin(bankInput);
+  const acc = (accInput || "").replace(/\s+/g, "").trim();
+  if (!bin || !acc) return "";
+  const base = `https://img.vietqr.io/image/${encodeURIComponent(bin)}-${encodeURIComponent(acc)}-compact2.png`;
+  return holderName ? `${base}?accountName=${encodeURIComponent(holderName)}` : base;
+}
+//---------------------------------------------------------
 const $ = id => document.getElementById(id);
-let db = null, eventTargetTime = new Date("2027-06-15T09:00:00").getTime();
+let db = null;
+
+let eventTargetTime = new Date("2027-06-15T09:00:00").getTime();
+let currentAccNumbers = { groom: "", bride: "" };
 
 function formatImgSrc(path) {
   const v = (path || "").trim();
@@ -785,10 +976,52 @@ function formatImgSrc(path) {
   }
   return "../anh/" + v;
 }
+//----------------------------them-------------------------------
+function renderGiftQR(d, groom, bride) {
+  const groomAcc = (d.groom_acc || "").replace(/\s+/g, "").trim();
+  const groomBank = (d.groom_bank || "").trim();
+  const brideAcc = (d.bride_acc || "").replace(/\s+/g, "").trim();
+  const brideBank = (d.bride_bank || "").trim();
 
+  currentAccNumbers.groom = groomAcc;
+  currentAccNumbers.bride = brideAcc;
+
+  const groomCard = $('qr-groom-card');
+  const brideCard = $('qr-bride-card');
+  const emptyNote = $('qr-empty-note');
+
+  const groomQR = buildVietQRUrl(groomBank, groomAcc, groom);
+  if (groomQR && groomCard) {
+    $('qr-groom-name').textContent = groom;
+    $('qr-groom').src = groomQR;
+    $('qr-groom-info').textContent = `${getBankDisplayName(groomBank)} - ${groomAcc}`;
+    groomCard.classList.remove('hidden');
+  } else if (groomCard) {
+    groomCard.classList.add('hidden');
+  }
+
+  const brideQR = buildVietQRUrl(brideBank, brideAcc, bride);
+  if (brideQR && brideCard) {
+    $('qr-bride-name').textContent = bride;
+    $('qr-bride').src = brideQR;
+    $('qr-bride-info').textContent = `${getBankDisplayName(brideBank)} - ${brideAcc}`;
+    brideCard.classList.remove('hidden');
+  } else if (brideCard) {
+    brideCard.classList.add('hidden');
+  }
+
+  if (emptyNote) {
+    if (!groomQR && !brideQR) {
+      emptyNote.classList.remove('hidden');
+    } else {
+      emptyNote.classList.add('hidden');
+    }
+  }
+}
+//------------------------------------------------
 function renderCard(data) {
   const d = { ...DEFAULTS, ...(data || {}) };
-  
+
   const groom = d.groom_name || "Minh Thông";
   const bride = d.bride_name || "Ngọc Thương";
   $('coverGroomBride').innerHTML = `${groom} <span>&</span> ${bride}`;
@@ -821,7 +1054,7 @@ function renderCard(data) {
   if (d.event_time) $('eventTime').textContent = d.event_time;
   if (d.event_address) $('eventAddress').textContent = d.event_address;
   if (d.event_detail) $('eventDetail').textContent = d.event_detail;
-  
+
   const mapBtn = $('mapLink');
   if (d.google_maps_link) {
     mapBtn.href = d.google_maps_link;
@@ -844,8 +1077,37 @@ function renderCard(data) {
     "https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=600&q=80"
   ];
   renderGallery(gallery);
+  renderGiftQR(d, groom, bride);
 }
 
+window.openQRModal = function() {
+  const modal = $('qr-modal');
+  if (modal) {
+    modal.classList.remove('hidden');
+  }
+};
+
+window.closeQRModal = function() {
+  const modal = $('qr-modal');
+  if (modal) {
+    modal.classList.add('hidden');
+  }
+};
+
+window.copyAccNumber = function(side) {
+  const acc = currentAccNumbers[side];
+  if (!acc) return;
+  navigator.clipboard.writeText(acc).then(() => {
+    const btn = $(`copy-${side}-acc`);
+    if (!btn) return;
+    const oldText = btn.textContent;
+    btn.textContent = "Đã sao chép!";
+    setTimeout(() => { btn.textContent = oldText; }, 1500);
+  }).catch(() => {
+    alert("Số tài khoản: " + acc);
+  });
+};
+//------------------------------------------------------------
 function renderGallery(images) {
   const container = $('galleryContainer');
   container.innerHTML = images.map(imgUrl => `
@@ -861,15 +1123,50 @@ window.openLightbox = function(url) {
 };
 $('lightbox').onclick = () => $('lightbox').classList.remove('active');
 
-let autoScrollInterval = null;
+let autoScrollFrame = null;
+let isAutoScrolling = false;
+
 function stopAutoScroll() {
-  if (autoScrollInterval) {
-    clearInterval(autoScrollInterval);
-    autoScrollInterval = null;
-    ['wheel', 'touchstart', 'mousedown', 'keydown'].forEach(evt => {
-      window.removeEventListener(evt, stopAutoScroll);
-    });
+  isAutoScrolling = false;
+  if (autoScrollFrame) {
+    cancelAnimationFrame(autoScrollFrame);
+    autoScrollFrame = null;
   }
+  document.documentElement.style.scrollBehavior = 'smooth';
+  ['wheel', 'touchmove'].forEach(evt => {
+    window.removeEventListener(evt, stopAutoScroll);
+  });
+}
+
+function startAutoScroll() {
+  stopAutoScroll();
+  isAutoScrolling = true;
+  document.documentElement.style.scrollBehavior = 'auto';
+
+  ['wheel', 'touchmove'].forEach(evt => {
+    window.addEventListener(evt, stopAutoScroll, { passive: true });
+  });
+
+  const scrollSpeed = 1.2;
+
+  function step() {
+    if (!isAutoScrolling) return;
+    const currentY = window.scrollY || window.pageYOffset || 0;
+    const maxScrollY = Math.max(
+      document.body.scrollHeight,
+      document.documentElement.scrollHeight
+    ) - window.innerHeight;
+
+    if (maxScrollY <= 0 || currentY >= maxScrollY - 2) {
+      stopAutoScroll();
+      return;
+    }
+
+    window.scrollTo({ top: currentY + scrollSpeed, behavior: 'instant' });
+    autoScrollFrame = requestAnimationFrame(step);
+  }
+
+  autoScrollFrame = requestAnimationFrame(step);
 }
 
 $('openCardBtn').onclick = async () => {
@@ -878,14 +1175,17 @@ $('openCardBtn').onclick = async () => {
   const main = $('mainContent');
   const floatBtn = $('floatCoverBtn');
 
-  if (cover) {
-    cover.style.opacity = '0';
-    setTimeout(() => { cover.style.display = 'none'; }, 800);
-  }
-  
   if (main) main.classList.add('visible');
   if (nav) nav.classList.add('visible');
   if (floatBtn) floatBtn.style.display = 'flex';
+
+  if (cover) {
+    cover.style.opacity = '0';
+    cover.style.pointerEvents = 'none';
+    setTimeout(() => {
+      cover.style.display = 'none';
+    }, 600);
+  }
 
   const audio = $('bgMusic');
   if (audio && audio.src) {
@@ -897,18 +1197,9 @@ $('openCardBtn').onclick = async () => {
     }
   }
 
-  stopAutoScroll();
-  ['wheel', 'touchstart', 'mousedown', 'keydown'].forEach(evt => {
-    window.addEventListener(evt, stopAutoScroll, { passive: true });
-  });
-
-  const scrollSpeed = 1.2;
-  autoScrollInterval = setInterval(() => {
-    window.scrollBy(0, scrollSpeed);
-    if ((window.innerHeight + window.scrollY) >= document.body.offsetHeight - 10) {
-      stopAutoScroll();
-    }
-  }, 16);
+  setTimeout(() => {
+    startAutoScroll();
+  }, 500);
 };
 
 window.showCover = function() {
@@ -918,12 +1209,15 @@ window.showCover = function() {
   const floatBtn = $('floatCoverBtn');
   if (cover) {
     cover.style.display = 'flex';
-    cover.style.opacity = '1';
+    cover.style.pointerEvents = 'auto';
     cover.style.visibility = 'visible';
+    requestAnimationFrame(() => {
+      cover.style.opacity = '1';
+    });
   }
   if (nav) nav.classList.remove('visible');
   if (floatBtn) floatBtn.style.display = 'none';
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  window.scrollTo({ top: 0, behavior: 'instant' });
 };
 
 $('musicBtn').onclick = () => {

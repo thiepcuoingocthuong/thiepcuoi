@@ -95,6 +95,35 @@ main{max-width:1120px;margin:auto;padding:64px 22px}.section{margin:0 auto 68px;
 .family-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}.family-card{position:relative;background:#fffdf9;border:1px solid #dfc28f;padding:30px 26px;text-align:center;box-shadow:0 18px 55px #24040a22}.family-card:before{content:"";position:absolute;inset:7px;border:1px solid #ead9b9;pointer-events:none}.family-label{letter-spacing:.2em;font-size:.82rem;color:#9a6a35}.family-card h3{font-size:1.55rem;color:var(--wine);font-weight:400;margin:13px 0 18px}.parent-name{font-size:1.12rem;line-height:1.8;margin:6px 0}.address{font-family:Arial,sans-serif;font-size:.9rem;line-height:1.7;color:#806568;margin:16px 0 0}
 .couple-panel{background:linear-gradient(135deg,var(--dark),var(--wine),#79202c);color:var(--cream);text-align:center;padding:38px 24px;box-shadow:0 18px 55px #24040a22}.couple-panel h2{color:var(--pale);font-style:italic;font-size:clamp(2rem,5vw,3.5rem)}.couple-panel p{line-height:1.8;color:#fff1df}
 .event-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}.event-card{background:#fffdf9;border:1px solid #e6d3b1;padding:28px;text-align:center}.event-card h3{color:var(--wine);font-size:1.35rem;font-weight:400}.event-card p{line-height:1.8}.map-link{color:var(--wine);font-weight:bold}
+
+/* Chương trình & Bản đồ nhúng */
+.timeline-box{background:#fffdf9;border:1px solid #dfc28f;padding:26px;box-shadow:0 14px 40px #24040a14;margin-bottom:22px}
+.timeline-list{display:grid;gap:12px}
+.timeline-item{display:flex;gap:16px;align-items:baseline;padding:12px 16px;border-left:3px solid var(--gold);background:#fffaf2;border-radius:0 8px 8px 0}
+.timeline-time{font-weight:bold;color:var(--wine);min-width:95px}
+.timeline-title{font-weight:bold;color:#4b2023}
+.timeline-note{font-size:.92rem;color:#7a5a5e;margin-top:2px}
+.map-embed-wrap{margin-top:20px;border:1px solid #dfc28f;border-radius:10px;overflow:hidden;background:#fffdf9;box-shadow:0 10px 28px #24040a12}
+.map-embed-wrap iframe{width:100%;height:340px;border:0;display:block}
+
+/* Dresscode */
+.dresscode-box{background:#fffdf9;border:1px solid #dfc28f;padding:28px;text-align:center;box-shadow:0 14px 40px #24040a14}
+.swatch-list{display:flex;justify-content:center;flex-wrap:wrap;gap:18px;margin:18px 0}
+.swatch-item{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:95px}
+.swatch-circle{width:54px;height:54px;border-radius:50%;border:2px solid #dfc28f;box-shadow:0 4px 12px rgba(0,0,0,.12)}
+.swatch-label{font-size:.88rem;color:#5c3d40}
+.dresscode-img{max-width:340px;width:100%;max-height:260px;object-fit:cover;border-radius:10px;border:2px solid #ead9b9;margin-top:14px}
+
+/* Hộp quà mừng cưới */
+.gift-toggle-wrap{text-align:center;margin-bottom:20px}
+.gift-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.gift-card{position:relative;background:#fffdf9;border:1px solid #dfc28f;padding:26px 22px;text-align:center;box-shadow:0 14px 40px #24040a14;border-radius:8px}
+.gift-card h3{margin:8px 0 12px;color:var(--wine);font-size:1.4rem;font-weight:400}
+.gift-meta{font-size:.98rem;line-height:1.75;margin:6px 0}
+.gift-qr{width:170px;height:170px;object-fit:contain;border:1px solid #e6d3b1;border-radius:8px;padding:6px;background:#fff;margin:12px auto;display:block}
+.copy-acc-btn{margin-top:10px;border:1px solid var(--gold);background:var(--wine);color:#fff7e8;padding:8px 16px;border-radius:999px;cursor:pointer;font-size:.9rem}
+.copy-acc-btn:hover{background:var(--gold);color:var(--dark)}
+
 .gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 
 .gallery img{
@@ -182,7 +211,7 @@ footer{
         
     .date-line span{font-size:.65rem}
     main{padding:48px 16px}
-    .family-grid,.event-grid{
+    .family-grid,.event-grid,.gift-grid{
         grid-template-columns:1fr}
         
     .family-card{padding:26px 18px}
@@ -206,7 +235,6 @@ body {
             margin:20px auto 0;       
         }
 
-        /* MỤC NGÀY VUI CỦA CHÚNG TÔI */
         .special-day-img {
             width: 100%;
             max-height: 480px;
@@ -216,22 +244,6 @@ body {
             margin-top: 10px;
             box-shadow: 0 5px 15px rgba(0,0,0,0.08);
         }
-  .info-title { 
-            font-family: 'Great Vibes', serif;
-            font-size: 26px; 
-            font-weight: 600; 
-            color: #d4a373; 
-            margin-bottom: 15px; 
-            padding-bottom: 10px; 
-            letter-spacing: 1px;
-        }
-  .section-header1 span { 
-   font-family: "Cormorant Garamond", Georgia, serif;
-  font-size: 20px; 
-  text-transform: uppercase; 
-  letter-spacing: 0.25em; 
-  color: var(--accent); 
-  font-weight: 600; }
 
 /* Canvas hiệu ứng sao rơi lấp lánh */
 #starCanvas {
@@ -265,7 +277,6 @@ body {
 <h1 id="brideHero">Yến Nhi</h1>
 <p class="hero-note">Cùng chia sẻ niềm vui và chúc phúc<br>cho chúng tôi</p>
 
-<!-- [NÂNG CẤP]: Gắn ID cho ngày giờ trên bìa để đồng bộ từ trang Admin -->
 <div class="date-line">
     <span id="heroDayOfWeekDisplay">THỨ BẢY</span>
     <strong><span id="heroDayNumberDisplay">25</span><small id="heroMonthYearDisplay">THÁNG 10<br>2027</small></strong>
@@ -279,10 +290,10 @@ body {
 
 <nav class="quick-links" aria-label="Liên kết nhanh">
     <a href="#family" title="Gia đình">♥</a>
+    <a href="#schedule" title="Chương trình &amp; Bản đồ">🗓</a>
     <a href="#gallery" title="Album ảnh">▧</a>
-    <a href="#location" title="Bản đồ">⌖</a>
+    <a href="#gift" title="Hộp quà">🎁</a>
     <a href="#rsvp" title="Xác nhận tham dự">✦</a>
-    <a href="#share" title="Chia sẻ">↗</a>
 </nav>
 
 <main>
@@ -359,8 +370,66 @@ body {
     <a class="map-link" id="partyMap" href="https://maps.google.com/" target="_blank" rel="noopener">Xem đường đi ↗</a>
 </article>
 </div>
-
 </section>
+
+<!-- [PHẦN 1]: CHƯƠNG TRÌNH LỄ CƯỚI NHÚNG BẢN ĐỒ & SẮC MÀU DRESSCODE -->
+<section class="section" id="schedule">
+    <div class="section-head">
+        <div class="eyebrow">Lịch trình ngày trọng đại</div>
+        <h2>Chương Trình Lễ Cưới &amp; Bản Đồ</h2>
+        <div class="ornament">✦ ❦ ✦</div>
+    </div>
+
+    <div class="timeline-box">
+        <div class="timeline-list" id="scheduleList">
+            <div class="timeline-item">
+                <div class="timeline-time">10:30</div>
+                <div>
+                    <div class="timeline-title">Đón khách</div>
+                    <div class="timeline-note">Chụp ảnh lưu niệm</div>
+                </div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-time">11:00</div>
+                <div>
+                    <div class="timeline-title">Lễ Thành Hôn</div>
+                    <div class="timeline-note">Cử hành nghi thức hôn lễ</div>
+                </div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-time">11:30</div>
+                <div>
+                    <div class="timeline-title">Khai Tiệc Mừng</div>
+                    <div class="timeline-note">Dùng bữa và giao lưu cùng cô dâu chú rể</div>
+                </div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-time">13:00</div>
+                <div>
+                    <div class="timeline-title">Giao lưu </div>
+                    <div class="timeline-note">Chụp ảnh lưu niệm</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="map-embed-wrap">
+            <iframe id="mapEmbedFrame" src="https://maps.google.com/maps?q=Xuan%20Dong%2C%20Dong%20Nai&t=&z=14&ie=UTF8&iwloc=&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Bản đồ địa điểm lễ cưới"></iframe>
+        </div>
+    </div>
+
+    <div class="dresscode-box" id="dresscodeSection">
+        <div class="eyebrow" style="color:#9b6b35">Quy ước trang phục</div>
+        <h3 style="margin:6px 0;color:var(--wine);font-size:1.7rem;font-weight:400">Sắc Màu Dresscode</h3>
+        <div class="swatch-list" id="dresscodeSwatches">
+            <div class="swatch-item"><span class="swatch-circle" style="background:#5b101b"></span><span class="swatch-label">Đỏ Đô</span></div>
+            <div class="swatch-item"><span class="swatch-circle" style="background:#d8b477"></span><span class="swatch-label">Vàng Kem</span></div>
+            <div class="swatch-item"><span class="swatch-circle" style="background:#fff8ef"></span><span class="swatch-label">Trắng Ngà</span></div>
+        </div>
+        <p class="intro" id="dresscodeNoteDisplay" style="margin-bottom:0">Rất hân hạnh được đón tiếp quý khách trong sắc màu trang nhã cùng ngày vui của chúng tôi.</p>
+        <img id="dresscodeImg" class="dresscode-img" alt="Gợi ý trang phục Dresscode" style="display:none">
+    </div>
+</section>
+
 <section class="section" id="gallery">
     <div class="section-head">
         <div class="eyebrow">Khoảnh khắc yêu thương</div>
@@ -377,6 +446,41 @@ body {
 <img src="https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=900&q=85" alt="Ảnh cưới lãng mạn" loading="lazy">
 </div>
 <p class="intro" style="margin-top:18px">Thay ảnh minh họa bằng đường dẫn album ảnh thật của cô dâu chú rể.</p>
+</section>
+
+<!-- [PHẦN 2]: HỘP QUÀ MỪNG CƯỚI -->
+<section class="section" id="gift">
+    <div class="section-head">
+        <div class="eyebrow">Tấm lòng gửi trao</div>
+        <h2>Hộp Quà Mừng Cưới</h2>
+        <div class="ornament">✦ ❦ ✦</div>
+    </div>
+
+    <div class="gift-toggle-wrap">
+        <button type="button" class="gold-button" id="toggleGiftBtn">🎁 MỞ HỘP QUÀ MỪNG CƯỚI</button>
+    </div>
+
+    <div class="gift-grid" id="giftBoxContent" style="display:none">
+        <article class="gift-card">
+            <div class="family-label">MỪNG CƯỚI NHÀ TRAI</div>
+            <h3 id="groomGiftTitle">Chú Rể &amp; Gia Đình</h3>
+            <p class="gift-meta">Ngân hàng: <strong id="groomBankNameDisplay">Đang cập nhật</strong></p>
+            <p class="gift-meta">STK: <strong id="groomBankAccountDisplay">—</strong></p>
+            <p class="gift-meta">Chủ TK: <strong id="groomBankHolderDisplay">—</strong></p>
+            <img id="groomQrImg" class="gift-qr" alt="Mã QR Nhà Trai" style="display:none">
+            <button type="button" class="copy-acc-btn" id="copyGroomAccBtn">📋 Sao chép STK Nhà Trai</button>
+        </article>
+
+        <article class="gift-card">
+            <div class="family-label">MỪNG CƯỚI NHÀ GÁI</div>
+            <h3 id="brideGiftTitle">Cô Dâu &amp; Gia Đình</h3>
+            <p class="gift-meta">Ngân hàng: <strong id="brideBankNameDisplay">Đang cập nhật</strong></p>
+            <p class="gift-meta">STK: <strong id="brideBankAccountDisplay">—</strong></p>
+            <p class="gift-meta">Chủ TK: <strong id="brideBankHolderDisplay">—</strong></p>
+            <img id="brideQrImg" class="gift-qr" alt="Mã QR Nhà Gái" style="display:none">
+            <button type="button" class="copy-acc-btn" id="copyBrideAccBtn">📋 Sao chép STK Nhà Gái</button>
+        </article>
+    </div>
 </section>
 
 <section class="section" id="rsvp">
@@ -420,8 +524,6 @@ body {
 </div>
 </section>
     
-<a href="admin-mau-01.html" class="home-btn">Tạo Mẫu Này</a>
-
 </main>
 
 <footer>
@@ -433,12 +535,9 @@ body {
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
 <script>
-    // [NÂNG CẤP 1]: Lấy ID khách hàng từ đường dẫn URL (?id=...)
     const urlParams = new URLSearchParams(window.location.search);
     const customerId = (urlParams.get('id') || 'mac-dinh').trim().toLowerCase();
 
-    // [NÂNG CẤP 2]: Tên Collection khớp với trang Admin của Mẫu 01
-    // Khi làm sang Mẫu 02, bạn chỉ cần đổi số 01 thành 02 ở 2 dòng này!
     const COLLECTION_THIEP = 'wedding_mau_01';
     const COLLECTION_RSVP  = 'rsvp_mau_01';
 
@@ -455,14 +554,128 @@ body {
     const music = document.getElementById("bgMusic");
     const musicToggle = document.getElementById("musicToggle");
 
-    // [NÂNG CẤP 3]: Đọc dữ liệu từ đúng Document mang tên customerId
+    function buildMapEmbedSrc(rawVal, fallbackQuery) {
+        const val = (rawVal || "").trim();
+        if (!val) {
+            const q = encodeURIComponent((fallbackQuery || "Việt Nam").trim());
+            return `https://maps.google.com/maps?q=${q}&t=&z=14&ie=UTF8&iwloc=&output=embed`;
+        }
+        try {
+            const parsed = new URL(val);
+            const host = parsed.hostname.toLowerCase();
+            if (parsed.protocol === "https:" && (host.includes("google.com") || host.includes("goo.gl"))) {
+                if (val.includes("/maps/embed") || val.includes("output=embed")) {
+                    return val;
+                }
+            }
+        } catch (e) {}
+        return `https://maps.google.com/maps?q=${encodeURIComponent(val)}&t=&z=14&ie=UTF8&iwloc=&output=embed`;
+    }
+
+    function renderSchedule(rawText) {
+        const container = document.getElementById("scheduleList");
+        if (!container || !rawText || !rawText.trim()) return;
+        const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        if (!lines.length) return;
+
+        container.replaceChildren();
+        lines.forEach(line => {
+            const parts = line.split("|").map(p => p.trim());
+            const time = parts[0] || "";
+            const title = parts[1] || "";
+            const note = parts[2] || "";
+
+            const item = document.createElement("div");
+            item.className = "timeline-item";
+
+            const timeEl = document.createElement("div");
+            timeEl.className = "timeline-time";
+            timeEl.textContent = time;
+
+            const bodyEl = document.createElement("div");
+            const titleEl = document.createElement("div");
+            titleEl.className = "timeline-title";
+            titleEl.textContent = title;
+            bodyEl.appendChild(titleEl);
+
+            if (note) {
+                const noteEl = document.createElement("div");
+                noteEl.className = "timeline-note";
+                noteEl.textContent = note;
+                bodyEl.appendChild(noteEl);
+            }
+
+            item.appendChild(timeEl);
+            item.appendChild(bodyEl);
+            container.appendChild(item);
+        });
+    }
+
+    function renderDresscode(colorsText, noteText, imgUrl) {
+        const swatchWrap = document.getElementById("dresscodeSwatches");
+        if (swatchWrap && colorsText && colorsText.trim()) {
+            const entries = colorsText.split(",").map(s => s.trim()).filter(Boolean);
+            if (entries.length) {
+                swatchWrap.replaceChildren();
+                entries.forEach(entry => {
+                    const splitIdx = entry.indexOf(":");
+                    let colorCode = "#5b101b";
+                    let label = entry;
+                    if (splitIdx !== -1) {
+                        const left = entry.slice(0, splitIdx).trim();
+                        const right = entry.slice(splitIdx + 1).trim();
+                        if (/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(left)) {
+                            colorCode = left;
+                            label = right || left;
+                        } else if (/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(right)) {
+                            colorCode = right;
+                            label = left || right;
+                        }
+                    } else if (/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(entry)) {
+                        colorCode = entry;
+                    }
+
+                    const item = document.createElement("div");
+                    item.className = "swatch-item";
+
+                    const circle = document.createElement("span");
+                    circle.className = "swatch-circle";
+                    circle.style.backgroundColor = colorCode;
+
+                    const lbl = document.createElement("span");
+                    lbl.className = "swatch-label";
+                    lbl.textContent = label;
+
+                    item.appendChild(circle);
+                    item.appendChild(lbl);
+                    swatchWrap.appendChild(item);
+                });
+            }
+        }
+
+        const noteEl = document.getElementById("dresscodeNoteDisplay");
+        if (noteEl && noteText) {
+            noteEl.textContent = noteText;
+        }
+
+        const imgEl = document.getElementById("dresscodeImg");
+        if (imgEl) {
+            if (imgUrl && /^https?:\/\//i.test(imgUrl.trim())) {
+                imgEl.src = imgUrl.trim();
+                imgEl.style.display = "block";
+            } else {
+                imgEl.removeAttribute("src");
+                imgEl.style.display = "none";
+            }
+        }
+    }
+
     db.collection(COLLECTION_THIEP).doc(customerId).onSnapshot((docSnap) => {
         if (!docSnap.exists) return;
         const data = docSnap.data() || {};
         const groom = data.groom_name || "Minh Tú";
         const bride = data.bride_name || "Yến Nhi";
 
-        // Tự động đổi tiêu đề tab trình duyệt thành tên Cô Dâu & Chú Rể
         document.title = `Thiệp Cưới ${groom} & ${bride}`;
 
         const setText = (id, value, fallback = "") => {
@@ -482,8 +695,9 @@ body {
         setText("brideHero", bride);
         setText("coupleMid", `${groom} & ${bride}`);
         setText("footerCouple", `${groom} ♡ ${bride}`);
+        setText("groomGiftTitle", `${groom} & Gia Đình`);
+        setText("brideGiftTitle", `${bride} & Gia Đình`);
 
-        // Đồng bộ ngày giờ hiển thị trên bìa
         setText("heroDayOfWeekDisplay", data.hero_day_of_week, "THỨ BẢY");
         setText("heroDayNumberDisplay", data.hero_day_number, "25");
         setHtml("heroMonthYearDisplay", data.hero_month_year, "THÁNG 10<br>2027");
@@ -502,13 +716,11 @@ body {
         setText("storyTextDisplay", data.story_text, "Trong niềm vui và hồng ân của tình yêu, hai gia đình trân trọng báo tin lễ thành hôn của con chúng tôi và kính mời quý khách đến chung vui.");
         if (data.story_text) setText("storyTextDisplay2", data.story_text);
 
-        // Đồng bộ ảnh Our happy day
         const specialDayImg = document.getElementById("imgSpecialDay");
         if (specialDayImg && data.img_SpecialDay) {
             specialDayImg.src = data.img_SpecialDay;
-        } 
-        
-        // Bản đồ
+        }
+
         function makeMapsUrl(value) {
             const raw = (value || "").trim();
             if (!raw) return "https://www.google.com/maps";
@@ -529,7 +741,45 @@ body {
         setHref("ceremonyMap", makeMapsUrl(ceremonyQuery));
         setHref("partyMap", makeMapsUrl(partyQuery));
 
-        // Ảnh bìa
+        // Phần 1: Chương trình, bản đồ nhúng & dresscode
+        renderSchedule(data.schedule_items);
+        const mapFrame = document.getElementById("mapEmbedFrame");
+        if (mapFrame) {
+            const embedTarget = data.map_embed_input || data.party_map_query || data.location_party || data.ceremony_map_query || data.location_church;
+            mapFrame.src = buildMapEmbedSrc(data.map_embed_input, embedTarget);
+        }
+        renderDresscode(data.dresscode_colors, data.dresscode_note, data.dresscode_image);
+
+        // Phần 2: Hộp quà mừng cưới
+        setText("groomBankNameDisplay", data.groom_bank_name, "Đang cập nhật");
+        setText("groomBankAccountDisplay", data.groom_bank_account, "—");
+        setText("groomBankHolderDisplay", data.groom_bank_holder, "—");
+        setText("brideBankNameDisplay", data.bride_bank_name, "Đang cập nhật");
+        setText("brideBankAccountDisplay", data.bride_bank_account, "—");
+        setText("brideBankHolderDisplay", data.bride_bank_holder, "—");
+
+        const groomQrEl = document.getElementById("groomQrImg");
+        if (groomQrEl) {
+            if (data.groom_qr_url && /^https?:\/\//i.test(data.groom_qr_url.trim())) {
+                groomQrEl.src = data.groom_qr_url.trim();
+                groomQrEl.style.display = "block";
+            } else {
+                groomQrEl.removeAttribute("src");
+                groomQrEl.style.display = "none";
+            }
+        }
+
+        const brideQrEl = document.getElementById("brideQrImg");
+        if (brideQrEl) {
+            if (data.bride_qr_url && /^https?:\/\//i.test(data.bride_qr_url.trim())) {
+                brideQrEl.src = data.bride_qr_url.trim();
+                brideQrEl.style.display = "block";
+            } else {
+                brideQrEl.removeAttribute("src");
+                brideQrEl.style.display = "none";
+            }
+        }
+
         const hero = document.querySelector(".hero");
         if (hero && data.cover_photo) {
             hero.style.backgroundImage =
@@ -539,7 +789,6 @@ body {
             hero.style.backgroundSize = "cover";
         }
 
-        // Album
         if (typeof data.gallery_urls === "string") {
             const gallery = document.querySelector(".gallery");
             if (gallery && data.gallery_urls.trim()) {
@@ -558,7 +807,6 @@ body {
             }
         }
 
-        // Nhạc nền
         if (data.music_url) {
             const source = music.querySelector("source");
             if (source && source.getAttribute("src") !== data.music_url) {
@@ -570,6 +818,32 @@ body {
     }, (err) => {
         console.error("Không thể đồng bộ thông tin thiệp từ Firebase:", err);
     });
+
+    // Bật / tắt hộp quà mừng cưới
+    document.getElementById("toggleGiftBtn").addEventListener("click", () => {
+        const box = document.getElementById("giftBoxContent");
+        const btn = document.getElementById("toggleGiftBtn");
+        const isHidden = box.style.display === "none";
+        box.style.display = isHidden ? "grid" : "none";
+        btn.textContent = isHidden ? "🎁 ĐÓNG HỘP QUÀ MỪNG CƯỚI" : "🎁 MỞ HỘP QUÀ MỪNG CƯỚI";
+    });
+
+    async function copyAccount(elementId, label) {
+        const acc = (document.getElementById(elementId)?.textContent || "").trim();
+        if (!acc || acc === "—") {
+            alert(`Chưa có số tài khoản của ${label}!`);
+            return;
+        }
+        try {
+            await navigator.clipboard.writeText(acc);
+            alert(`Đã sao chép STK ${label}: ${acc}`);
+        } catch (e) {
+            alert(`STK ${label}: ${acc}`);
+        }
+    }
+
+    document.getElementById("copyGroomAccBtn").addEventListener("click", () => copyAccount("groomBankAccountDisplay", "Nhà Trai"));
+    document.getElementById("copyBrideAccBtn").addEventListener("click", () => copyAccount("brideBankAccountDisplay", "Nhà Gái"));
 
     async function playAudioWithSound() {
         try {
@@ -595,14 +869,13 @@ body {
         }
     });
 
-    // [NÂNG CẤP 4]: Lưu xác nhận tham dự kèm theo card_id của thiệp này
     document.getElementById("rsvpForm").addEventListener("submit", (e) => {
         e.preventDefault();
         const btn = document.getElementById("submitBtn");
         if (btn) { btn.disabled = true; btn.textContent = "ĐANG GỬI..."; }
         const formData = new FormData(e.currentTarget);
         db.collection(COLLECTION_RSVP).add({
-            card_id: customerId, // Đánh dấu lời chúc này thuộc về ID khách nào
+            card_id: customerId,
             guest_name: formData.get("guestName"),
             is_attending: formData.get("attendance") === "yes",
             guests_count: parseInt(formData.get("guestCount"), 10) || 1,
@@ -621,16 +894,42 @@ body {
         } catch (e) {}
     });
 
-    // AUTO-SCROLL
+// AUTO-SCROLL
     let autoScrollTimer = null;
     let autoScrollAnimation = null;
+    let isAutoScrolling = false;
 
     function stopAutoScroll() {
-        if (autoScrollTimer) { clearTimeout(autoScrollTimer); autoScrollTimer = null; }
-        if (autoScrollAnimation) { cancelAnimationFrame(autoScrollAnimation); autoScrollAnimation = null; }
+        isAutoScrolling = false;
+        if (autoScrollTimer) {
+            clearTimeout(autoScrollTimer);
+            autoScrollTimer = null;
+        }
+        if (autoScrollAnimation) {
+            cancelAnimationFrame(autoScrollAnimation);
+            autoScrollAnimation = null;
+        }
+        document.documentElement.style.scrollBehavior = 'smooth';
         window.removeEventListener('wheel', stopAutoScroll);
-        window.removeEventListener('touchstart', stopAutoScroll);
-        window.removeEventListener('pointerdown', stopAutoScroll);
+        window.removeEventListener('touchmove', stopAutoScroll);
+    }
+
+    function runAutoScrollStep() {
+        if (!isAutoScrolling) return;
+        const currentY = window.scrollY || window.pageYOffset || 0;
+        const maxScroll = Math.max(
+            document.body.scrollHeight,
+            document.documentElement.scrollHeight
+        ) - window.innerHeight;
+
+        if (maxScroll <= 0 || currentY >= maxScroll - 2) {
+            stopAutoScroll();
+            return;
+        }
+
+        const scrollSpeed = 1.2;
+        window.scrollTo({ top: currentY + scrollSpeed, behavior: 'instant' });
+        autoScrollAnimation = requestAnimationFrame(runAutoScrollStep);
     }
 
     const btnOpenCard = document.getElementById("btnOpenCard");
@@ -642,21 +941,15 @@ body {
             if (familySec) {
                 familySec.scrollIntoView({ behavior: 'smooth' });
                 autoScrollTimer = setTimeout(() => {
-                    window.addEventListener('wheel', stopAutoScroll, { passive: true });
-                    window.addEventListener('touchstart', stopAutoScroll, { passive: true });
-                    window.addEventListener('pointerdown', stopAutoScroll, { passive: true });
-                    const scrollSpeed = 1.5;
-                    function step() {
-                        const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-                        if (window.scrollY < maxScroll) {
-                            window.scrollBy(0, scrollSpeed);
-                            autoScrollAnimation = requestAnimationFrame(step);
-                        } else {
-                            stopAutoScroll();
-                        }
-                    }
-                    autoScrollAnimation = requestAnimationFrame(step);
-                }, 1000);
+                    isAutoScrolling = true;
+                    document.documentElement.style.scrollBehavior = 'auto';
+                    autoScrollAnimation = requestAnimationFrame(runAutoScrollStep);
+
+                    setTimeout(() => {
+                        window.addEventListener('wheel', stopAutoScroll, { passive: true });
+                        window.addEventListener('touchmove', stopAutoScroll, { passive: true });
+                    }, 300);
+                }, 900);
             }
         });
     }

@@ -250,22 +250,103 @@
         </div>
       </div>
 
-      <!-- 4. NGÂN HÀNG MỪNG CƯỚI -->
+   <!-- 4. NGÂN HÀNG MỪNG CƯỚI (TỰ SINH MÃ QR VIETQR) -->
       <div class="space-y-4">
         <h2 class="font-bold text-[#26332a] uppercase text-xs tracking-wider border-b pb-2 flex items-center gap-2">
-          <i class="fas fa-qrcode text-gold"></i> 4. Tài Khoản Ngân Hàng Mừng Cưới
+          <i class="fas fa-qrcode text-gold"></i> 4. Tài Khoản Ngân Hàng Mừng Cưới (Tự Sinh Mã QR)
         </h2>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label class="block text-xs font-medium text-stone-700 mb-1">STK Chú Rể (MB Bank)</label>
-            <input type="text" id="cfg-groom-acc" value="0987654321" class="w-full p-2.5 border rounded-lg text-xs">
+          <div class="bg-stone-50 p-3.5 rounded-xl border space-y-2.5">
+            <p class="font-bold text-xs text-gold uppercase">Ngân Hàng Chú Rể</p>
+            <div>
+              <label class="block text-xs font-medium text-stone-700 mb-1">Ngân Hàng (Chọn hoặc nhập mã BIN / tên NH)</label>
+              <input type="text" id="cfg-groom-bank" list="vietqrBankList" placeholder="VD: 970422 hoặc MB, VCB, TCB..." oninput="updateAdminQRPreview16()" class="w-full p-2.5 border rounded-lg text-xs bg-white">
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-stone-700 mb-1">STK Chú Rể</label>
+              <input type="text" id="cfg-groom-acc" value="0987654321" placeholder="Nhập số tài khoản..." oninput="updateAdminQRPreview16()" class="w-full p-2.5 border rounded-lg text-xs bg-white">
+            </div>
           </div>
-          <div>
-            <label class="block text-xs font-medium text-stone-700 mb-1">STK Cô Dâu (Vietcombank)</label>
-            <input type="text" id="cfg-bride-acc" value="1234567890" class="w-full p-2.5 border rounded-lg text-xs">
+
+          <div class="bg-stone-50 p-3.5 rounded-xl border space-y-2.5">
+            <p class="font-bold text-xs text-gold uppercase">Ngân Hàng Cô Dâu</p>
+            <div>
+              <label class="block text-xs font-medium text-stone-700 mb-1">Ngân Hàng (Chọn hoặc nhập mã BIN / tên NH)</label>
+              <input type="text" id="cfg-bride-bank" list="vietqrBankList" placeholder="VD: 970436 hoặc VCB, MB, BIDV..." oninput="updateAdminQRPreview16()" class="w-full p-2.5 border rounded-lg text-xs bg-white">
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-stone-700 mb-1">STK Cô Dâu</label>
+              <input type="text" id="cfg-bride-acc" value="1234567890" placeholder="Nhập số tài khoản..." oninput="updateAdminQRPreview16()" class="w-full p-2.5 border rounded-lg text-xs bg-white">
+            </div>
           </div>
         </div>
+
+        <div id="admin-qr-preview-16" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div id="preview-groom-box-16" class="hidden bg-stone-50 border border-gold/30 rounded-xl p-3 text-center">
+            <p class="text-[11px] font-bold text-[#26332a] uppercase mb-1.5">QR Chú Rể Xem Trước</p>
+            <img id="preview-qr-groom-16" src="" alt="QR Chú Rể" class="w-28 h-28 mx-auto rounded-lg bg-white p-1 border">
+            <p id="preview-text-groom-16" class="text-[11px] text-stone-600 mt-1.5 font-mono"></p>
+          </div>
+          <div id="preview-bride-box-16" class="hidden bg-stone-50 border border-gold/30 rounded-xl p-3 text-center">
+            <p class="text-[11px] font-bold text-[#26332a] uppercase mb-1.5">QR Cô Dâu Xem Trước</p>
+            <img id="preview-qr-bride-16" src="" alt="QR Cô Dâu" class="w-28 h-28 mx-auto rounded-lg bg-white p-1 border">
+            <p id="preview-text-bride-16" class="text-[11px] text-stone-600 mt-1.5 font-mono"></p>
+          </div>
+        </div>
+
+        <datalist id="vietqrBankList">
+          <option value="970422">MB Bank (MB)</option>
+          <option value="970436">Vietcombank (VCB)</option>
+          <option value="970415">VietinBank (ICB)</option>
+          <option value="970418">BIDV (BIDV)</option>
+          <option value="970407">Techcombank (TCB)</option>
+          <option value="970416">ACB (ACB)</option>
+          <option value="970403">Sacombank (STB)</option>
+          <option value="970432">VPBank (VPB)</option>
+          <option value="970423">TPBank (TPB)</option>
+          <option value="970405">Agribank (VBA)</option>
+          <option value="970448">OCB (OCB)</option>
+          <option value="970454">VietCapitalBank / Bản Việt (BVB)</option>
+          <option value="970426">MSB (MSB)</option>
+          <option value="970437">HDBank (HDB)</option>
+          <option value="970427">VietABank (VAB)</option>
+          <option value="970428">Nam A Bank (NAB)</option>
+          <option value="970431">Eximbank (EIB)</option>
+          <option value="970443">SHB (SHB)</option>
+          <option value="970406">DongA Bank (DAB)</option>
+          <option value="970414">OceanBank / MBV (OJB)</option>
+          <option value="970419">NCB (NCB)</option>
+          <option value="970429">SCB (SCB)</option>
+          <option value="970440">SeABank (SSB)</option>
+          <option value="970441">VIB (VIB)</option>
+          <option value="970449">LPBank (LPB)</option>
+          <option value="970438">BaoVietBank (BVB)</option>
+          <option value="970409">BacABank (BAB)</option>
+          <option value="970412">PVcomBank (PVCB)</option>
+          <option value="970424">ShinhanBank (SHBVN)</option>
+          <option value="970425">ABBANK (ABB)</option>
+          <option value="970430">PGBank (PGB)</option>
+          <option value="970452">KienlongBank (KLB)</option>
+          <option value="970458">United Overseas Bank / UOB (UOB)</option>
+          <option value="970457">Woori Bank (WOO)</option>
+          <option value="970460">CIMB (CIMB)</option>
+          <option value="970468">Standard Chartered (SCBL)</option>
+          <option value="970471">Public Bank VN (PBVN)</option>
+          <option value="970476">NongHyup Bank (NHB)</option>
+          <option value="970477">CBBank / VCBNeo (CBB)</option>
+          <option value="970478">GPBank (GPB)</option>
+          <option value="970479">IndovinaBank (IVB)</option>
+          <option value="970480">VRB (VRB)</option>
+          <option value="970481">HSBC (HSBC)</option>
+          <option value="970486">Co-opBank (COOPBANK)</option>
+          <option value="546034">Cake by VPBank (CAKE)</option>
+          <option value="546035">Ubank by VPBank (UBANK)</option>
+          <option value="963388">TIMO (TIMO)</option>
+          <option value="971011">VNPT Money (VNPTMONEY)</option>
+          <option value="971025">Viettel Money (VTLMONEY)</option>
+        </datalist>
       </div>
+
 
       <!-- DANH SÁCH KHÁCH MỜI RSVP -->
       <div class="space-y-3">
@@ -309,7 +390,7 @@
       appId: "1:677765348842:web:001834792642097f5e4693"
     };
 
-    if (!firebase.apps.length) {
+   if (!firebase.apps.length) {
       firebase.initializeApp(firebaseConfig);
     }
     const db = firebase.firestore();
@@ -324,8 +405,8 @@
         input.click();
       }
     }
-//-----------------------------------------------------------
-function getCloudinaryFolder() {
+
+    function getCloudinaryFolder() {
       const rawId = document.getElementById("inviteIdInput")?.value || "";
       if (window.CloudinaryHelper) {
         return window.CloudinaryHelper.buildWeddingFolder({
@@ -334,7 +415,7 @@ function getCloudinaryFolder() {
         });
       }
       const cleanId = rawId.trim().toLowerCase().replace(/[^a-z0-9_-]/gi, "") || "mac-dinh";
-      return `thiep-cuoi/mau-19/${cleanId}`;
+      return `thiepcuoi-online/mau-19/${cleanId}`;
     }
 
     async function uploadSingleFileToCloudinary(file, folder) {
@@ -425,21 +506,93 @@ function getCloudinaryFolder() {
       }
     }
 
+    const BANK_ALIAS_MAP_16 = {
+      "mb": "970422", "mbbank": "970422", "mb bank": "970422", "quan doi": "970422",
+      "vcb": "970436", "vietcombank": "970436", "ngoai thuong": "970436",
+      "icb": "970415", "vietinbank": "970415", "vietin": "970415", "cong thuong": "970415",
+      "bidv": "970418", "dau tu": "970418",
+      "tcb": "970407", "techcombank": "970407", "techcom": "970407", "ky thuong": "970407",
+      "acb": "970416", "a chau": "970416",
+      "stb": "970403", "sacombank": "970403", "sacom": "970403",
+      "vpb": "970432", "vpbank": "970432", "vp": "970432", "vietnam thinh vuong": "970432",
+      "tpb": "970423", "tpbank": "970423", "tien phong": "970423",
+      "vba": "970405", "agribank": "970405", "agri": "970405", "nong nghiep": "970405",
+      "ocb": "970448", "phuong dong": "970448",
+      "msb": "970426", "maritime": "970426", "hang hai": "970426",
+      "hdb": "970437", "hdbank": "970437",
+      "shb": "970443", "sai gon ha noi": "970443",
+      "vib": "970441", "quoc te": "970441",
+      "lpb": "970449", "lpbank": "970449", "lienvietpostbank": "970449", "lien viet": "970449",
+      "ssb": "970440", "seabank": "970440",
+      "eib": "970431", "eximbank": "970431",
+      "nab": "970428", "nam a": "970428", "namabank": "970428",
+      "cake": "546034", "timo": "963388", "viettel money": "971025", "vnpt money": "971011"
+    };
+
+    function resolveBankCode16(rawBank) {
+      if (!rawBank) return "";
+      const val = rawBank.trim();
+      if (/^\d{6}$/.test(val)) return val;
+      const binMatch = val.match(/\b(\d{6})\b/);
+      if (binMatch) return binMatch[1];
+      const norm = val.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").trim();
+      return BANK_ALIAS_MAP_16[norm] || val;
+    }
+
+    function buildVietQRUrl16(bankInput, accInput, accountName) {
+      const bankCode = resolveBankCode16(bankInput);
+      const accNo = (accInput || "").replace(/\s+/g, "").trim();
+      if (!bankCode || !accNo) return "";
+      let url = `https://img.vietqr.io/image/${encodeURIComponent(bankCode)}-${encodeURIComponent(accNo)}-compact2.png`;
+      const params = new URLSearchParams();
+      if (accountName && accountName.trim()) params.set("accountName", accountName.trim());
+      params.set("addInfo", "Mung cuoi");
+      return `${url}?${params.toString()}`;
+    }
+
+    function updateAdminQRPreview16() {
+      const gName = document.getElementById('cfg-groom')?.value || '';
+      const bName = document.getElementById('cfg-bride')?.value || '';
+      const gBank = document.getElementById('cfg-groom-bank')?.value || '';
+      const gAcc = document.getElementById('cfg-groom-acc')?.value || '';
+      const bBank = document.getElementById('cfg-bride-bank')?.value || '';
+      const bAcc = document.getElementById('cfg-bride-acc')?.value || '';
+
+      const gUrl = buildVietQRUrl16(gBank, gAcc, gName);
+      const gBox = document.getElementById('preview-groom-box-16');
+      if (gUrl) {
+        document.getElementById('preview-qr-groom-16').src = gUrl;
+        document.getElementById('preview-text-groom-16').textContent = `${resolveBankCode16(gBank)} - ${gAcc.trim()}`;
+        gBox.classList.remove('hidden');
+      } else {
+        gBox.classList.add('hidden');
+      }
+
+      const bUrl = buildVietQRUrl16(bBank, bAcc, bName);
+      const bBox = document.getElementById('preview-bride-box-16');
+      if (bUrl) {
+        document.getElementById('preview-qr-bride-16').src = bUrl;
+        document.getElementById('preview-text-bride-16').textContent = `${resolveBankCode16(bBank)} - ${bAcc.trim()}`;
+        bBox.classList.remove('hidden');
+      } else {
+        bBox.classList.add('hidden');
+      }
+    }
+
     function checkAdminAuth() {
-      let isAuthed = sessionStorage.getItem("admin_authenticated_19");
+      let isAuthed = sessionStorage.getItem("admin_authenticated_16");
       if (isAuthed !== "true") {
         let pwd = prompt("Vui lòng nhập mật khẩu Quản Trị Admin:");
         if (pwd === "Thong@121976") {
-          sessionStorage.setItem("admin_authenticated_19", "true");
+          sessionStorage.setItem("admin_authenticated_16", "true");
           alert("Đăng nhập thành công!");
         } else {
           alert("Sai mật khẩu!");
-          window.location.href = "thiep-online-mau-19.html";
+          window.location.href = "thiep-online-mau-16.html";
         }
       }
     }
 
-    // Tải dữ liệu của một ID thiệp cụ thể
     function loadInviteData() {
       const inviteId = document.getElementById('inviteIdInput').value.trim();
       if(!inviteId) {
@@ -473,15 +626,17 @@ function getCloudinaryFolder() {
           if (data.gallery) {
             document.getElementById('cfg-gallery').value = data.gallery.join('\n');
           }
+          document.getElementById('cfg-groom-bank').value = data.groomBank || '';
           document.getElementById('cfg-groom-acc').value = data.groomAcc || '';
+          document.getElementById('cfg-bride-bank').value = data.brideBank || '';
           document.getElementById('cfg-bride-acc').value = data.brideAcc || '';
+          updateAdminQRPreview16();
           alert("Đã tải dữ liệu thành công cho ID: " + inviteId);
         } else {
           alert("ID này chưa có dữ liệu trên hệ thống. Bạn có thể điền thông tin và bấm Lưu để tạo mới!");
         }
       });
 
-      // Tải danh sách RSVP của ID này
       db.collection('wedding_mau_19').doc(inviteId).collection('rsvps').orderBy('timestamp', 'desc').onSnapshot(snapshot => {
         const adminList = document.getElementById('adminRsvpList');
         adminList.innerHTML = '';
@@ -527,15 +682,16 @@ function getCloudinaryFolder() {
         mapUrl: document.getElementById('cfg-map-url').value,
         musicUrl: document.getElementById('cfg-music-url').value,
         gallery: document.getElementById('cfg-gallery').value.split('\n').map(s => s.trim()).filter(s => s.length > 0),
-        groomAcc: document.getElementById('cfg-groom-acc').value,
-        brideAcc: document.getElementById('cfg-bride-acc').value,
+        groomBank: document.getElementById('cfg-groom-bank').value.trim(),
+        groomAcc: document.getElementById('cfg-groom-acc').value.trim(),
+        brideBank: document.getElementById('cfg-bride-bank').value.trim(),
+        brideAcc: document.getElementById('cfg-bride-acc').value.trim(),
         updatedAt: firebase.firestore.FieldValue.serverTimestamp()
       };
 
       try {
         await db.collection('wedding_mau_19').doc(inviteId).set(configData);
         
-        // Tạo link riêng cho khách kèm ID
         const baseUrl = window.location.href.replace('admin-mau-19.html', 'thiep-online-mau-19.html');
         const inviteUrl = `${baseUrl}?id=${encodeURIComponent(inviteId)}`;
         
@@ -564,6 +720,7 @@ function getCloudinaryFolder() {
 
     window.onload = function() {
       checkAdminAuth();
+      updateAdminQRPreview16();
     };
   </script>
 </body>

@@ -173,8 +173,83 @@
         <input type="file" id="fileAlbumBatch" accept="image/*" multiple class="hidden" onchange="handleAlbumBatchSelect(this)">
       </div>
 
-      <div><label class="block font-semibold mb-1">STK Chú Rể</label><input type="text" id="cfg-groom-acc" class="w-full p-2.5 bg-slate-900 border border-slate-700 rounded-lg text-white"></div>
-      <div><label class="block font-semibold mb-1">STK Cô Dâu</label><input type="text" id="cfg-bride-acc" class="w-full p-2.5 bg-slate-900 border border-slate-700 rounded-lg text-white"></div>
+      <div class="sm:col-span-2 border-t border-slate-700 pt-3 grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block font-semibold mb-1">Ngân Hàng Chú Rể (Chọn hoặc nhập mã BIN / tên NH)</label>
+          <input type="text" id="cfg-groom-bank" list="vietqrBankList" placeholder="VD: 970422 hoặc MB, VCB, TCB..." class="w-full p-2.5 bg-slate-900 border border-slate-700 rounded-lg text-white">
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">STK Chú Rể</label>
+          <input type="text" id="cfg-groom-acc" placeholder="Nhập số tài khoản..." class="w-full p-2.5 bg-slate-900 border border-slate-700 rounded-lg text-white">
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Ngân Hàng Cô Dâu (Chọn hoặc nhập mã BIN / tên NH)</label>
+          <input type="text" id="cfg-bride-bank" list="vietqrBankList" placeholder="VD: 970436 hoặc VCB, MB, BIDV..." class="w-full p-2.5 bg-slate-900 border border-slate-700 rounded-lg text-white">
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">STK Cô Dâu</label>
+          <input type="text" id="cfg-bride-acc" placeholder="Nhập số tài khoản..." class="w-full p-2.5 bg-slate-900 border border-slate-700 rounded-lg text-white">
+        </div>
+      </div>
+
+      <datalist id="vietqrBankList">
+        <option value="970422">MB Bank (MB)</option>
+        <option value="970436">Vietcombank (VCB)</option>
+        <option value="970415">VietinBank (ICB)</option>
+        <option value="970418">BIDV (BIDV)</option>
+        <option value="970407">Techcombank (TCB)</option>
+        <option value="970416">ACB (ACB)</option>
+        <option value="970403">Sacombank (STB)</option>
+        <option value="970432">VPBank (VPB)</option>
+        <option value="970423">TPBank (TPB)</option>
+        <option value="970405">Agribank (VBA)</option>
+        <option value="970448">OCB (OCB)</option>
+        <option value="970454">VietCapitalBank / Bản Việt (BVB)</option>
+        <option value="970426">MSB (MSB)</option>
+        <option value="970437">HDBank (HDB)</option>
+        <option value="970427">VietABank (VAB)</option>
+        <option value="970428">Nam A Bank (NAB)</option>
+        <option value="970431">Eximbank (EIB)</option>
+        <option value="970443">SHB (SHB)</option>
+        <option value="970406">DongA Bank (DAB)</option>
+        <option value="970414">OceanBank / MBV (OJB)</option>
+        <option value="970419">NCB (NCB)</option>
+        <option value="970429">SCB (SCB)</option>
+        <option value="970440">SeABank (SSB)</option>
+        <option value="970441">VIB (VIB)</option>
+        <option value="970449">LPBank (LPB)</option>
+        <option value="970438">BaoVietBank (BVB)</option>
+        <option value="970409">BacABank (BAB)</option>
+        <option value="970412">PVcomBank (PVCB)</option>
+        <option value="970424">ShinhanBank (SHBVN)</option>
+        <option value="970425">ABBANK (ABB)</option>
+        <option value="970430">PGBank (PGB)</option>
+        <option value="970452">KienlongBank (KLB)</option>
+        <option value="970458">United Overseas Bank / UOB (UOB)</option>
+        <option value="970462">Kookmin Bank HCM (KBHCM)</option>
+        <option value="970463">Kookmin Bank HN (KBHN)</option>
+        <option value="970466">KEB Hana Bank HCM (KEBHANAHCM)</option>
+        <option value="970467">KEB Hana Bank HN (KEBHANAHN)</option>
+        <option value="970457">Woori Bank (WOO)</option>
+        <option value="970460">CIMB (CIMB)</option>
+        <option value="970465">SCVN (SCVN)</option>
+        <option value="970468">Standard Chartered (SCBL)</option>
+        <option value="970471">Public Bank VN (PBVN)</option>
+        <option value="970473">IBK HCM (IBKHCM)</option>
+        <option value="970474">IBK HN (IBKHN)</option>
+        <option value="970476">NongHyup Bank (NHB)</option>
+        <option value="970477">CBBank / VCBNeo (CBB)</option>
+        <option value="970478">GPBank (GPB)</option>
+        <option value="970479">IndovinaBank (IVB)</option>
+        <option value="970480">VRB (VRB)</option>
+        <option value="970481">HSBC (HSBC)</option>
+        <option value="970486">Co-opBank (COOPBANK)</option>
+        <option value="546034">Cake by VPBank (CAKE)</option>
+        <option value="546035">Ubank by VPBank (UBANK)</option>
+        <option value="963388">TIMO (TIMO)</option>
+        <option value="971011">VNPT Money (VNPTMONEY)</option>
+        <option value="971025">Viettel Money (VTLMONEY)</option>
+      </datalist>
     </div>
 
     <button type="button" onclick="saveConfig()" class="w-full bg-sky-500 text-slate-950 font-bold py-3.5 rounded-xl shadow-lg hover:bg-sky-400 text-sm">Lưu Cấu Hình Mẫu 20 Lên Firebase</button>
@@ -223,7 +298,7 @@
     }
 //---------------------------------------------
 function getCloudinaryFolder() {
-      const rawId = document.getElementById("inviteIdInput")?.value || "";
+      const rawId = document.getElementById("admCustomerId")?.value || document.getElementById("inviteIdInput")?.value || "";
       if (window.CloudinaryHelper) {
         return window.CloudinaryHelper.buildWeddingFolder({
           templateCode: "mau-20",
@@ -231,7 +306,7 @@ function getCloudinaryFolder() {
         });
       }
       const cleanId = rawId.trim().toLowerCase().replace(/[^a-z0-9_-]/gi, "") || "mac-dinh";
-      return `thiep-cuoi/mau-20/${cleanId}`;
+      return `thiepcuoi-online/mau-20/${cleanId}`;
     }
 
     async function uploadSingleFileToCloudinary(file, folder) {
@@ -333,6 +408,8 @@ function getCloudinaryFolder() {
       if(document.getElementById('loginPass').value === ADMIN_PASS) {
         document.getElementById('loginBox').classList.add('hidden');
         document.getElementById('adminPanel').classList.remove('hidden');
+        const urlId = new URLSearchParams(window.location.search).get('id');
+        if (urlId) document.getElementById('admCustomerId').value = urlId.trim().toLowerCase();
         loadData();
       } else { alert("Sai mật khẩu!"); }
     }
@@ -365,12 +442,18 @@ function getCloudinaryFolder() {
           document.getElementById('cfg-map-url').value = d.mapUrl || '';
           document.getElementById('cfg-date').value = d.date || '';
           document.getElementById('cfg-music-url').value = d.musicUrl || '';
+          document.getElementById('cfg-groom-bank').value = d.groomBank || '';
           document.getElementById('cfg-groom-acc').value = d.groomAcc || '';
+          document.getElementById('cfg-bride-bank').value = d.brideBank || '';
           document.getElementById('cfg-bride-acc').value = d.brideAcc || '';
           if(d.gallery) document.getElementById('cfg-gallery').value = d.gallery.join('\n');
         } else {
           document.getElementById('cfg-groom').value = '';
           document.getElementById('cfg-bride').value = '';
+          document.getElementById('cfg-groom-bank').value = '';
+          document.getElementById('cfg-groom-acc').value = '';
+          document.getElementById('cfg-bride-bank').value = '';
+          document.getElementById('cfg-bride-acc').value = '';
         }
         showLinkBox(customerId);
       });
@@ -429,8 +512,10 @@ function getCloudinaryFolder() {
         mapUrl: document.getElementById('cfg-map-url').value,
         date: document.getElementById('cfg-date').value,
         musicUrl: document.getElementById('cfg-music-url').value,
-        groomAcc: document.getElementById('cfg-groom-acc').value,
-        brideAcc: document.getElementById('cfg-bride-acc').value,
+        groomBank: document.getElementById('cfg-groom-bank').value.trim(),
+        groomAcc: document.getElementById('cfg-groom-acc').value.trim(),
+        brideBank: document.getElementById('cfg-bride-bank').value.trim(),
+        brideAcc: document.getElementById('cfg-bride-acc').value.trim(),
         gallery: document.getElementById('cfg-gallery').value.split('\n').map(s=>s.trim()).filter(s=>s),
         updatedAt: firebase.firestore.FieldValue.serverTimestamp()
       };

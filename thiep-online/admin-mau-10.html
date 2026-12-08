@@ -19,6 +19,7 @@
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { background: #f5f2ed; color: var(--text-main); font-family: "Montserrat", sans-serif; padding-bottom: 60px; }
+.hidden { display: none !important; }
 
 header {
   background: var(--bg-dark); color: #fff; padding: 20px 40px;
@@ -26,9 +27,18 @@ header {
   border-bottom: 3px solid var(--accent);
 }
 header h1 { font-size: 20px; font-weight: 500; letter-spacing: 0.05em; color: #f3e5ab; }
-.home-btn { 
-  background-color: #fefffe; color: #4a040d; text-decoration: none; padding: 8px 15px; border-radius: 6px; font-weight: 600; font-size: 13px; display: inline-block;
+.home-btn {
+  background-color: #520503;
+  color: white;
+  text-decoration: none;
+  padding: 8px 15px;
+  border-radius: 10px;
+  font-weight: 500;
+  display: inline-block;
+  margin-bottom: 20px;
+  transition: background-color 0.3s ease;
 }
+.home-btn:hover { background-color: #8a0a06; color: white; }
 
 main { max-width: 1000px; margin: 40px auto; padding: 0 20px; }
 .card {
@@ -79,48 +89,27 @@ tr:hover { background: #faf8f5; }
   .grid { grid-template-columns: 1fr; }
   header { padding: 15px 20px; }
 }
-/* Khung bao ngoài để đẩy các nút sang phải */
+
 .action-buttons {
-    display: flex;
-    justify-content: flex-end;
-    gap: 10px;
-    width: 100%;
-    justify-content: right;
-    flex-wrap: wrap;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  width: 100%;
+  flex-wrap: wrap;
 }
 
-/* Giao diện của từng nút */
-.home-btn { 
-    background-color: #520503; 
-    color: white; 
-    text-decoration: none; 
-    padding: 8px 15px; 
-    border-radius: 10px; 
-    font-weight: 500; 
-    display: inline-block; 
-    margin-bottom: 20px; 
-    transition: background-color 0.3s ease; 
-}
-
-/* Đổi màu khi rê chuột vào */
-.home-btn:hover {
-    background-color: #8a0a06;
-    color: white;
-}
-
-/* Nút tải ảnh / nhạc lên Cloudinary */
 .upload-row { display: flex; gap: 6px; align-items: center; }
 .upload-row input { flex: 1; min-width: 0; }
 .btn-upload {
-    background: #520503;
-    color: #fff;
-    padding: 11px 12px;
-    border: none;
-    border-radius: 6px;
-    font-size: 11px;
-    font-weight: 600;
-    cursor: pointer;
-    white-space: nowrap;
+  background: #520503;
+  color: #fff;
+  padding: 11px 12px;
+  border: none;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
 }
 .btn-upload:hover { background: #8a0a06; }
 .btn-upload:disabled { opacity: 0.6; cursor: not-allowed; }
@@ -135,7 +124,6 @@ tr:hover { background: #faf8f5; }
 </header>
 
 <main>
-  <!-- AUTH SECTION -->
   <section class="card" id="authSection">
     <h2>Đăng Nhập Quản Trị</h2>
     <div class="grid">
@@ -153,11 +141,9 @@ tr:hover { background: #faf8f5; }
     <div id="authStatus">Trạng thái: Chưa đăng nhập.</div>
   </section>
 
-  <!-- FORM SECTION -->
   <section class="card" id="editorSection" style="display:none;">
     <h2>Cấu Hình Nội Dung Thiệp (Mẫu 10)</h2>
-   
-    <!-- KHUNG NHẬP MÃ ID KHÁCH HÀNG -->
+
     <div class="full" style="background: rgba(212,175,55,0.1); padding: 16px; border-radius: 8px; border: 1px dashed var(--accent); margin-bottom: 24px;">
       <label style="color: var(--bg-dark);">Mã ID Thiệp Của Khách (Ví dụ: tuan-tu, minhquan...)</label>
       <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px;">
@@ -177,11 +163,11 @@ tr:hover { background: #faf8f5; }
       <div class="grid">
         <div>
           <label>Tên Chú Rể</label>
-          <input id="groom_name" value="Minh Thông">
+          <input id="groom_name" value="Minh Thông" oninput="updateAdminQRPreview()">
         </div>
         <div>
           <label>Tên Cô Dâu</label>
-          <input id="bride_name" value="Ngọc Thương">
+          <input id="bride_name" value="Ngọc Thương" oninput="updateAdminQRPreview()">
         </div>
       </div>
 
@@ -335,12 +321,97 @@ tr:hover { background: #faf8f5; }
         </div>
       </div>
 
+      <hr style="border-color: rgba(212,175,55,0.25); margin: 1.5rem 0;">
+      <h3 style="color:#4a040d; margin-bottom:0.75rem;">Thông Tin Mừng Cưới Online / Hộp Quà (Tự Sinh Mã QR VietQR)</h3>
+      <div class="grid">
+        <div class="form-group">
+          <label>Ngân Hàng Chú Rể (Chọn hoặc nhập mã BIN / tên NH)</label>
+          <input type="text" id="adm-groom-bank" list="vietqrBankList" placeholder="VD: 970422 hoặc MB, VCB, TCB..." oninput="updateAdminQRPreview()">
+        </div>
+        <div class="form-group">
+          <label>Số Tài Khoản Chú Rể</label>
+          <input type="text" id="adm-groom-acc" placeholder="Nhập số tài khoản..." oninput="updateAdminQRPreview()">
+        </div>
+        <div class="form-group">
+          <label>Ngân Hàng Cô Dâu (Chọn hoặc nhập mã BIN / tên NH)</label>
+          <input type="text" id="adm-bride-bank" list="vietqrBankList" placeholder="VD: 970436 hoặc VCB, MB, BIDV..." oninput="updateAdminQRPreview()">
+        </div>
+        <div class="form-group">
+          <label>Số Tài Khoản Cô Dâu</label>
+          <input type="text" id="adm-bride-acc" placeholder="Nhập số tài khoản..." oninput="updateAdminQRPreview()">
+        </div>
+      </div>
+
+      <div id="admin-qr-preview" class="grid" style="margin-top:0.5rem; margin-bottom:1rem;">
+        <div id="preview-groom-box" class="hidden" style="background:#3d060d; border:1px solid rgba(212,175,55,0.45); border-radius:0.75rem; padding:0.9rem; text-align:center;">
+          <p style="font-size:0.75rem; color:#fde047; font-weight:bold; margin-bottom:0.4rem;">QR CHÚ RỂ XEM TRƯỚC</p>
+          <img id="preview-qr-groom" src="" alt="QR Chú Rể" style="width:120px; height:120px; border-radius:0.5rem; background:#fff; padding:4px; margin:0 auto; display:block;">
+          <p id="preview-text-groom" style="font-size:0.75rem; color:#f8fafc; margin-top:0.4rem;"></p>
+        </div>
+        <div id="preview-bride-box" class="hidden" style="background:#3d060d; border:1px solid rgba(212,175,55,0.45); border-radius:0.75rem; padding:0.9rem; text-align:center;">
+          <p style="font-size:0.75rem; color:#fde047; font-weight:bold; margin-bottom:0.4rem;">QR CÔ DÂU XEM TRƯỚC</p>
+          <img id="preview-qr-bride" src="" alt="QR Cô Dâu" style="width:120px; height:120px; border-radius:0.5rem; background:#fff; padding:4px; margin:0 auto; display:block;">
+          <p id="preview-text-bride" style="font-size:0.75rem; color:#f8fafc; margin-top:0.4rem;"></p>
+        </div>
+      </div>
+
+      <datalist id="vietqrBankList">
+        <option value="970422">MB Bank (MB)</option>
+        <option value="970436">Vietcombank (VCB)</option>
+        <option value="970415">VietinBank (ICB)</option>
+        <option value="970418">BIDV (BIDV)</option>
+        <option value="970407">Techcombank (TCB)</option>
+        <option value="970416">ACB (ACB)</option>
+        <option value="970403">Sacombank (STB)</option>
+        <option value="970432">VPBank (VPB)</option>
+        <option value="970423">TPBank (TPB)</option>
+        <option value="970405">Agribank (VBA)</option>
+        <option value="970448">OCB (OCB)</option>
+        <option value="970454">VietCapitalBank / Bản Việt (BVB)</option>
+        <option value="970426">MSB (MSB)</option>
+        <option value="970437">HDBank (HDB)</option>
+        <option value="970427">VietABank (VAB)</option>
+        <option value="970428">Nam A Bank (NAB)</option>
+        <option value="970431">Eximbank (EIB)</option>
+        <option value="970443">SHB (SHB)</option>
+        <option value="970406">DongA Bank (DAB)</option>
+        <option value="970414">OceanBank / MBV (OJB)</option>
+        <option value="970419">NCB (NCB)</option>
+        <option value="970429">SCB (SCB)</option>
+        <option value="970440">SeABank (SSB)</option>
+        <option value="970441">VIB (VIB)</option>
+        <option value="970449">LPBank (LPB)</option>
+        <option value="970438">BaoVietBank (BVB)</option>
+        <option value="970409">BacABank (BAB)</option>
+        <option value="970412">PVcomBank (PVCB)</option>
+        <option value="970424">ShinhanBank (SHBVN)</option>
+        <option value="970425">ABBANK (ABB)</option>
+        <option value="970430">PGBank (PGB)</option>
+        <option value="970452">KienlongBank (KLB)</option>
+        <option value="970458">United Overseas Bank / UOB (UOB)</option>
+        <option value="970457">Woori Bank (WOO)</option>
+        <option value="970460">CIMB (CIMB)</option>
+        <option value="970468">Standard Chartered (SCBL)</option>
+        <option value="970471">Public Bank VN (PBVN)</option>
+        <option value="970476">NongHyup Bank (NHB)</option>
+        <option value="970477">CBBank / VCBNeo (CBB)</option>
+        <option value="970478">GPBank (GPB)</option>
+        <option value="970479">IndovinaBank (IVB)</option>
+        <option value="970480">VRB (VRB)</option>
+        <option value="970481">HSBC (HSBC)</option>
+        <option value="970486">Co-opBank (COOPBANK)</option>
+        <option value="546034">Cake by VPBank (CAKE)</option>
+        <option value="546035">Ubank by VPBank (UBANK)</option>
+        <option value="963388">TIMO (TIMO)</option>
+        <option value="971011">VNPT Money (VNPTMONEY)</option>
+        <option value="971025">Viettel Money (VTLMONEY)</option>
+      </datalist>
+
       <div style="margin-top: 24px;">
         <button type="button" class="btn" id="saveBtn">Lưu Thiệp Mẫu 10</button>
         <span id="saveStatus" style="margin-left: 15px; font-size: 13px; font-weight: 600;"></span>
       </div>
 
-      <!-- Khung hiển thị Link & Nút xem thiệp sau khi lưu -->
       <div class="success-box" id="successBox">
         <h4>✓ Lưu Thiệp Thành Công!</h4>
         <p style="font-size: 12px; color: #444;">Đường link thiệp riêng của khách hàng đã sẵn sàng:</p>
@@ -353,7 +424,6 @@ tr:hover { background: #faf8f5; }
     </form>
   </section>
 
-  <!-- WISHES LIST SECTION -->
   <section class="card" id="wishesSection" style="display:none;">
     <h2 id="rsvpListTitle">Danh Sách Lời Chúc Từ Khách Mời (Theo ID đang chọn)</h2>
     <div class="table-wrapper">
@@ -393,13 +463,116 @@ const auth = firebase.auth();
 const db = firebase.firestore();
 const $ = id => document.getElementById(id);
 
-// Cấu hình Cloudinary
 const CLOUDINARY_CLOUD_NAME = "a6goixuq";
 const CLOUDINARY_UPLOAD_PRESET = "thiep_cuoi_online";
 
 const COLLECTION_THIEP = "wedding_mau_10";
 const COLLECTION_RSVP  = "rsvp_mau_10";
 const FILE_THIEP       = "thiep-online-mau-10.html";
+
+const BANK_BIN_MAP = {
+  "970422": "MB Bank", "MB": "MB Bank", "MBBANK": "MB Bank",
+  "970436": "Vietcombank", "VCB": "Vietcombank", "VIETCOMBANK": "Vietcombank",
+  "970415": "VietinBank", "ICB": "VietinBank", "VIETINBANK": "VietinBank",
+  "970418": "BIDV",
+  "970407": "Techcombank", "TCB": "Techcombank", "TECHCOMBANK": "Techcombank",
+  "970416": "ACB",
+  "970403": "Sacombank", "STB": "Sacombank", "SACOMBANK": "Sacombank",
+  "970432": "VPBank", "VPB": "VPBank", "VPBANK": "VPBank",
+  "970423": "TPBank", "TPB": "TPBank", "TPBANK": "TPBank",
+  "970405": "Agribank", "VBA": "Agribank", "AGRIBANK": "Agribank",
+  "970448": "OCB",
+  "970454": "VietCapitalBank", "BVB": "VietCapitalBank", "BAN VIET": "VietCapitalBank",
+  "970426": "MSB",
+  "970437": "HDBank", "HDB": "HDBank",
+  "970427": "VietABank", "VAB": "VietABank",
+  "970428": "Nam A Bank", "NAB": "Nam A Bank",
+  "970431": "Eximbank", "EIB": "Eximbank",
+  "970443": "SHB",
+  "970406": "DongA Bank", "DAB": "DongA Bank",
+  "970414": "OceanBank", "OJB": "OceanBank", "MBV": "OceanBank",
+  "970419": "NCB",
+  "970429": "SCB",
+  "970440": "SeABank", "SSB": "SeABank",
+  "970441": "VIB",
+  "970449": "LPBank", "LPB": "LPBank",
+  "970409": "BacABank", "BAB": "BacABank",
+  "970412": "PVcomBank", "PVCB": "PVcomBank",
+  "970424": "ShinhanBank", "SHBVN": "ShinhanBank",
+  "970425": "ABBANK", "ABB": "ABBANK",
+  "970430": "PGBank", "PGB": "PGBank",
+  "970452": "KienlongBank", "KLB": "KienlongBank",
+  "970458": "UOB",
+  "970457": "Woori Bank", "WOO": "Woori Bank",
+  "970460": "CIMB",
+  "970468": "Standard Chartered", "SCBL": "Standard Chartered",
+  "970471": "Public Bank VN", "PBVN": "Public Bank VN",
+  "970477": "CBBank", "CBB": "CBBank",
+  "970478": "GPBank", "GPB": "GPBank",
+  "970481": "HSBC",
+  "546034": "Cake by VPBank", "CAKE": "Cake by VPBank",
+  "546035": "Ubank by VPBank", "UBANK": "Ubank by VPBank",
+  "963388": "TIMO",
+  "971011": "VNPT Money", "VNPTMONEY": "VNPT Money",
+  "971025": "Viettel Money", "VTLMONEY": "Viettel Money"
+};
+
+function resolveBankBin(rawInput) {
+  const cleaned = (rawInput || "").trim().toUpperCase();
+  if (!cleaned) return "";
+  if (/^\d{6}$/.test(cleaned)) return cleaned;
+  if (BANK_BIN_MAP[cleaned]) {
+    const matched = Object.keys(BANK_BIN_MAP).find(k => /^\d{6}$/.test(k) && BANK_BIN_MAP[k] === BANK_BIN_MAP[cleaned]);
+    return matched || cleaned;
+  }
+  const byName = Object.entries(BANK_BIN_MAP).find(([k, v]) => /^\d{6}$/.test(k) && v.toUpperCase().includes(cleaned));
+  return byName ? byName[0] : cleaned;
+}
+
+function getBankDisplayName(rawInput) {
+  const cleaned = (rawInput || "").trim();
+  if (!cleaned) return "";
+  const upper = cleaned.toUpperCase();
+  return BANK_BIN_MAP[upper] || cleaned;
+}
+
+function buildVietQRUrl(bankInput, accInput, holderName) {
+  const bin = resolveBankBin(bankInput);
+  const acc = (accInput || "").replace(/\s+/g, "").trim();
+  if (!bin || !acc) return "";
+  const base = `https://img.vietqr.io/image/${encodeURIComponent(bin)}-${encodeURIComponent(acc)}-compact2.png`;
+  return holderName ? `${base}?accountName=${encodeURIComponent(holderName)}` : base;
+}
+
+function updateAdminQRPreview() {
+  const groomBank = $('adm-groom-bank')?.value || '';
+  const groomAcc  = $('adm-groom-acc')?.value.trim() || '';
+  const groomName = $('groom_name')?.value.trim() || '';
+
+  const brideBank = $('adm-bride-bank')?.value || '';
+  const brideAcc  = $('adm-bride-acc')?.value.trim() || '';
+  const brideName = $('bride_name')?.value.trim() || '';
+
+  const groomQR = buildVietQRUrl(groomBank, groomAcc, groomName);
+  const groomBox = $('preview-groom-box');
+  if (groomQR && groomBox) {
+    $('preview-qr-groom').src = groomQR;
+    $('preview-text-groom').textContent = `${getBankDisplayName(groomBank)} - ${groomAcc}`;
+    groomBox.classList.remove('hidden');
+  } else if (groomBox) {
+    groomBox.classList.add('hidden');
+  }
+
+  const brideQR = buildVietQRUrl(brideBank, brideAcc, brideName);
+  const brideBox = $('preview-bride-box');
+  if (brideQR && brideBox) {
+    $('preview-qr-bride').src = brideQR;
+    $('preview-text-bride').textContent = `${getBankDisplayName(brideBank)} - ${brideAcc}`;
+    brideBox.classList.remove('hidden');
+  } else if (brideBox) {
+    brideBox.classList.add('hidden');
+  }
+}
 
 const fields = [
   'groom_name', 'bride_name', 'display_date', 'event_datetime',
@@ -414,77 +587,57 @@ function triggerUpload(fileInputId) {
     input.click();
   }
 }
-//----------------------------------------------------------------------
+
 function getCloudinaryFolder() {
-        const cleanId = getCustomerId().replace(/[^a-z0-9_-]/gi, "") || "mac-dinh";
-        return `thiep-cuoi/mau-10/${cleanId}`;
-    }
+  const cleanId = getCustomerId().replace(/[^a-z0-9_-]/gi, "") || "mac-dinh";
+  return `thiepcuoi-online/mau-10/${cleanId}`;
+}
 
-    async function uploadSingleFileToCloudinary(file, folder) {
-        const formData = new FormData();
-        formData.append("file", file);
-        formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
-        if (folder) {
-            formData.append("folder", folder);
-        }
+async function uploadSingleFileToCloudinary(file, folder) {
+  const formData = new FormData();
+  formData.append("file", file);
+  formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+  if (folder) {
+    formData.append("folder", folder);
+  }
 
-        const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/auto/upload`, {
-            method: "POST",
-            body: formData
-        });
-        const result = await res.json();
-        if (!res.ok) {
-            throw new Error(result.error?.message || "Tải file lên Cloudinary thất bại");
-        }
-        return result.secure_url;
-    }
+  const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/auto/upload`, {
+    method: "POST",
+    body: formData
+  });
+  const result = await res.json();
+  if (!res.ok) {
+    throw new Error(result.error?.message || "Tải file lên Cloudinary thất bại");
+  }
+  return result.secure_url;
+}
 
-    async function handleFileSelect(fileInput, targetFieldId, isMultipleGallery) {
-        const files = Array.from(fileInput.files || []);
-        if (!files.length) return;
+async function handleFileSelect(fileInput, targetFieldId) {
+  const files = Array.from(fileInput.files || []);
+  if (!files.length) return;
 
-        const targetEl = document.getElementById(targetFieldId);
-        const statusEl = document.getElementById(`status_${targetFieldId}`);
-        const groupEl = fileInput.closest(".form-group");
-        const buttons = groupEl ? groupEl.querySelectorAll("button") : [];
-        const folder = getCloudinaryFolder();
+  const targetEl = $(targetFieldId);
+  const statusEl = $(`status_${targetFieldId}`);
+  const wrapEl = fileInput.closest(".upload-field-wrap");
+  const buttons = wrapEl ? wrapEl.querySelectorAll("button") : [];
+  const folder = getCloudinaryFolder();
 
-        buttons.forEach(btn => btn.disabled = true);
+  buttons.forEach(btn => btn.disabled = true);
 
-        try {
-            if (!isMultipleGallery) {
-                const file = files[0];
-                if (statusEl) statusEl.textContent = `⏳ Đang tải vào ${folder}: ${file.name}...`;
-                const url = await uploadSingleFileToCloudinary(file, folder);
-                if (targetEl) targetEl.value = url;
-                if (statusEl) statusEl.textContent = `✅ Đã lấy link (${folder}): ${file.name} (nhớ bấm "Lưu Thay Đổi")`;
-            } else {
-                const uploadedUrls = [];
-                for (let i = 0; i < files.length; i++) {
-                    if (statusEl) statusEl.textContent = `⏳ Đang tải (${i + 1}/${files.length}) vào ${folder}: ${files[i].name}...`;
-                    const url = await uploadSingleFileToCloudinary(files[i], folder);
-                    uploadedUrls.push(url);
-                }
-                if (targetEl) {
-                    const shouldReplace = document.getElementById("replaceGalleryMode")?.checked;
-                    if (shouldReplace) {
-                        targetEl.value = uploadedUrls.join("\n");
-                    } else {
-                        const existing = targetEl.value.trim();
-                        targetEl.value = existing ? `${existing}\n${uploadedUrls.join("\n")}` : uploadedUrls.join("\n");
-                    }
-                    updateGalleryCounter();
-                }
-                if (statusEl) statusEl.textContent = `✅ Đã cập nhật ${uploadedUrls.length} link ảnh vào ${folder} (nhớ bấm "Lưu Thay Đổi")`;
-            }
-        } catch (err) {
-            if (statusEl) statusEl.textContent = `❌ Lỗi: ${err.message}`;
-            alert(`Lỗi tải lên Cloudinary: ${err.message}`);
-        } finally {
-            buttons.forEach(btn => btn.disabled = false);
-        }
-    }
-//--------------------------------------------------------------------
+  try {
+    const file = files[0];
+    if (statusEl) statusEl.textContent = `⏳ Đang tải vào ${folder}: ${file.name}...`;
+    const url = await uploadSingleFileToCloudinary(file, folder);
+    if (targetEl) targetEl.value = url;
+    if (statusEl) statusEl.textContent = `✅ Đã lấy link (${folder}): ${file.name} (nhớ bấm "Lưu Thiệp Mẫu 10")`;
+  } catch (err) {
+    if (statusEl) statusEl.textContent = `❌ Lỗi: ${err.message}`;
+    alert(`Lỗi tải lên Cloudinary: ${err.message}`);
+  } finally {
+    buttons.forEach(btn => btn.disabled = false);
+  }
+}
+
 async function handleAlbumBatchSelect(fileInput) {
   const files = Array.from(fileInput.files || []);
   if (!files.length) return;
@@ -492,6 +645,7 @@ async function handleAlbumBatchSelect(fileInput) {
   const statusEl = $('status_albumBatch');
   const selectedFiles = files.slice(0, 6);
   const albumBtns = document.querySelectorAll('.upload-field-wrap button, [onclick*="fileAlbumBatch"]');
+  const folder = getCloudinaryFolder();
   albumBtns.forEach(btn => btn.disabled = true);
 
   try {
@@ -503,7 +657,7 @@ async function handleAlbumBatchSelect(fileInput) {
       const slotStatus = $(`status_img${slot}`);
       if (statusEl) statusEl.textContent = `⏳ Đang tải (${i + 1}/${selectedFiles.length}): ${selectedFiles[i].name}...`;
       if (slotStatus) slotStatus.textContent = `⏳ Đang tải...`;
-      const url = await uploadSingleFileToCloudinary(selectedFiles[i]);
+      const url = await uploadSingleFileToCloudinary(selectedFiles[i], folder);
       if ($(`img${slot}`)) $(`img${slot}`).value = url;
       if (slotStatus) slotStatus.textContent = `✅ Xong`;
     }
@@ -528,25 +682,26 @@ auth.onAuthStateChanged(user => {
   if (user) {
     $('authStatus').textContent = "Đã đăng nhập: " + user.email;
     $('editorSection').style.display = 'block';
-    $('wishesSection').style.display = 'block';$('logoutBtn').style.display = 'inline-block';
+    $('wishesSection').style.display = 'block';
+    $('logoutBtn').style.display = 'inline-block';
     loadData();
   } else {
     $('authStatus').textContent = "Chưa đăng nhập.";
     $('editorSection').style.display = 'none';
-    $('wishesSection').style.display = 'none';$('logoutBtn').style.display = 'none';
+    $('wishesSection').style.display = 'none';
+    $('logoutBtn').style.display = 'none';
   }
 });
 
 $('loginBtn').onclick = async () => {
   try {
-    await auth.signInWithEmailAndPassword($('adminEmail').value.trim(),$('adminPassword').value);
+    await auth.signInWithEmailAndPassword($('adminEmail').value.trim(), $('adminPassword').value);
   } catch (e) {
     alert("Lỗi đăng nhập: " + e.message);
   }
 };
 
 $('logoutBtn').onclick = () => auth.signOut();
-
 $('loadIdBtn').onclick = () => loadData();
 
 async function loadData() {
@@ -555,20 +710,34 @@ async function loadData() {
     const docSnap = await db.collection(COLLECTION_THIEP).doc(customerId).get();
     if (docSnap.exists) {
       const data = docSnap.data();
-      fields.forEach(f => { if ($(f))$(f).value = data[f] || ''; });
+      fields.forEach(f => { if ($(f)) $(f).value = data[f] || ''; });
+
+      $('adm-groom-bank').value = data.groom_bank || '';
+      $('adm-groom-acc').value  = data.groom_acc || '';
+      $('adm-bride-bank').value = data.bride_bank || '';
+      $('adm-bride-acc').value  = data.bride_acc || '';
+      updateAdminQRPreview();
+
       if (data.gallery_images && Array.isArray(data.gallery_images)) {
         for(let i=1; i<=6; i++) {
-          if($('img' + i))$('img' + i).value = data.gallery_images[i-1] || '';
+          if($('img' + i)) $('img' + i).value = data.gallery_images[i-1] || '';
         }
       } else {
-        for(let i=1; i<=6; i++) { if($('img' + i))$('img' + i).value = ''; }
+        for(let i=1; i<=6; i++) { if($('img' + i)) $('img' + i).value = ''; }
       }
       $('saveStatus').textContent = "Đã tải dữ liệu ID: " + customerId;
       $('saveStatus').style.color = "green";
       showCardUrl(customerId);
     } else {
-      fields.forEach(f => { if ($(f) && f !== 'groom_name' && f !== 'bride_name')$(f).value = ''; });
-      for(let i=1; i<=6; i++) { if($('img' + i)) $('img' + i).value = ''; }$('saveStatus').textContent = "Mã ID này chưa có dữ liệu. Hãy điền thông tin và bấm Lưu.";
+      fields.forEach(f => { if ($(f) && f !== 'groom_name' && f !== 'bride_name') $(f).value = ''; });
+      $('adm-groom-bank').value = '';
+      $('adm-groom-acc').value  = '';
+      $('adm-bride-bank').value = '';
+      $('adm-bride-acc').value  = '';
+      updateAdminQRPreview();
+
+      for(let i=1; i<=6; i++) { if($('img' + i)) $('img' + i).value = ''; }
+      $('saveStatus').textContent = "Mã ID này chưa có dữ liệu. Hãy điền thông tin và bấm Lưu.";
       $('saveStatus').style.color = "#888";
       $('successBox').style.display = "none";
     }
@@ -593,10 +762,9 @@ let unsubWishes = null;
 function listenToWishes(customerId) {
   if (unsubWishes) unsubWishes();
   $('rsvpListTitle').textContent = `Danh Sách Lời Chúc (Mã ID: ${customerId})`;
-  
+
   unsubWishes = db.collection(COLLECTION_RSVP)
     .where("card_id", "==", customerId)
-    .orderBy("createdAt", "desc")
     .onSnapshot(snapshot => {
       const tbody = $('wishesTableBody');
       if (snapshot.empty) {
@@ -604,10 +772,20 @@ function listenToWishes(customerId) {
         return;
       }
 
+      const items = [];
+      snapshot.forEach(docSnap => {
+        items.push(docSnap.data());
+      });
+
+      items.sort((a, b) => {
+        const ta = a.createdAt && a.createdAt.toMillis ? a.createdAt.toMillis() : 0;
+        const tb = b.createdAt && b.createdAt.toMillis ? b.createdAt.toMillis() : 0;
+        return tb - ta;
+      });
+
       let html = '';
       let index = 1;
-      snapshot.forEach(docSnap => {
-        const item = docSnap.data();
+      items.forEach(item => {
         let timeStr = "Chưa rõ";
         if (item.createdAt && item.createdAt.toDate) {
           const date = item.createdAt.toDate();
@@ -626,7 +804,7 @@ function listenToWishes(customerId) {
       tbody.innerHTML = html;
     }, err => {
       console.error("Lỗi tải lời chúc:", err);
-      $('wishesTableBody').innerHTML = `<tr><td colspan="4" class="no-data" style="color:red;">Lỗi tải dữ liệu. Hãy chắc chắn bạn đã tạo Composite Index trên Firebase cho collection ${COLLECTION_RSVP} (card_id + createdAt).</td></tr>`;
+      $('wishesTableBody').innerHTML = `<tr><td colspan="4" class="no-data" style="color:red;">Lỗi tải dữ liệu: ${escapeHtml(err.message)}</td></tr>`;
     });
 }
 
@@ -638,11 +816,17 @@ $('saveBtn').onclick = async () => {
   const customerId = getCustomerId();
   $('saveStatus').textContent = "Đang lưu...";
   $('saveStatus').style.color = "#333";
-  
+
   const data = {};
   fields.forEach(f => data[f] = $(f).value.trim());
+  data.groom_bank = $('adm-groom-bank').value.trim();
+  data.groom_acc  = $('adm-groom-acc').value.trim();
+  data.bride_bank = $('adm-bride-bank').value.trim();
+  data.bride_acc  = $('adm-bride-acc').value.trim();
+
   data.gallery_images = [
-    $('img1').value.trim(),$('img2').value.trim(), $('img3').value.trim(),$('img4').value.trim(), $('img5').value.trim(),$('img6').value.trim()
+    $('img1').value.trim(), $('img2').value.trim(), $('img3').value.trim(),
+    $('img4').value.trim(), $('img5').value.trim(), $('img6').value.trim()
   ].filter(Boolean);
   data.updatedAt = firebase.firestore.FieldValue.serverTimestamp();
 

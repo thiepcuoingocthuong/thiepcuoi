@@ -126,6 +126,9 @@ tr:hover { background: #faf8f5; }
 .btn-upload:hover { background: #2d4e4a; }
 .btn-upload:disabled { opacity: 0.6; cursor: not-allowed; }
 .upload-status { font-size: 12px; color: #0284c7; margin-top: 4px; min-height: 16px; }
+.gift-admin-note { background:#fff9ef; border:1px solid #ead7bd; padding:14px; border-radius:8px; color:#765b3d; font-size:12px; line-height:1.7; margin-bottom:16px; }
+.gift-preview { display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin-top:12px; }
+.gift-preview img { width:150px; height:150px; object-fit:contain; background:#fff; border:1px solid var(--border); border-radius:8px; padding:6px; }
 </style>
 </head>
 <body>
@@ -348,6 +351,44 @@ tr:hover { background: #faf8f5; }
         </div>
       </div>
 
+        <!-- HỘP QUÀ CƯỚI / VIETQR -->
+      <div class="card" style="padding:22px; margin-top:28px; background:#fffaf4; border:1px solid #ead7bd; box-shadow:none;">
+        <h2>🎁 Hộp Quà Cưới – Thông Tin Nhận Mừng</h2>
+        <div class="gift-admin-note">
+          Nhập thông tin tài khoản nhận mừng cưới. Mã QR sẽ tự tạo theo ngân hàng và số tài khoản khi khách mở thiệp.
+          Danh sách ngân hàng được tải từ VietQR; chỉ các ngân hàng có trong danh sách VietQR mới tạo QR tự động được.
+        </div>
+        <div class="grid">
+          <div>
+            <label>Ngân Hàng Nhận</label>
+            <select id="gift_bank_bin" style="width:100%;padding:12px;border:1px solid var(--border);border-radius:6px;font:inherit;background:#fff;">
+              <option value="">Đang tải danh sách ngân hàng...</option>
+            </select>
+            <input type="hidden" id="gift_bank_name">
+          </div>
+          <div>
+            <label>Số Tài Khoản</label>
+            <input id="gift_account_number" placeholder="Nhập số tài khoản nhận tiền">
+          </div>
+          <div>
+            <label>Tên Chủ Tài Khoản</label>
+            <input id="gift_account_name" placeholder="NGUYEN VAN A">
+          </div>
+          <div>
+            <label>Số Tiền Mừng (Không bắt buộc)</label>
+            <input id="gift_amount" type="number" min="0" step="1000" placeholder="Ví dụ: 500000">
+          </div>
+          <div class="full">
+            <label>Nội Dung Chuyển Khoản Gợi Ý</label>
+            <input id="gift_message" placeholder="Ví dụ: Mung cuoi Minh Thong Ngoc Thuong">
+          </div>
+        </div>
+        <div class="gift-preview">
+          <img id="giftAdminQr" alt="Xem trước mã QR" style="display:none">
+          <small id="giftQrStatus" style="color:#765b3d;">Nhập ngân hàng và số tài khoản để xem trước mã QR.</small>
+        </div>
+      </div>
+
       <div style="margin-top: 24px;">
         <button type="button" class="btn" id="saveBtn">Lưu Thiệp Mẫu 08</button>
         <span id="saveStatus" style="margin-left: 15px; font-size: 13px; font-weight: 600;"></span>
@@ -417,8 +458,69 @@ const FILE_THIEP       = "thiep-online-mau-08.html";
 const fields = [
   'groom_name', 'bride_name', 'display_date', 'event_datetime',
   'groom_parents', 'bride_parents', 'invitation_text', 'event_time',
-  'event_address', 'event_detail', 'google_maps_link', 'hero_image', 'img_happyDay', 'cover_bg_color', 'music_url'
+  'event_address', 'event_detail', 'google_maps_link', 'hero_image', 'img_happyDay', 'cover_bg_color', 'music_url',
+  'gift_bank_bin', 'gift_account_number', 'gift_account_name', 'gift_amount', 'gift_message' 
 ];
+
+let vietQrBanks = [];
+let pendingGiftBankBin = '';
+async function loadGiftBanks() {
+  const select = $('gift_bank_bin');
+  if (!select) return;
+  try {
+    const response = await fetch('https://api.vietqr.io/v2/banks');
+    const result = await response.json();
+    if (!response.ok || !Array.isArray(result.data)) throw new Error('Không tải được danh sách ngân hàng');
+    vietQrBanks = result.data.filter(b => b.transferSupported !== 0);
+    const current = select.value || pendingGiftBankBin;
+    select.innerHTML = '<option value="">-- Chọn ngân hàng --</option>' +
+      vietQrBanks.map(b => `<option value="${b.bin}" data-name="${String(b.shortName || b.name).replace(/"/g, '&quot;')}">${b.shortName || b.name}</option>`).join('');
+    if (current) select.value = current;
+    pendingGiftBankBin = current || '';
+    syncGiftBankName();
+    updateGiftQrPreview();
+  } catch (err) {
+    select.innerHTML = '<option value="">Không tải được ngân hàng – vui lòng tải lại trang</option>';
+    $('giftQrStatus').textContent = 'Lỗi tải danh sách ngân hàng VietQR: ' + err.message;
+  }
+}
+function syncGiftBankName() {
+  const select = $('gift_bank_bin');
+  const option = select?.selectedOptions?.[0];
+  $('gift_bank_name').value = option && option.value ? (option.dataset.name || option.textContent) : '';
+}
+function buildGiftQrUrl() {
+  const bin = $('gift_bank_bin')?.value;
+  const account = $('gift_account_number')?.value.trim();
+  if (!bin || !account) return '';
+  const params = new URLSearchParams();
+  const amount = $('gift_amount')?.value.trim();
+  const message = $('gift_message')?.value.trim();
+  const name = $('gift_account_name')?.value.trim();
+  if (amount && Number(amount) > 0) params.set('amount', String(Math.round(Number(amount))));
+  if (message) params.set('addInfo', message);
+  if (name) params.set('accountName', name);
+  return `https://img.vietqr.io/image/${encodeURIComponent(bin)}-${encodeURIComponent(account)}-compact2.png${params.toString() ? '?' + params.toString() : ''}`;
+}
+function updateGiftQrPreview() {
+  syncGiftBankName();
+  const url = buildGiftQrUrl();
+  const img = $('giftAdminQr');
+  if (!url) {
+    img.style.display = 'none';
+    $('giftQrStatus').textContent = 'Chọn ngân hàng và nhập số tài khoản để xem trước mã QR.';
+    return;
+  }
+  img.src = url;
+  img.style.display = 'block';
+  $('giftQrStatus').textContent = 'Mã QR xem trước. Hãy lưu thiệp để cập nhật thông tin cho khách.';
+}
+['gift_bank_bin','gift_account_number','gift_account_name','gift_amount','gift_message'].forEach(id => {
+  const el = $(id);
+  if (el) el.addEventListener('input', updateGiftQrPreview);
+  if (el && id === 'gift_bank_bin') el.addEventListener('change', updateGiftQrPreview);
+});
+loadGiftBanks();
 
 function triggerUpload(fileInputId) {
   const input = $(fileInputId);
@@ -427,10 +529,10 @@ function triggerUpload(fileInputId) {
     input.click();
   }
 }
-//----------------------------------------------------------------
+//---------------------------------------------------------------
 function getCloudinaryFolder() {
         const cleanId = getCustomerId().replace(/[^a-z0-9_-]/gi, "") || "mac-dinh";
-        return `thiep-cuoi/mau-08/${cleanId}`;
+        return `thiepcuoi-online/mau-08/${cleanId}`;
     }
 
     async function uploadSingleFileToCloudinary(file, folder) {
@@ -497,7 +599,8 @@ function getCloudinaryFolder() {
             buttons.forEach(btn => btn.disabled = false);
         }
     }
-//-----------------------------------------------------------------
+//----------------------------------------------------------------
+
 async function handleAlbumBatchSelect(fileInput) {
   const files = Array.from(fileInput.files || []);
   if (!files.length) return;
@@ -521,7 +624,7 @@ async function handleAlbumBatchSelect(fileInput) {
       if (slotStatus) slotStatus.textContent = `✅ Xong`;
     }
     if (statusEl) {
-      statusEl.textContent = `✅ Đã điền ${selectedFiles.length} ảnh vào album (nhớ bấm "Lưu Thiệp Mẫu 08")`;
+      statusEl.textContent = `✅ Đã điền ${selectedFiles.length} ảnh vào album (nhớ bấm "Lưu Thiệp Mẫu 07")`;
     }
   } catch (err) {
     if (statusEl) statusEl.textContent = `❌ Lỗi: ${err.message}`;
@@ -571,6 +674,10 @@ async function loadData() {
     if (docSnap.exists) {
       const data = docSnap.data();
       fields.forEach(f => { if ($(f)) $(f).value = data[f] || ''; });
+      pendingGiftBankBin = data.gift_bank_bin || '';
+      if ($('gift_bank_bin')) $('gift_bank_bin').value = pendingGiftBankBin;
+      syncGiftBankName();
+      updateGiftQrPreview();
       if (data.gallery_images && Array.isArray(data.gallery_images)) {
         for(let i=1; i<=6; i++) {
           if($('img' + i)) $('img' + i).value = data.gallery_images[i-1] || '';
@@ -583,6 +690,10 @@ async function loadData() {
       showCardUrl(customerId);
     } else {
       fields.forEach(f => { if ($(f) && f !== 'groom_name' && f !== 'bride_name') $(f).value = ''; });
+      pendingGiftBankBin = '';
+      if ($('gift_bank_bin')) $('gift_bank_bin').value = '';
+      syncGiftBankName();
+      updateGiftQrPreview();
       for(let i=1; i<=6; i++) { if($('img' + i)) $('img' + i).value = ''; }
       $('saveStatus').textContent = "Mã ID này chưa có dữ liệu. Hãy điền thông tin và bấm Lưu.";
       $('saveStatus').style.color = "#888";
@@ -631,13 +742,13 @@ function listenToWishes(customerId) {
           timeStr = date.toLocaleTimeString('vi-VN', {hour: '2-digit', minute:'2-digit'}) + ' ' + date.toLocaleDateString('vi-VN');
         }
 
-        const attendText = item.attending === false ? '<span style="color:#d9534f; font-weight:600;">[Không tham dự]</span>' : `<span style="color:#5cb85c; font-weight:600;">[Tham dự: ${item.guest_count || 1} người]</span>`;
+        const attendText = item.is_attending === false ? '<span style="color:#d9534f; font-weight:600;">[Không tham dự]</span>' : `<span style="color:#5cb85c; font-weight:600;">[Tham dự: ${item.guest_count || 1} người]</span>`;
 
         html += `
           <tr>
             <td>${index++}</td>
-            <td><strong>${escapeHtml(item.name || item.guest_name || 'Khách ẩn danh')}</strong></td>
-            <td>${attendText}<br>${escapeHtml(item.message || item.wishes || '')}</td>
+            <td><strong>${escapeHtml(item.guest_name || item.name || 'Khách ẩn danh')}</strong></td>
+            <td>${attendText}<br>${escapeHtml(item.wishes || item.message || '')}</td>
             <td style="color: #666; font-size: 12px;">${timeStr}</td>
           </tr>
         `;
@@ -660,6 +771,8 @@ $('saveBtn').onclick = async () => {
   
   const data = {};
   fields.forEach(f => data[f] = $(f).value.trim());
+  syncGiftBankName();
+  data.gift_bank_name = $('gift_bank_name').value;
   data.gallery_images = [
     $('img1').value.trim(), $('img2').value.trim(), $('img3').value.trim(),
     $('img4').value.trim(), $('img5').value.trim(), $('img6').value.trim()

@@ -296,7 +296,6 @@
   </div>
 
   <!-- SCRIPT -->
-  <!-- SCRIPT -->
   <script>
     const firebaseConfig = {
       apiKey: "AIzaSyBoBxJvJ1eo6KniFtzC7tTgEOrgxmckndk",
@@ -335,6 +334,74 @@
     let adminPassStored = "Thong@121976";
 
     const weddingMusic = document.getElementById('weddingMusic');
+
+    const BANK_BIN_MAP = {
+      MB: '970422', MBBANK: '970422',
+      VCB: '970436', VIETCOMBANK: '970436',
+      ICB: '970415', VIETINBANK: '970415',
+      BIDV: '970418',
+      TCB: '970407', TECHCOMBANK: '970407',
+      ACB: '970416',
+      STB: '970403', SACOMBANK: '970403',
+      VPB: '970432', VPBANK: '970432',
+      TPB: '970423', TPBANK: '970423',
+      VBA: '970405', AGRIBANK: '970405',
+      OCB: '970448',
+      BVB: '970454', VIETCAPITALBANK: '970454', BANVIET: '970454',
+      MSB: '970426',
+      HDB: '970437', HDBANK: '970437',
+      VAB: '970427', VIETABANK: '970427',
+      NAB: '970428', NAMABANK: '970428',
+      EIB: '970431', EXIMBANK: '970431',
+      SHB: '970443',
+      DAB: '970406', DONGABANK: '970406',
+      OJB: '970414', OCEANBANK: '970414', MBV: '970414',
+      NCB: '970419',
+      SCB: '970429',
+      SSB: '970440', SEABANK: '970440',
+      VIB: '970441',
+      LPB: '970449', LPBANK: '970449', LIENVIETPOSTBANK: '970449',
+      BAOVIETBANK: '970438',
+      BAB: '970409', BACABANK: '970409',
+      PVCB: '970412', PVCOMBANK: '970412',
+      SHBVN: '970424', SHINHAN: '970424', SHINHANBANK: '970424',
+      ABB: '970425', ABBANK: '970425',
+      PGB: '970430', PGBANK: '970430',
+      KLB: '970452', KIENLONGBANK: '970452',
+      UOB: '970458',
+      KBHCM: '970462',
+      KBHN: '970463',
+      KEBHANAHCM: '970466',
+      KEBHANAHN: '970467',
+      WOO: '970457', WOORI: '970457', WOORIBANK: '970457',
+      CIMB: '970460',
+      SCVN: '970465',
+      SCBL: '970468', STANDARDCHARTERED: '970468',
+      PBVN: '970471', PUBLICBANK: '970471',
+      IBKHCM: '970473',
+      IBKHN: '970474',
+      NHB: '970476', NONGHYUP: '970476',
+      CBB: '970477', CBBANK: '970477', VCBNEO: '970477',
+      GPB: '970478', GPBANK: '970478',
+      IVB: '970479', INDOVINABANK: '970479',
+      VRB: '970480',
+      HSBC: '970481',
+      COOPBANK: '970486',
+      CAKE: '546034',
+      UBANK: '546035',
+      TIMO: '963388',
+      VNPTMONEY: '971011',
+      VTLMONEY: '971025', VIETTELMONEY: '971025'
+    };
+
+    function resolveBankBin(rawBank, fallbackBin) {
+      if (!rawBank) return fallbackBin;
+      const cleaned = String(rawBank).trim();
+      const digitsOnly = cleaned.replace(/\D/g, '');
+      if (digitsOnly.length >= 6) return digitsOnly;
+      const normalizedKey = cleaned.toUpperCase().replace(/[^A-Z0-9]/g, '');
+      return BANK_BIN_MAP[normalizedKey] || fallbackBin;
+    }
 
     // Hiệu ứng sao rơi
     function initStarCanvas() {
@@ -377,18 +444,36 @@
       animate();
     }
 
-   // Dừng cuộn tự động khi người dùng tương tác
+function runScrollStep() {
+      if (!isAutoScrolling) return;
+      const currentY = window.scrollY || window.pageYOffset || 0;
+      const maxScrollY = Math.max(
+        document.body.scrollHeight,
+        document.documentElement.scrollHeight
+      ) - window.innerHeight;
+
+      if (maxScrollY <= 0 || currentY >= maxScrollY - 1) {
+        stopAutoScroll();
+        return;
+      }
+
+      const speed = 1.0;
+      window.scrollTo({ top: currentY + speed, behavior: 'instant' });
+      autoScrollReq = requestAnimationFrame(runScrollStep);
+    }
+
     function stopAutoScroll() {
+      isAutoScrolling = false;
       if (autoScrollReq) {
         cancelAnimationFrame(autoScrollReq);
         autoScrollReq = null;
-        isAutoScrolling = false;
-        const icon = document.getElementById('scrollIcon');
-        if(icon) icon.className = 'fas fa-angles-down text-lg';
-        ['wheel', 'touchstart', 'mousedown', 'keydown'].forEach(evt => {
-            window.removeEventListener(evt, stopAutoScroll);
-        });
       }
+      document.documentElement.style.scrollBehavior = 'smooth';
+      const icon = document.getElementById('scrollIcon');
+      if (icon) icon.className = 'fas fa-angles-down text-lg';
+      ['wheel', 'touchstart', 'mousedown', 'keydown'].forEach(evt => {
+        window.removeEventListener(evt, stopAutoScroll);
+      });
     }
 
     function openInvitation() {
@@ -399,7 +484,6 @@
         setTimeout(() => document.getElementById('mainContent').classList.remove('opacity-0'), 50);
       }, 800);
 
-      // Tự động phát nhạc khi mở thiệp
       weddingMusic.play().then(() => {
         isMusicPlaying = true;
         document.getElementById('musicIcon').className = 'fas fa-music text-lg';
@@ -410,49 +494,35 @@
         document.getElementById('autoScrollToggle').classList.remove('hidden');
       });
 
-      // Dừng cuộn cũ nếu đang chạy
       stopAutoScroll();
 
-      // Đợi hiệu ứng mở bìa xong (1000ms) rồi bắt đầu tự động cuộn
       setTimeout(() => {
-          let currentY = window.pageYOffset;
-          const maxScrollY = document.body.scrollHeight - window.innerHeight;
-          const speed = 1.0; // Tốc độ cuộn (có thể chỉnh tăng/giảm nếu muốn)
-          isAutoScrolling = true;
-          const icon = document.getElementById('scrollIcon');
-          if(icon) icon.className = 'fas fa-pause text-lg';
+        isAutoScrolling = true;
+        document.documentElement.style.scrollBehavior = 'auto';
+        const icon = document.getElementById('scrollIcon');
+        if (icon) icon.className = 'fas fa-pause text-lg';
+        autoScrollReq = requestAnimationFrame(runScrollStep);
 
-          function stepAutoScroll() {
-              if (!autoScrollReq) return;
-              currentY += speed;
-              window.scrollTo(0, currentY);
-
-              if (currentY < maxScrollY && currentY < document.body.scrollHeight) {
-                  autoScrollReq = requestAnimationFrame(stepAutoScroll);
-              } else {
-                  stopAutoScroll();
-              }
-          }
-          autoScrollReq = requestAnimationFrame(stepAutoScroll);
-
-          // Sau khi cuộn đã bắt đầu chạy ổn định, mới bật bộ lắng nghe thao tác của người dùng để dừng cuộn khi họ chạm/lăn chuột
-          setTimeout(() => {
-            ['wheel', 'touchstart', 'mousedown', 'keydown'].forEach(evt => {
-                window.addEventListener(evt, stopAutoScroll, { passive: true });
-            });
-          }, 300);
-
+        setTimeout(() => {
+          ['wheel', 'touchstart', 'mousedown', 'keydown'].forEach(evt => {
+            window.addEventListener(evt, stopAutoScroll, { passive: true });
+          });
+        }, 300);
       }, 1000);
     }
 
-    function backToCover() {
+   function backToCover() {
       stopAutoScroll();
-      document.getElementById('mainContent').classList.add('opacity-0');
-      document.getElementById('envelopeOverlay').style.display = 'flex';
-      setTimeout(() => {
-        document.getElementById('mainContent').classList.add('hidden');
-        document.getElementById('envelopeOverlay').classList.remove('opacity-0', 'pointer-events-none');
-      }, 500);
+      const envelopeOverlay = document.getElementById('envelopeOverlay');
+      const mainContent = document.getElementById('mainContent');
+
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      mainContent.classList.add('opacity-0', 'hidden');
+
+      envelopeOverlay.style.display = 'flex';
+      requestAnimationFrame(() => {
+        envelopeOverlay.classList.remove('opacity-0', 'pointer-events-none');
+      });
     }
 
     function toggleMusic() {
@@ -467,29 +537,18 @@
       }
     }
 
-    function toggleAutoScroll() {
+ function toggleAutoScroll() {
       if (isAutoScrolling) {
         stopAutoScroll();
       } else {
-        isAutoScrolling = true; 
-        document.getElementById('scrollIcon').className = 'fas fa-pause text-lg';
+        isAutoScrolling = true;
+        document.documentElement.style.scrollBehavior = 'auto';
+        const icon = document.getElementById('scrollIcon');
+        if (icon) icon.className = 'fas fa-pause text-lg';
         ['wheel', 'touchstart', 'mousedown', 'keydown'].forEach(evt => {
-            window.addEventListener(evt, stopAutoScroll, { passive: true });
+          window.addEventListener(evt, stopAutoScroll, { passive: true });
         });
-        let currentY = window.pageYOffset;
-        const maxScrollY = document.body.scrollHeight - window.innerHeight;
-        const speed = 1.0;
-        function stepAutoScroll() {
-            if (!isAutoScrolling) return;
-            currentY += speed;
-            window.scrollTo(0, currentY);
-            if (currentY < maxScrollY && currentY < document.body.scrollHeight) {
-                autoScrollReq = requestAnimationFrame(stepAutoScroll);
-            } else {
-                stopAutoScroll();
-            }
-        }
-        autoScrollReq = requestAnimationFrame(stepAutoScroll);
+        autoScrollReq = requestAnimationFrame(runScrollStep);
       }
     }
 
@@ -577,12 +636,12 @@ function applyConfigToUI(d) {
         document.getElementById('cardFrameWrapper').style.backgroundImage = `linear-gradient(rgba(15, 23, 42, 0.5), rgba(15, 23, 42, 0.5)), url('${d.cardFrameBg}')`;
       }
       
-      // Xử lý ảnh Khung Thiệp Mời (Đã khớp đúng ID)
+      // Xử lý ảnh Khung Thiệp Mời
       if(d.inviteFrameBg) {
         document.getElementById('inviteFrameWrapper').style.backgroundImage = `linear-gradient(rgba(15, 23, 42, 0.5), rgba(15, 23, 42, 0.5)), url('${d.inviteFrameBg}')`;
       }
       
-      // Xử lý ảnh Cặp đôi / Ngày Vui (Đã khớp đúng ID)
+      // Xử lý ảnh Cặp đôi / Ngày Vui
       if(d.coupleBannerImg) {
         document.getElementById('couple-banner-img').src = d.coupleBannerImg;
       }
@@ -610,12 +669,17 @@ function applyConfigToUI(d) {
       if(d.mapUrl) document.getElementById('event-map-link').href = d.mapUrl;
 
       if(d.gallery && d.gallery.length > 0) { galleryImages = d.gallery; renderGallery(); }
+
       if(d.groomAcc) {
-        document.getElementById('qr-groom-img').src = `https://api.vietqr.io/image/970422-${d.groomAcc}-compact.png`;
+        const cleanGroomAcc = String(d.groomAcc).replace(/\D/g, '');
+        const groomBank = resolveBankBin(d.groomBank, '970422');
+        document.getElementById('qr-groom-img').src = `https://api.vietqr.io/image/${groomBank}-${cleanGroomAcc}-compact.png`;
         document.getElementById('qr-groom-acc').innerText = d.groomAcc;
       }
       if(d.brideAcc) {
-        document.getElementById('qr-bride-img').src = `https://api.vietqr.io/image/970436-${d.brideAcc}-compact.png`;
+        const cleanBrideAcc = String(d.brideAcc).replace(/\D/g, '');
+        const brideBank = resolveBankBin(d.brideBank, '970436');
+        document.getElementById('qr-bride-img').src = `https://api.vietqr.io/image/${brideBank}-${cleanBrideAcc}-compact.png`;
         document.getElementById('qr-bride-acc').innerText = d.brideAcc;
       }
     }

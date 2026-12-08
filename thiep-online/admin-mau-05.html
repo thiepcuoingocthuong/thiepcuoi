@@ -319,6 +319,31 @@ th{background:#fff3e6; color:var(--wine)}
       </div>
     </div>
 
+      <!-- MỪNG CƯỚI ONLINE / TỰ SINH MÃ VIETQR -->
+    <div class="bank-box">
+      <h3>Hộp quà mừng cưới (Tự sinh mã VietQR)</h3>
+      <p class="small" style="margin-top:0;">Nhập tên ngân hàng (VCB, MB, BIDV, TCB, ACB, VietinBank...) và số tài khoản. Hệ thống sẽ tự động sinh mã QR cho Cô Dâu &amp; Chú Rể.</p>
+      <div class="grid">
+        <div>
+          <label for="brideBank">Ngân hàng Cô Dâu</label>
+          <input id="brideBank" placeholder="VD: Vietcombank hoặc VCB" style="background:#fff;">
+        </div>
+        <div>
+          <label for="brideAcc">Số tài khoản Cô Dâu</label>
+          <input id="brideAcc" placeholder="VD: 1234567890" style="background:#fff;">
+        </div>
+        <div>
+          <label for="groomBank">Ngân hàng Chú Rể</label>
+          <input id="groomBank" placeholder="VD: MB Bank hoặc MB" style="background:#fff;">
+        </div>
+        <div>
+          <label for="groomAcc">Số tài khoản Chú Rể</label>
+          <input id="groomAcc" placeholder="VD: 0987654321" style="background:#fff;">
+        </div>
+      </div>
+    </div>
+
+
     <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-top:22px; margin-bottom:6px;">
       <h3 style="margin:0;">Album cưới (tối đa 6 ảnh)</h3>
       <button type="button" class="btn-upload" onclick="triggerUpload('fileAlbumBatch')">🖼️ Chọn nhanh nhiều ảnh album</button>
@@ -469,20 +494,30 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth(), db = firebase.firestore();
 
-// Cấu hình Cloudinary
-const CLOUDINARY_CLOUD_NAME = "a6goixuq";
-const CLOUDINARY_UPLOAD_PRESET = "thiep_cuoi_online";
-
 const COLLECTION_THIEP = 'wedding_mau_05';
 const COLLECTION_RSVP  = 'rsvp_mau_05';
 const FILE_THIEP       = 'thiep-online-mau-05.html';
+const CLOUDINARY_CLOUD_NAME = "a6goixuq";
+const CLOUDINARY_UPLOAD_PRESET = "thiep_cuoi_online";
 
-const $ = id => document.getElementById(id); 
+const $ = id => document.getElementById(id);
 let currentUser = null;
 
-const ids = ['bride','groom','date','time','cover','weddingDayImg','familyBride','familyGroom',
-'message','ceremony','ceremonyTime','ceremonyMap','reception','receptionTime','receptionMap',
-'music','album1','album2','album3','album4','album5','album6'];
+const ids = [
+  'bride','groom','date','time','cover','weddingDayImg','familyBride','familyGroom',
+  'message','ceremony','ceremonyTime','ceremonyMap','reception','receptionTime','receptionMap',
+  'brideBank','brideAcc','groomBank','groomAcc',
+  'music','album1','album2','album3','album4','album5','album6'
+];
+
+function getCustomerId() {
+  let id = ($('admCustomerId')?.value || '').trim().toLowerCase();
+  if (!id) {
+    id = 'mac-dinh';
+    if ($('admCustomerId')) $('admCustomerId').value = id;
+  }
+  return id;
+}
 
 function triggerUpload(fileInputId) {
   const input = $(fileInputId);
@@ -491,179 +526,186 @@ function triggerUpload(fileInputId) {
     input.click();
   }
 }
-//-------------------------------------------------------------
+
 function getCloudinaryFolder() {
-        const cleanId = getCustomerId().replace(/[^a-z0-9_-]/gi, "") || "mac-dinh";
-        return `thiep-cuoi/mau-05/${cleanId}`;
+  const cleanId = getCustomerId().replace(/[^a-z0-9_-]/gi, "") || "mac-dinh";
+  if (window.CloudinaryHelper && typeof window.CloudinaryHelper.buildWeddingFolder === "function") {
+    return window.CloudinaryHelper.buildWeddingFolder({
+      templateCode: "mau-05",
+      cardId: cleanId
+    });
+  }
+  return `thiepcuoi-online/mau-05/${cleanId}`;
+}
+
+async function uploadSingleFileToCloudinary(file, folder) {
+  if (window.CloudinaryHelper && typeof window.CloudinaryHelper.uploadFileToCloudinary === "function") {
+    const res = await window.CloudinaryHelper.uploadFileToCloudinary(file, {
+      cloudName: CLOUDINARY_CLOUD_NAME,
+      uploadPreset: CLOUDINARY_UPLOAD_PRESET,
+      folder
+    });
+    return res.url;
+  }
+
+  const formData = new FormData();
+  formData.append("file", file);
+  formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+  if (folder) {
+    formData.append("folder", folder);
+  }
+
+  const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/auto/upload`, {
+    method: "POST",
+    body: formData
+  });
+  const result = await res.json();
+  if (!res.ok || !result.secure_url) {
+    throw new Error(result.error?.message || "Tải file lên Cloudinary thất bại");
+  }
+  return result.secure_url;
+}
+
+async function handleFileSelect(fileInput, targetFieldId) {
+  const files = Array.from(fileInput.files || []);
+  if (!files.length) return;
+
+  const file = files[0];
+  const targetEl = $(targetFieldId);
+  const statusEl = $(`status_${targetFieldId}`);
+  const wrapEl = fileInput.closest(".upload-field-wrap");
+  const buttons = wrapEl ? wrapEl.querySelectorAll("button") : [];
+  const folder = getCloudinaryFolder();
+
+  buttons.forEach(btn => btn.disabled = true);
+  try {
+    if (statusEl) statusEl.textContent = `⏳ Đang tải vào ${folder}: ${file.name}...`;
+    const url = await uploadSingleFileToCloudinary(file, folder);
+    if (targetEl) {
+      targetEl.value = url;
+      renderPreview();
     }
-
-    async function uploadSingleFileToCloudinary(file, folder) {
-        const formData = new FormData();
-        formData.append("file", file);
-        formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
-        if (folder) {
-            formData.append("folder", folder);
-        }
-
-        const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/auto/upload`, {
-            method: "POST",
-            body: formData
-        });
-        const result = await res.json();
-        if (!res.ok) {
-            throw new Error(result.error?.message || "Tải file lên Cloudinary thất bại");
-        }
-        return result.secure_url;
-    }
-
-    async function handleFileSelect(fileInput, targetFieldId, isMultipleGallery) {
-        const files = Array.from(fileInput.files || []);
-        if (!files.length) return;
-
-        const targetEl = document.getElementById(targetFieldId);
-        const statusEl = document.getElementById(`status_${targetFieldId}`);
-        const groupEl = fileInput.closest(".form-group");
-        const buttons = groupEl ? groupEl.querySelectorAll("button") : [];
-        const folder = getCloudinaryFolder();
-
-        buttons.forEach(btn => btn.disabled = true);
-
-        try {
-            if (!isMultipleGallery) {
-                const file = files[0];
-                if (statusEl) statusEl.textContent = `⏳ Đang tải vào ${folder}: ${file.name}...`;
-                const url = await uploadSingleFileToCloudinary(file, folder);
-                if (targetEl) targetEl.value = url;
-                if (statusEl) statusEl.textContent = `✅ Đã lấy link (${folder}): ${file.name} (nhớ bấm "Lưu Thay Đổi")`;
-            } else {
-                const uploadedUrls = [];
-                for (let i = 0; i < files.length; i++) {
-                    if (statusEl) statusEl.textContent = `⏳ Đang tải (${i + 1}/${files.length}) vào ${folder}: ${files[i].name}...`;
-                    const url = await uploadSingleFileToCloudinary(files[i], folder);
-                    uploadedUrls.push(url);
-                }
-                if (targetEl) {
-                    const shouldReplace = document.getElementById("replaceGalleryMode")?.checked;
-                    if (shouldReplace) {
-                        targetEl.value = uploadedUrls.join("\n");
-                    } else {
-                        const existing = targetEl.value.trim();
-                        targetEl.value = existing ? `${existing}\n${uploadedUrls.join("\n")}` : uploadedUrls.join("\n");
-                    }
-                    updateGalleryCounter();
-                }
-                if (statusEl) statusEl.textContent = `✅ Đã cập nhật ${uploadedUrls.length} link ảnh vào ${folder} (nhớ bấm "Lưu Thay Đổi")`;
-            }
-        } catch (err) {
-            if (statusEl) statusEl.textContent = `❌ Lỗi: ${err.message}`;
-            alert(`Lỗi tải lên Cloudinary: ${err.message}`);
-        } finally {
-            buttons.forEach(btn => btn.disabled = false);
-        }
-    }
-//------------------------------------------------------------
+    if (statusEl) statusEl.textContent = `✅ Đã lấy link (${folder}): ${file.name} (nhớ bấm "Lưu Thay Đổi Thiệp")`;
+  } catch (err) {
+    if (statusEl) statusEl.textContent = `❌ Lỗi: ${err.message}`;
+    alert(`Lỗi tải lên Cloudinary: ${err.message}`);
+  } finally {
+    buttons.forEach(btn => btn.disabled = false);
+  }
+}
 
 async function handleAlbumBatchSelect(fileInput) {
   const files = Array.from(fileInput.files || []);
   if (!files.length) return;
 
-  const statusEl = $('status_albumBatch');
-  const selectedFiles = files.slice(0, 6);
-  const albumBtns = document.querySelectorAll('.upload-field-wrap button, [onclick*="fileAlbumBatch"]');
-  albumBtns.forEach(btn => btn.disabled = true);
+  const batchStatusEl = $('status_album_batch');
+  const wrapEl = fileInput.closest(".upload-field-wrap");
+  const buttons = wrapEl ? wrapEl.querySelectorAll("button") : [];
+  const folder = getCloudinaryFolder();
+
+  const availableSlots = [];
+  for (let i = 1; i <= 6; i++) {
+    const inp = $(`album${i}`);
+    if (inp && !inp.value.trim()) {
+      availableSlots.push(i);
+    }
+  }
+
+  if (!availableSlots.length) {
+    alert("Cả 6 ô ảnh album đã có link. Vui lòng xóa bớt ô cần thay trước khi tải hàng loạt.");
+    return;
+  }
+
+  const filesToUpload = files.slice(0, availableSlots.length);
+  buttons.forEach(btn => btn.disabled = true);
 
   try {
-    if (files.length > 6 && statusEl) {
-      statusEl.textContent = `⚠️ Chọn ${files.length} ảnh — chỉ tải tối đa 6 ảnh đầu tiên...`;
+    let added = 0;
+    for (let i = 0; i < filesToUpload.length; i++) {
+      const slotIdx = availableSlots[i];
+      const slotStatus = $(`status_album${slotIdx}`);
+      if (batchStatusEl) {
+        batchStatusEl.textContent = `⏳ Đang tải (${i + 1}/${filesToUpload.length}) vào ${folder}: ${filesToUpload[i].name}...`;
+      }
+      if (slotStatus) slotStatus.textContent = `⏳ Đang tải ${filesToUpload[i].name}...`;
+
+      const url = await uploadSingleFileToCloudinary(filesToUpload[i], folder);
+      if ($(`album${slotIdx}`)) $(`album${slotIdx}`).value = url;
+      if (slotStatus) slotStatus.textContent = `✅ Đã tải vào Ảnh ${slotIdx}`;
+      added++;
     }
-    for (let i = 0; i < selectedFiles.length; i++) {
-      const slot = i + 1;
-      const slotStatus = $(`status_album${slot}`);
-      if (statusEl) statusEl.textContent = `⏳ Đang tải (${i + 1}/${selectedFiles.length}): ${selectedFiles[i].name}...`;
-      if (slotStatus) slotStatus.textContent = `⏳ Đang tải...`;
-      const url = await uploadSingleFileToCloudinary(selectedFiles[i]);
-      if ($(`album${slot}`)) $(`album${slot}`).value = url;
-      if (slotStatus) slotStatus.textContent = `✅ Xong`;
-    }
-    renderPreview();
-    if (statusEl) {
-      statusEl.textContent = `✅ Đã điền ${selectedFiles.length} ảnh vào album (nhớ bấm "Lưu Thay Đổi Thiệp")`;
+
+    if (batchStatusEl) {
+      batchStatusEl.textContent = `✅ Đã thêm ${added} ảnh vào album (${folder}). Nhớ bấm "Lưu Thay Đổi Thiệp".`;
     }
   } catch (err) {
-    if (statusEl) statusEl.textContent = `❌ Lỗi: ${err.message}`;
+    if (batchStatusEl) batchStatusEl.textContent = `❌ Lỗi: ${err.message}`;
     alert(`Lỗi tải album lên Cloudinary: ${err.message}`);
   } finally {
-    albumBtns.forEach(btn => btn.disabled = false);
+    buttons.forEach(btn => btn.disabled = false);
   }
-}
-
-function getCustomerId() {
-  let id = $('admCustomerId').value.trim().toLowerCase();
-  if(!id) { id = 'mac-dinh'; $('admCustomerId').value = id; }
-  return id;
 }
 
 function getDataObj() {
   const d = {};
-  ids.forEach(id => { if($(id)) d[id] = $(id).value.trim(); });
+  ids.forEach(id => { if ($(id)) d[id] = $(id).value.trim(); });
   d.albumImages = ['album1','album2','album3','album4','album5','album6']
     .map(id => $(id) ? $(id).value.trim() : '').filter(Boolean);
   d.updatedAt = firebase.firestore.FieldValue.serverTimestamp();
   return d;
 }
 
-function fmtDate(s){
-  if(!s) return 'Ngày giờ sẽ được cập nhật';
+function fmtDate(s) {
+  if (!s) return 'Ngày giờ sẽ được cập nhật';
   const a = s.split('-');
   return a.length === 3 ? `${a[2]} · ${a[1]} · ${a[0]}` : s;
 }
 
-function renderPreview(){
+function renderPreview() {
   const d = getDataObj();
   $('pBride').textContent = d.bride || 'Tên cô dâu';
   $('pGroom').textContent = d.groom || 'Tên chú rể';
   $('pDate').textContent = fmtDate(d.date) + ' | ' + (d.time || 'Giờ sẽ cập nhật');
   $('pMessage').textContent = d.message || 'Trân trọng kính mời';
   $('coverPhoto').innerHTML = '';
-  const src = d.cover;
-  if(src){
+  if (d.cover) {
     const img = document.createElement('img');
     img.alt = 'Ảnh bìa thiệp cưới';
-    img.src = src;
+    img.src = d.cover;
     $('coverPhoto').appendChild(img);
   }
 }
 
-function setStatus(t){ $('status').textContent = t; }
+function setStatus(t) { $('status').textContent = t; }
 
 $('loadIdBtn').onclick = () => loadData();
 
 async function loadData() {
   const customerId = getCustomerId();
+  document.querySelectorAll('.upload-status').forEach(el => el.textContent = '');
   setStatus('Đang tải dữ liệu cho ID: ' + customerId);
   try {
     const docSnap = await db.collection(COLLECTION_THIEP).doc(customerId).get();
-    if(docSnap.exists) {
+    if (docSnap.exists) {
       const d = docSnap.data();
-      ids.forEach(id => { if($(id)) $(id).value = d[id] || ''; });
-      if(d.albumImages && Array.isArray(d.albumImages)) {
-        d.albumImages.forEach((url, i) => {
-          if($('album' + (i + 1))) $('album' + (i + 1)).value = url;
-        });
+      ids.forEach(id => { if ($(id)) $(id).value = d[id] || ''; });
+      if (d.albumImages && Array.isArray(d.albumImages)) {
+        for (let i = 1; i <= 6; i++) {
+          if ($('album' + i)) $('album' + i).value = d.albumImages[i - 1] || '';
+        }
       }
       renderPreview();
       setStatus('Đã tải dữ liệu thành công cho mã ID: ' + customerId);
       showInviteLink(customerId);
     } else {
-      ids.forEach(id => { if($(id) && id !== 'bride' && id !== 'groom') $(id).value = ''; });
-      for(let i=1; i<=6; i++) { if($('album'+i)) $('album'+i).value = ''; }
+      ids.forEach(id => { if ($(id) && id !== 'bride' && id !== 'groom') $(id).value = ''; });
+      for (let i = 1; i <= 6; i++) { if ($('album' + i)) $('album' + i).value = ''; }
       renderPreview();
       setStatus('Mã ID này chưa có dữ liệu. Bạn có thể điền thông tin và bấm Lưu.');
       $('inviteLinkBox').style.display = 'none';
     }
-    document.querySelectorAll('.upload-status').forEach(el => el.textContent = '');
     listenRSVP(customerId);
-  } catch(e) {
+  } catch (e) {
     setStatus('Không tải được dữ liệu: ' + e.message);
   }
 }
@@ -680,10 +722,10 @@ $('copyInviteLinkBtn').onclick = async () => {
   try {
     await navigator.clipboard.writeText(val);
     setStatus('Đã sao chép đường link thiệp.');
-  } catch(e) {
+  } catch (e) {
     $('inviteLink').focus(); $('inviteLink').select();
     try { document.execCommand('copy'); setStatus('Đã sao chép đường link thiệp.'); }
-    catch(err) { setStatus('Không tự sao chép được. Hãy copy thủ công.'); }
+    catch (err) { setStatus('Không tự sao chép được. Hãy copy thủ công.'); }
   }
 };
 
@@ -691,21 +733,31 @@ $('openInviteLinkBtn').onclick = () => window.open($('inviteLink').value, '_blan
 
 let unsubRSVP = null;
 function listenRSVP(customerId) {
-  if(unsubRSVP) unsubRSVP();
+  if (unsubRSVP) unsubRSVP();
   $('rsvpListTitle').textContent = `Khách xác nhận tham dự (Mã ID: ${customerId})`;
   
   unsubRSVP = db.collection(COLLECTION_RSVP)
     .where('card_id', '==', customerId)
-    .orderBy('createdAt', 'desc')
     .onSnapshot(s => {
-      $('summary').textContent = `Tổng phản hồi: ` + s.size;
+      const rsvps = [];
+      s.forEach(doc => {
+        rsvps.push({ id: doc.id, ...doc.data() });
+      });
+
+      rsvps.sort((a, b) => {
+        const timeA = a.createdAt && a.createdAt.toDate ? a.createdAt.toDate().getTime() : 0;
+        const timeB = b.createdAt && b.createdAt.toDate ? b.createdAt.toDate().getTime() : 0;
+        return timeB - timeA;
+      });
+
+      $('summary').textContent = `Tổng phản hồi: ` + rsvps.length;
       $('rsvpRows').innerHTML = '';
-      if(s.empty) {
+      if (rsvps.length === 0) {
         $('rsvpRows').innerHTML = `<tr><td colspan="5" class="small" style="text-align:center">Chưa có phản hồi nào cho mã ID này.</td></tr>`;
         return;
       }
-      s.forEach(doc => {
-        const d = doc.data(), tr = document.createElement('tr');
+      rsvps.forEach(d => {
+        const tr = document.createElement('tr');
         [
           d.guestName || '',
           d.attendance === 'yes' ? 'Có tham dự' : (d.attendance === 'no' ? 'Không tham dự' : 'Xem sau'),
@@ -721,12 +773,12 @@ function listenRSVP(customerId) {
       });
     }, e => {
       console.error(e);
-      $('summary').textContent = `Lỗi tải RSVP (Cần tạo Composite Index trên Firebase cho collection ${COLLECTION_RSVP}: card_id + createdAt)`;
+      $('summary').textContent = `Lỗi tải RSVP: ` + e.message;
     });
 }
 
 $('previewBtn').addEventListener('click', () => { renderPreview(); setStatus('Đã cập nhật xem trước.'); });
-ids.forEach(id => { if($(id)) $(id).addEventListener('input', renderPreview); });
+ids.forEach(id => { if ($(id)) $(id).addEventListener('input', renderPreview); });
 renderPreview();
 
 $('loginBtn').addEventListener('click', async () => {
@@ -734,13 +786,13 @@ $('loginBtn').addEventListener('click', async () => {
   try {
     await auth.signInWithEmailAndPassword($('adminEmail').value.trim(), $('adminPassword').value);
     $('adminPassword').value = '';
-  } catch(e) {
+  } catch (e) {
     $('authStatus').textContent = 'Đăng nhập thất bại: ' + e.message;
   }
 });
 
 $('logoutBtn').addEventListener('click', async () => {
-  try { await auth.signOut(); } catch(e) { $('authStatus').textContent = e.message; }
+  try { await auth.signOut(); } catch (e) { $('authStatus').textContent = e.message; }
 });
 
 auth.onAuthStateChanged(async user => {
@@ -748,13 +800,13 @@ auth.onAuthStateChanged(async user => {
   $('adminWorkspace').style.display = user ? 'grid' : 'none';
   $('authStatus').textContent = user ? 'Đã đăng nhập: ' + user.email : 'Chưa đăng nhập. Hãy nhập email và mật khẩu Admin.';
   $('logoutBtn').style.display = user ? 'inline-block' : 'none';
-  if(user) {
+  if (user) {
     await loadData();
   }
 });
 
 $('saveOnlineBtn').addEventListener('click', async () => {
-  if(!currentUser) { setStatus('Bạn cần đăng nhập Admin trước.'); return; }
+  if (!currentUser) { setStatus('Bạn cần đăng nhập Admin trước.'); return; }
   const btn = $('saveOnlineBtn');
   const customerId = getCustomerId();
   btn.disabled = true;
@@ -765,7 +817,7 @@ $('saveOnlineBtn').addEventListener('click', async () => {
     setStatus('Đã lưu thành công cho mã ID: ' + customerId);
     showInviteLink(customerId);
     listenRSVP(customerId);
-  } catch(e) {
+  } catch (e) {
     setStatus('Lỗi lưu Firestore: ' + e.message);
   } finally {
     btn.disabled = false;

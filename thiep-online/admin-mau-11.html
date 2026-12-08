@@ -1,4 +1,4 @@
-\<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
@@ -23,6 +23,43 @@
         .qr-output { display: flex; justify-content: center; margin-top: 15px; }
         .btn-link-view { display: block; margin: 10px auto; background-color:#319795; color:white; padding:10px 20px; text-decoration:none; font-weight:bold; border-radius:6px; max-width:200px; text-align:center;}
         @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
+
+        /* === [MỚI THÊM 1] CSS chia 2 cột: ô nhập Giờ bên trái (140px) và ô nhập Sự kiện bên phải === */
+        .schedule-row {
+            display: grid;
+            grid-template-columns: 140px 1fr;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        @media (max-width: 600px) {
+            .schedule-row {
+                grid-template-columns: 1fr;
+            }
+        }
+        /* === [HẾT PHẦN MỚI THÊM 1] === */
+
+         .qr-preview-box {
+            margin-top: 10px;
+            text-align: center;
+            background: #fff;
+            border: 1px dashed #cbd5e1;
+            border-radius: 8px;
+            padding: 8px;
+        }
+        .qr-preview-box img {
+            width: 130px;
+            height: 130px;
+            object-fit: contain;
+            display: none;
+            margin: 0 auto;
+        }
+        .qr-preview-note {
+            font-size: 11px;
+            color: #64748b;
+            margin-top: 4px;
+        }
+
 
 /* Khung bao ngoài để đẩy các nút sang phải */
 .action-buttons {
@@ -102,152 +139,288 @@
         <small style="display: block; margin-top: 6px; font-size: 12px; color: #666;">* Nhập mã ID mới để tạo thiệp riêng cho khách mới, hoặc nhập mã ID cũ rồi bấm "Tải Dữ Liệu" để chỉnh sửa.</small>
     </div>
 
-    <div class="section-title">1. Thông Tin Cơ Bản &amp; Bìa Thiệp</div>
+   <div class="section-title">1. Thông Tin Cơ Bản & Bìa Thiệp</div>
     <div class="grid-2">
-        <div class="form-group"><label>Tên Chú Rể:</label><input type="text" id="groomName" placeholder="VD: Thành Đạt"></div>
-        <div class="form-group"><label>Tên Cô Dâu:</label><input type="text" id="brideName" placeholder="VD: Thúy Kiều"></div>
+        <div class="form-group"><label>Tên Chú Rể:</label><input type="text" id="groom" placeholder="VD: Thành Đạt"></div>
+        <div class="form-group"><label>Tên Cô Dâu:</label><input type="text" id="bride" placeholder="VD: Thúy Kiều"></div>
     </div>
     <div class="grid-2">
-        <div class="form-group"><label>Ngày Cưới (Đếm ngược):</label><input type="date" id="date"></div>
-        <div class="form-group upload-field-wrap">
+        <div class="form-group"><label>Ngày Cưới (Đếm ngược):</label><input type="date" id="weddingDate"></div>
+        <div class="form-group">
             <label>Link Ảnh Bìa Thiệp (Không bắt buộc):</label>
             <div class="upload-row">
                 <input type="text" id="coverBg" placeholder="https://...">
-                <button type="button" class="btn-upload" onclick="triggerUpload('fileCoverBg')">🖼️ Chọn ảnh</button>
+                <button type="button" class="btn-upload" data-target="coverBg" data-type="image">🖼️ Lấy ảnh</button>
             </div>
-            <div id="status_coverBg" class="upload-status"></div>
-            <input type="file" id="fileCoverBg" accept="image/*" style="display:none" onchange="handleFileSelect(this, 'coverBg')">
+            <div class="upload-hint" id="hint-coverBg"></div>
         </div>
     </div>
-    
-    <div class="form-group upload-field-wrap">
+
+    <div class="form-group">
         <label>Link Ảnh "Ngày Vui Của Chúng Tôi":</label>
         <div class="upload-row">
             <input type="text" id="specialDayImg" placeholder="Link hình ảnh chính hiển thị trên mục Lời Ngỏ">
-            <button type="button" class="btn-upload" onclick="triggerUpload('fileSpecialDayImg')">🖼️ Chọn ảnh</button>
+            <button type="button" class="btn-upload" data-target="specialDayImg" data-type="image">🖼️ Lấy ảnh</button>
         </div>
-        <div id="status_specialDayImg" class="upload-status"></div>
-        <input type="file" id="fileSpecialDayImg" accept="image/*" style="display:none" onchange="handleFileSelect(this, 'specialDayImg')">
+        <div class="upload-hint" id="hint-specialDayImg"></div>
     </div>
 
-    <div class="form-group"><label>Lời Ngỏ Trân Trọng:</label><textarea id="welcomeMessage" rows="2" placeholder="Trân trọng kính mời..."></textarea></div>
+    <div class="form-group"><label>Lời Ngỏ Trân Trọng:</label><textarea id="message" rows="2" placeholder="Trân trọng kính mời..."></textarea></div>
 
     <div class="section-title">2. Thông Tin Hai Họ</div>
     <div class="grid-2">
         <div style="background: #fafafa; padding: 10px; border-radius: 6px; border: 1px solid #eee;">
-            <strong style="color: #800020; font-size:14px;">HỌ NHÀ TRAI</strong>
+            <strong style="color: #0b2545; font-size:14px;">HỌ NHÀ TRAI</strong>
             <div class="form-group" style="margin-top:8px;"><label>Ông (Bố chú rể):</label><input type="text" id="groomFather" placeholder="Nguyễn Văn A"></div>
             <div class="form-group"><label>Bà (Mẹ chú rể):</label><input type="text" id="groomMother" placeholder="Nguyễn Thị B"></div>
             <div class="form-group"><label>Địa chỉ nhà trai:</label><input type="text" id="groomAddress" placeholder="Xuân Đông - TP. Đồng Nai"></div>
         </div>
         <div style="background: #fafafa; padding: 10px; border-radius: 6px; border: 1px solid #eee;">
-            <strong style="color: #800020; font-size:14px;">HỌ NHÀ GÁI</strong>
+            <strong style="color: #0b2545; font-size:14px;">HỌ NHÀ GÁI</strong>
             <div class="form-group" style="margin-top:8px;"><label>Ông (Bố cô dâu):</label><input type="text" id="brideFather" placeholder="Trần Văn A"></div>
             <div class="form-group"><label>Bà (Mẹ cô dâu):</label><input type="text" id="brideMother" placeholder="Hoàng Thị B"></div>
             <div class="form-group"><label>Địa chỉ nhà gái:</label><input type="text" id="brideAddress" placeholder="Xuân Tây - TP. Đồng Nai"></div>
         </div>
     </div>
 
-    <div class="section-title">3. Thời Gian &amp; Địa Điểm Tổ Chức</div>
+    <div class="section-title">3. Thời Gian & Địa Điểm Tổ Chức</div>
     <div class="grid-2">
         <div style="background: #fafafa; padding: 10px; border-radius: 6px; border: 1px solid #eee;">
-            <strong style="color: #800020; font-size:14px;">LỄ THÀNH HÔN</strong>
+            <strong style="color: #0b2545; font-size:14px;">LỄ THÀNH HÔN</strong>
             <div class="form-group" style="margin-top:8px;"><label>Thời gian:</label><input type="text" id="ceremonyTime" placeholder="Vào lúc 09:00, Ngày 22/12/2026"></div>
             <div class="form-group"><label>Địa điểm:</label><input type="text" id="ceremonyAddress" placeholder="Tại Tư Gia Nhà Nam"></div>
             <div class="form-group"><label>Link Map Lễ Thành Hôn:</label><input type="text" id="ceremonyMap" placeholder="https://maps.google.com/..."></div>
         </div>
         <div style="background: #fafafa; padding: 10px; border-radius: 6px; border: 1px solid #eee;">
-            <strong style="color: #800020; font-size:14px;">TIỆC CƯỚI</strong>
+            <strong style="color: #0b2545; font-size:14px;">TIỆC CƯỚI</strong>
             <div class="form-group" style="margin-top:8px;"><label>Thời gian:</label><input type="text" id="partyTime" placeholder="Vào lúc 17:00, Ngày 22/12/2026"></div>
             <div class="form-group"><label>Địa điểm:</label><input type="text" id="partyAddress" placeholder="Nhà Hàng Châu Loan"></div>
             <div class="form-group"><label>Link Map Tiệc Cưới:</label><input type="text" id="partyMap" placeholder="https://maps.google.com/..."></div>
         </div>
     </div>
 
-    <div class="section-title">4. Nhạc Nền &amp; Album Ảnh Cưới</div>
-    <div class="form-group upload-field-wrap">
+    <div class="section-title">4. Chương Trình Hôn Lễ, Bản Đồ & Sắc Màu Ngày Vui</div>
+    <!-- === [MỚI THÊM 2] Thay ô textarea cũ bằng 4 hàng 2 cột (Giờ + Sự kiện mặc định) === -->
+    <div class="form-group">
+        <label>Chương Trình Hôn Lễ (Nhập Giờ — nếu để trống ô Sự kiện sẽ tự lấy tên mặc định):</label>
+        <div id="scheduleRows">
+            <div class="schedule-row">
+                <input type="text" class="sched-time" data-default="Đón khách & Chụp ảnh" placeholder="Giờ (VD: 10:30)">
+                <input type="text" class="sched-event" placeholder="Mặc định: Đón khách & Chụp ảnh">
+            </div>
+            <div class="schedule-row">
+                <input type="text" class="sched-time" data-default="Cử hành nghi thức hôn lễ" placeholder="Giờ (VD: 11:00)">
+                <input type="text" class="sched-event" placeholder="Mặc định: Cử hành nghi thức hôn lễ">
+            </div>
+            <div class="schedule-row">
+                <input type="text" class="sched-time" data-default="Khai tiệc chung vui" placeholder="Giờ (VD: 11:30)">
+                <input type="text" class="sched-event" placeholder="Mặc định: Khai tiệc chung vui">
+            </div>
+            <div class="schedule-row">
+                <input type="text" class="sched-time" data-default="Giao lưu & Chụp ảnh lưu niệm" placeholder="Giờ (VD: 13:00)">
+                <input type="text" class="sched-event" placeholder="Mặc định: Giao lưu & Chụp ảnh lưu niệm">
+            </div>
+        </div>
+    </div>
+    <!-- === [HẾT PHẦN MỚI THÊM 2] === -->
+    <div class="grid-2">
+        <div class="form-group">
+            <label>Link Embed hoặc Địa Chỉ Bản Đồ Tiệc Cưới:</label>
+            <input type="text" id="mapEmbed" placeholder="Dán link embed Google Maps hoặc địa chỉ...">
+        </div>
+        <div class="form-group">
+            <label>Dòng Chú Thích Địa Chỉ Dưới Bản Đồ:</label>
+            <input type="text" id="mapAddressText" placeholder="VD: Nhà hàng Đồng Khánh — 86 Nguyễn Sinh Cung, TP. Huế">
+        </div>
+    </div>
+    <div class="form-group">
+        <label>Sắc Màu Dresscode (Định dạng: <code>#MãMàu : Tên Màu</code>, phân cách bằng dấu phẩy):</label>
+        <input type="text" id="dresscodeText" placeholder="#6B7B5F: Xanh Rêu, #F4ECDC: Kem Sữa, #EAC98E: Vàng Đồng, #E6AACB: Hồng Đào">
+    </div>
+
+    <div class="section-title">5. Hộp Mừng Cưới (Tự Sinh VietQR Từ STK & Ngân Hàng)</div>
+    <div class="grid-2">
+        <div style="background: #fafafa; padding: 12px; border-radius: 6px; border: 1px solid #eee;">
+            <strong style="color: #0b2545; font-size:14px;">QR & STK CHÚ RỂ</strong>
+            <div class="form-group" style="margin-top:8px;">
+                <label>Chọn Ngân Hàng (Tự điền mã BIN):</label>
+                <select id="groomBankSelect" data-prefix="groom">
+                    <option value="">-- Chọn ngân hàng phổ biến --</option>
+                    <option value="970436|Vietcombank">Vietcombank (970436)</option>
+                    <option value="970407|Techcombank">Techcombank (970407)</option>
+                    <option value="970422|MB Bank">MB Bank (970422)</option>
+                    <option value="970415|VietinBank">VietinBank (970415)</option>
+                    <option value="970416|ACB">ACB (970416)</option>
+                    <option value="970418|BIDV">BIDV (970418)</option>
+                    <option value="970423|TPBank">TPBank (970423)</option>
+                    <option value="970432|VPBank">VPBank (970432)</option>
+                    <option value="970403|Sacombank">Sacombank (970403)</option>
+                    <option value="970405|Agribank">Agribank (970405)</option>
+                    <option value="970448|OCB">OCB (970448)</option>
+                    <option value="970454|VietCapitalBank">VietCapitalBank / Bản Việt (970454)</option>
+                </select>
+            </div>
+            <div class="grid-2" style="gap:8px;">
+                <div class="form-group">
+                    <label>Mã BIN Ngân Hàng:</label>
+                    <input type="text" id="groomBankBin" placeholder="VD: 970436">
+                </div>
+                <div class="form-group">
+                    <label>Tên Ngân Hàng:</label>
+                    <input type="text" id="groomBankName" placeholder="VD: Vietcombank">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Số Tài Khoản (Tự sinh QR):</label>
+                <input type="text" id="groomStk" placeholder="VD: 0123456789">
+            </div>
+            <div class="form-group">
+                <label>Tên Chủ Tài Khoản (Không dấu):</label>
+                <input type="text" id="groomAccountName" placeholder="VD: NGUYEN QUANG HUY">
+            </div>
+            <div class="form-group">
+                <label>Thông Tin Hiển Thị Thêm (Tùy chọn):</label>
+                <textarea id="groomBankInfo" rows="2" placeholder="Để trống nếu muốn tự tạo từ Ngân hàng + STK + Tên"></textarea>
+            </div>
+            <div class="form-group">
+                <label>Ảnh QR Riêng (Nếu có, ưu tiên hơn VietQR tự sinh):</label>
+                <div class="upload-row">
+                    <input type="text" id="groomQrImg" placeholder="Để trống để tự sinh VietQR...">
+                    <button type="button" class="btn-upload" data-target="groomQrImg" data-type="image">🖼️ QR Nam</button>
+                </div>
+                <div class="upload-hint" id="hint-groomQrImg"></div>
+            </div>
+            <div class="qr-preview-box">
+                <img id="previewGroomQr" alt="Xem trước QR Chú Rể">
+                <div class="qr-preview-note" id="noteGroomQr">Nhập Ngân hàng & STK để xem trước mã VietQR</div>
+            </div>
+        </div>
+
+        <div style="background: #fafafa; padding: 12px; border-radius: 6px; border: 1px solid #eee;">
+            <strong style="color: #0b2545; font-size:14px;">QR & STK CÔ DÂU</strong>
+            <div class="form-group" style="margin-top:8px;">
+                <label>Chọn Ngân Hàng (Tự điền mã BIN):</label>
+                <select id="brideBankSelect" data-prefix="bride">
+                    <option value="">-- Chọn ngân hàng phổ biến --</option>
+                    <option value="970436|Vietcombank">Vietcombank (970436)</option>
+                    <option value="970407|Techcombank">Techcombank (970407)</option>
+                    <option value="970422|MB Bank">MB Bank (970422)</option>
+                    <option value="970415|VietinBank">VietinBank (970415)</option>
+                    <option value="970416|ACB">ACB (970416)</option>
+                    <option value="970418|BIDV">BIDV (970418)</option>
+                    <option value="970423|TPBank">TPBank (970423)</option>
+                    <option value="970432|VPBank">VPBank (970432)</option>
+                    <option value="970403|Sacombank">Sacombank (970403)</option>
+                    <option value="970405|Agribank">Agribank (970405)</option>
+                    <option value="970448|OCB">OCB (970448)</option>
+                    <option value="970454|VietCapitalBank">VietCapitalBank / Bản Việt (970454)</option>
+                </select>
+            </div>
+            <div class="grid-2" style="gap:8px;">
+                <div class="form-group">
+                    <label>Mã BIN Ngân Hàng:</label>
+                    <input type="text" id="brideBankBin" placeholder="VD: 970407">
+                </div>
+                <div class="form-group">
+                    <label>Tên Ngân Hàng:</label>
+                    <input type="text" id="brideBankName" placeholder="VD: Techcombank">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Số Tài Khoản (Tự sinh QR):</label>
+                <input type="text" id="brideStk" placeholder="VD: 190355558888">
+            </div>
+            <div class="form-group">
+                <label>Tên Chủ Tài Khoản (Không dấu):</label>
+                <input type="text" id="brideAccountName" placeholder="VD: TRAN BAO NGOC">
+            </div>
+            <div class="form-group">
+                <label>Thông Tin Hiển Thị Thêm (Tùy chọn):</label>
+                <textarea id="brideBankInfo" rows="2" placeholder="Để trống nếu muốn tự tạo từ Ngân hàng + STK + Tên"></textarea>
+            </div>
+            <div class="form-group">
+                <label>Ảnh QR Riêng (Nếu có, ưu tiên hơn VietQR tự sinh):</label>
+                <div class="upload-row">
+                    <input type="text" id="brideQrImg" placeholder="Để trống để tự sinh VietQR...">
+                    <button type="button" class="btn-upload" data-target="brideQrImg" data-type="image">🖼️ QR Nữ</button>
+                </div>
+                <div class="upload-hint" id="hint-brideQrImg"></div>
+            </div>
+            <div class="qr-preview-box">
+                <img id="previewBrideQr" alt="Xem trước QR Cô Dâu">
+                <div class="qr-preview-note" id="noteBrideQr">Nhập Ngân hàng & STK để xem trước mã VietQR</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="section-title">6. Nhạc Nền & Album Ảnh Cưới</div>
+    <div class="form-group">
         <label>Đường Link Nhạc Nền (.mp3 online):</label>
         <div class="upload-row">
-            <input type="text" id="musicLink" placeholder="https://domain.com/music.mp3">
-            <button type="button" class="btn-upload" onclick="triggerUpload('fileMusic')">🎵 Chọn nhạc</button>
+            <input type="text" id="musicLink" placeholder="https://res.cloudinary.com/.../music.mp3">
+            <button type="button" class="btn-upload" data-target="musicLink" data-type="audio">♫ Lấy nhạc</button>
         </div>
-        <div id="status_musicLink" class="upload-status"></div>
-        <input type="file" id="fileMusic" accept="audio/*" style="display:none" onchange="handleFileSelect(this, 'musicLink')">
+        <div class="upload-hint" id="hint-musicLink"></div>
     </div>
 
     <div class="form-group">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:6px;">
-            <label style="margin:0;">Album Ảnh Cưới (Nhập tối đa 6 link ảnh online):</label>
-            <button type="button" class="btn-upload" onclick="triggerUpload('fileAlbumBatch')">🖼️ Chọn nhanh nhiều ảnh album</button>
-        </div>
-        <input type="file" id="fileAlbumBatch" accept="image/*" multiple style="display:none" onchange="handleAlbumBatchSelect(this)">
-        <div id="status_albumBatch" class="upload-status" style="margin-bottom:8px;"></div>
-
+        <label>Album Ảnh Cưới (Nhập tối đa 6 link ảnh online):</label>
         <div class="grid-2">
-            <div class="upload-field-wrap">
+            <div>
                 <div class="upload-row">
                     <input type="text" id="img1" placeholder="Link ảnh 1">
-                    <button type="button" class="btn-upload" onclick="triggerUpload('fileImg1')">🖼️ Ảnh 1</button>
+                    <button type="button" class="btn-upload" data-target="img1" data-type="image">🖼️ Ảnh 1</button>
                 </div>
-                <div id="status_img1" class="upload-status"></div>
-                <input type="file" id="fileImg1" accept="image/*" style="display:none" onchange="handleFileSelect(this, 'img1')">
+                <div class="upload-hint" id="hint-img1"></div>
             </div>
-
-            <div class="upload-field-wrap">
+            <div>
                 <div class="upload-row">
                     <input type="text" id="img2" placeholder="Link ảnh 2">
-                    <button type="button" class="btn-upload" onclick="triggerUpload('fileImg2')">🖼️ Ảnh 2</button>
+                    <button type="button" class="btn-upload" data-target="img2" data-type="image">🖼️ Ảnh 2</button>
                 </div>
-                <div id="status_img2" class="upload-status"></div>
-                <input type="file" id="fileImg2" accept="image/*" style="display:none" onchange="handleFileSelect(this, 'img2')">
+                <div class="upload-hint" id="hint-img2"></div>
             </div>
-
-            <div class="upload-field-wrap">
+            <div>
                 <div class="upload-row">
                     <input type="text" id="img3" placeholder="Link ảnh 3">
-                    <button type="button" class="btn-upload" onclick="triggerUpload('fileImg3')">🖼️ Ảnh 3</button>
+                    <button type="button" class="btn-upload" data-target="img3" data-type="image">🖼️ Ảnh 3</button>
                 </div>
-                <div id="status_img3" class="upload-status"></div>
-                <input type="file" id="fileImg3" accept="image/*" style="display:none" onchange="handleFileSelect(this, 'img3')">
+                <div class="upload-hint" id="hint-img3"></div>
             </div>
-
-            <div class="upload-field-wrap">
+            <div>
                 <div class="upload-row">
                     <input type="text" id="img4" placeholder="Link ảnh 4">
-                    <button type="button" class="btn-upload" onclick="triggerUpload('fileImg4')">🖼️ Ảnh 4</button>
+                    <button type="button" class="btn-upload" data-target="img4" data-type="image">🖼️ Ảnh 4</button>
                 </div>
-                <div id="status_img4" class="upload-status"></div>
-                <input type="file" id="fileImg4" accept="image/*" style="display:none" onchange="handleFileSelect(this, 'img4')">
+                <div class="upload-hint" id="hint-img4"></div>
             </div>
-
-            <div class="upload-field-wrap">
+            <div>
                 <div class="upload-row">
                     <input type="text" id="img5" placeholder="Link ảnh 5">
-                    <button type="button" class="btn-upload" onclick="triggerUpload('fileImg5')">🖼️ Ảnh 5</button>
+                    <button type="button" class="btn-upload" data-target="img5" data-type="image">🖼️ Ảnh 5</button>
                 </div>
-                <div id="status_img5" class="upload-status"></div>
-                <input type="file" id="fileImg5" accept="image/*" style="display:none" onchange="handleFileSelect(this, 'img5')">
+                <div class="upload-hint" id="hint-img5"></div>
             </div>
-
-            <div class="upload-field-wrap">
+            <div>
                 <div class="upload-row">
                     <input type="text" id="img6" placeholder="Link ảnh 6">
-                    <button type="button" class="btn-upload" onclick="triggerUpload('fileImg6')">🖼️ Ảnh 6</button>
+                    <button type="button" class="btn-upload" data-target="img6" data-type="image">🖼️ Ảnh 6</button>
                 </div>
-                <div id="status_img6" class="upload-status"></div>
-                <input type="file" id="fileImg6" accept="image/*" style="display:none" onchange="handleFileSelect(this, 'img6')">
+                <div class="upload-hint" id="hint-img6"></div>
             </div>
         </div>
     </div>
 
-    <button id="btnSave" style="margin-top:15px;">🎉 LƯU THIỆP &amp; TẠO LINK MÃ ID</button>
+    <input type="file" id="cloudinaryFileInput" style="display: none;">
+
+    <button id="btnSave" style="margin-top:15px;">🎉 TẠO & ĐỒNG BỘ THIỆP CƯỚI MẪU 11</button>
     <p id="statusText" style="text-align:center; font-weight:bold; color:orange;"></p>
 
     <div class="result-box" id="resultBox">
-        <h4 style="margin:0; color:#234e52;">✨ THIỆP CƯỚI ĐÃ SẴN SÀNG KHỞI TẠO!</h4>
-        <p style="font-size:14px; margin:10px 0;">Đường link thiệp riêng của khách hàng:</p>
-        <input type="text" id="outputLink" readonly style="text-align:center; font-weight:bold; color:#2b6cb0;">
-        <a href="#" id="viewBtn" target="_blank" class="btn-link-view">XEM THIỆP CƯỚI</a>
+        <h4 style="margin:0; color:#166534;">✨ THIỆP CƯỚI MẪU 11 ĐÃ SẴN SÀNG KHỞI TẠO!</h4>
+        <p style="font-size:14px; margin:10px 0;">Đường link thiệp gửi tặng khách hàng:</p>
+        <input type="text" id="outputLink" readonly style="text-align:center; font-weight:bold; color:#1e40af;">
+        <a href="#" id="viewBtn" target="_blank" class="btn-link-view">XEM THIỆP CƯỚI MẪU 11</a>
         <div class="qr-output" id="qrcode"></div>
     </div>
 </div>
@@ -259,6 +432,9 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
 <script>
+const CLOUDINARY_CLOUD_NAME = "a6goixuq";
+const CLOUDINARY_UPLOAD_PRESET = "thiep_cuoi_online";
+
 const firebaseConfig = {
   apiKey: "AIzaSyBoBxJvJ1eo6KniFtzC7tTgEOrgxmckndk",
   authDomain: "thiep-cuoi-online-fa5d4.firebaseapp.com",
@@ -267,209 +443,309 @@ const firebaseConfig = {
   messagingSenderId: "677765348842",
   appId: "1:677765348842:web:001834792642097f5e4693"
 };
-    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-    const db = firebase.firestore();
+if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
 
-    const CLOUDINARY_CLOUD_NAME = "a6goixuq";
-    const CLOUDINARY_UPLOAD_PRESET = "thiep_cuoi_online";
+const COLLECTION_THIEP = "wedding_mau_11";
+const FILE_THIEP       = "thiep-online-mau-11.html";
 
-    const COLLECTION_THIEP = "wedding_mau_11";
-    const FILE_THIEP       = "thiep-online-mau-11.html";
+function getCustomerId() {
+    let id = document.getElementById('admCustomerId').value.trim().toLowerCase();
+    if (!id) { id = 'mac-dinh'; document.getElementById('admCustomerId').value = id; }
+    return id;
+}
 
-    function triggerUpload(fileInputId) {
-        const input = document.getElementById(fileInputId);
-        if (input) {
-            input.value = "";
-            input.click();
-        }
+document.getElementById('btnLogin').addEventListener('click', function() {
+    if (document.getElementById('adminPass').value === "Thong@121976") {
+        document.getElementById('loginBox').style.display = 'none';
+        document.getElementById('adminPanel').style.display = 'block';
+        loadCurrentData();
+    } else { alert("Mật khẩu không chính xác!"); }
+});
+
+document.getElementById('loadIdBtn').addEventListener('click', function() {
+    loadCurrentData();
+});
+
+const fields = [
+    'groom', 'bride', 'weddingDate', 'coverBg', 'specialDayImg', 'message',
+    'groomFather', 'groomMother', 'groomAddress', 'brideFather', 'brideMother', 'brideAddress',
+    'ceremonyTime', 'ceremonyAddress', 'ceremonyMap', 'partyTime', 'partyAddress', 'partyMap',
+    'mapEmbed', 'mapAddressText', 'dresscodeText',
+    'groomBankBin', 'groomBankName', 'groomStk', 'groomAccountName', 'groomQrImg', 'groomBankInfo',
+    'brideBankBin', 'brideBankName', 'brideStk', 'brideAccountName', 'brideQrImg', 'brideBankInfo',
+    'musicLink', 'img1', 'img2', 'img3', 'img4', 'img5', 'img6'
+];
+
+function buildVietQrUrl(bankBin, accountNo, accountName) {
+    const bin = String(bankBin || "").trim();
+    const stk = String(accountNo || "").trim();
+    if (!bin || !stk) return "";
+    const accName = encodeURIComponent(String(accountName || "").trim().toUpperCase());
+    return `https://img.vietqr.io/image/${encodeURIComponent(bin)}-${encodeURIComponent(stk)}-compact2.png?accountName=${accName}`;
+}
+
+function updateQrPreview(prefix) {
+    const customImg = document.getElementById(prefix + "QrImg").value.trim();
+    const bin = document.getElementById(prefix + "BankBin").value.trim();
+    const stk = document.getElementById(prefix + "Stk").value.trim();
+    const accName = document.getElementById(prefix + "AccountName").value.trim();
+
+    const imgEl = document.getElementById(prefix === "groom" ? "previewGroomQr" : "previewBrideQr");
+    const noteEl = document.getElementById(prefix === "groom" ? "noteGroomQr" : "noteBrideQr");
+
+    const autoUrl = buildVietQrUrl(bin, stk, accName);
+    const finalSrc = customImg || autoUrl;
+
+    if (finalSrc) {
+        imgEl.src = finalSrc;
+        imgEl.style.display = "block";
+        noteEl.textContent = customImg ? "Đang dùng ảnh QR tải lên" : "Tự sinh mã VietQR từ Ngân hàng & STK";
+    } else {
+        imgEl.removeAttribute("src");
+        imgEl.style.display = "none";
+        noteEl.textContent = "Nhập Ngân hàng & STK để xem trước mã VietQR";
     }
-//------------------------------------------------------------------------
-function getCloudinaryFolder() {
-        const cleanId = getCustomerId().replace(/[^a-z0-9_-]/gi, "") || "mac-dinh";
-        return `thiep-cuoi/mau-11/${cleanId}`;
-    }
+}
 
-    async function uploadSingleFileToCloudinary(file, folder) {
-        const formData = new FormData();
-        formData.append("file", file);
-        formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
-        if (folder) {
-            formData.append("folder", folder);
+["groom", "bride"].forEach(prefix => {
+    const sel = document.getElementById(prefix + "BankSelect");
+    const binInput = document.getElementById(prefix + "BankBin");
+    const nameInput = document.getElementById(prefix + "BankName");
+
+    sel.addEventListener("change", () => {
+        if (!sel.value) return;
+        const [bin, bName] = sel.value.split("|");
+        binInput.value = bin || "";
+        if (bName && !nameInput.value.trim()) {
+            nameInput.value = bName;
+        } else if (bName) {
+            nameInput.value = bName;
         }
+        updateQrPreview(prefix);
+    });
 
-        const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/auto/upload`, {
+    [prefix + "BankBin", prefix + "Stk", prefix + "AccountName", prefix + "QrImg"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+            el.addEventListener("input", () => updateQrPreview(prefix));
+            el.addEventListener("change", () => updateQrPreview(prefix));
+        }
+    });
+});
+
+function syncBankSelectFromBin(prefix) {
+    const bin = document.getElementById(prefix + "BankBin").value.trim();
+    const sel = document.getElementById(prefix + "BankSelect");
+    const matched = Array.from(sel.options).find(opt => opt.value.startsWith(bin + "|") && bin);
+    sel.value = matched ? matched.value : "";
+}
+
+function setHint(targetId, msg, type = "") {
+    const el = document.getElementById("hint-" + targetId);
+    if (!el) return;
+    el.textContent = msg;
+    el.className = "upload-hint" + (type ? " " + type : "");
+}
+
+function clearAllHints() {
+    document.querySelectorAll(".upload-hint").forEach(el => {
+        el.textContent = "";
+        el.className = "upload-hint";
+    });
+}
+
+const fileInput = document.getElementById("cloudinaryFileInput");
+let activeTargetId = null;
+let activeMediaType = "image";
+
+document.querySelectorAll(".btn-upload").forEach(btn => {
+    btn.addEventListener("click", () => {
+        activeTargetId = btn.dataset.target;
+        activeMediaType = btn.dataset.type || "image";
+        fileInput.value = "";
+        fileInput.accept = activeMediaType === "audio" ? "audio/*,.mp3,.m4a,.wav,.ogg" : "image/*";
+        fileInput.click();
+    });
+});
+
+fileInput.addEventListener("change", async () => {
+    const file = fileInput.files && fileInput.files[0];
+    if (!file || !activeTargetId) return;
+
+    const targetId = activeTargetId;
+    const inputEl = document.getElementById(targetId);
+    const triggerBtn = document.querySelector(`.btn-upload[data-target="${targetId}"]`);
+
+    const customerSlug = getCustomerId().replace(/[^a-z0-9_-]/g, "") || "mac-dinh";
+    const folderPath = `thiepcuoi-online/mau-11/${customerSlug}`;
+
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+    formData.append("folder", folderPath);
+
+    if (triggerBtn) triggerBtn.disabled = true;
+    setHint(targetId, `Đang tải "${file.name}" lên Cloudinary...`);
+
+    try {
+        const endpoint = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/auto/upload`;
+        const res = await fetch(endpoint, {
             method: "POST",
             body: formData
         });
-        const result = await res.json();
-        if (!res.ok) {
-            throw new Error(result.error?.message || "Tải file lên Cloudinary thất bại");
+        const data = await res.json();
+
+        if (!res.ok || !data.secure_url) {
+            throw new Error(data.error?.message || "Upload thất bại");
         }
-        return result.secure_url;
-    }
 
-    async function handleFileSelect(fileInput, targetFieldId, isMultipleGallery) {
-        const files = Array.from(fileInput.files || []);
-        if (!files.length) return;
-
-        const targetEl = document.getElementById(targetFieldId);
-        const statusEl = document.getElementById(`status_${targetFieldId}`);
-        const groupEl = fileInput.closest(".form-group");
-        const buttons = groupEl ? groupEl.querySelectorAll("button") : [];
-        const folder = getCloudinaryFolder();
-
-        buttons.forEach(btn => btn.disabled = true);
-
-        try {
-            if (!isMultipleGallery) {
-                const file = files[0];
-                if (statusEl) statusEl.textContent = `⏳ Đang tải vào ${folder}: ${file.name}...`;
-                const url = await uploadSingleFileToCloudinary(file, folder);
-                if (targetEl) targetEl.value = url;
-                if (statusEl) statusEl.textContent = `✅ Đã lấy link (${folder}): ${file.name} (nhớ bấm "Lưu Thay Đổi")`;
-            } else {
-                const uploadedUrls = [];
-                for (let i = 0; i < files.length; i++) {
-                    if (statusEl) statusEl.textContent = `⏳ Đang tải (${i + 1}/${files.length}) vào ${folder}: ${files[i].name}...`;
-                    const url = await uploadSingleFileToCloudinary(files[i], folder);
-                    uploadedUrls.push(url);
-                }
-                if (targetEl) {
-                    const shouldReplace = document.getElementById("replaceGalleryMode")?.checked;
-                    if (shouldReplace) {
-                        targetEl.value = uploadedUrls.join("\n");
-                    } else {
-                        const existing = targetEl.value.trim();
-                        targetEl.value = existing ? `${existing}\n${uploadedUrls.join("\n")}` : uploadedUrls.join("\n");
-                    }
-                    updateGalleryCounter();
-                }
-                if (statusEl) statusEl.textContent = `✅ Đã cập nhật ${uploadedUrls.length} link ảnh vào ${folder} (nhớ bấm "Lưu Thay Đổi")`;
-            }
-        } catch (err) {
-            if (statusEl) statusEl.textContent = `❌ Lỗi: ${err.message}`;
-            alert(`Lỗi tải lên Cloudinary: ${err.message}`);
-        } finally {
-            buttons.forEach(btn => btn.disabled = false);
+        if (inputEl) {
+            inputEl.value = data.secure_url;
+            inputEl.dispatchEvent(new Event("input"));
         }
+        setHint(targetId, `Đã tải lên: ${file.name}`, "ok");
+        document.getElementById("statusText").style.color = "#15803d";
+        document.getElementById("statusText").innerText =
+            `Đã tải lên Cloudinary thành công! Nhớ bấm "TẠO & ĐỒNG BỘ" để lưu vào thiệp.`;
+    } catch (err) {
+        setHint(targetId, `Lỗi: ${err.message}`, "err");
+        document.getElementById("statusText").style.color = "#dc2626";
+        document.getElementById("statusText").innerText = `Lỗi tải lên Cloudinary: ${err.message}`;
+    } finally {
+        if (triggerBtn) triggerBtn.disabled = false;
     }
-    //-------------------------------------------------------------------
+});
 
-    async function handleAlbumBatchSelect(fileInput) {
-        const files = Array.from(fileInput.files || []);
-        if (!files.length) return;
+// === [MỚI THÊM 3] Hai hàm xử lý gộp/tách Giờ & Sự kiện mặc định ===
+function buildScheduleTextFromInputs() {
+    const rows = document.querySelectorAll("#scheduleRows .schedule-row");
+    const lines = [];
 
-        const statusEl = document.getElementById('status_albumBatch');
-        const selectedFiles = files.slice(0, 6);
-        const albumBtns = document.querySelectorAll('.upload-field-wrap button, [onclick*="fileAlbumBatch"]');
-        albumBtns.forEach(btn => btn.disabled = true);
+    rows.forEach(row => {
+        const timeInput = row.querySelector(".sched-time");
+        const eventInput = row.querySelector(".sched-event");
+        const timeVal = (timeInput ? timeInput.value : "").trim();
+        const customEvent = (eventInput ? eventInput.value : "").trim();
+        const defaultEvent = (timeInput?.dataset.default || "").trim();
 
-        try {
-            if (files.length > 6 && statusEl) {
-                statusEl.textContent = `⚠️ Chọn ${files.length} ảnh — chỉ tải tối đa 6 ảnh đầu tiên...`;
-            }
-            for (let i = 0; i < selectedFiles.length; i++) {
-                const slot = i + 1;
-                const slotStatus = document.getElementById(`status_img${slot}`);
-                if (statusEl) statusEl.textContent = `⏳ Đang tải (${i + 1}/${selectedFiles.length}): ${selectedFiles[i].name}...`;
-                if (slotStatus) slotStatus.textContent = `⏳ Đang tải...`;
-                const url = await uploadSingleFileToCloudinary(selectedFiles[i]);
-                if (document.getElementById(`img${slot}`)) document.getElementById(`img${slot}`).value = url;
-                if (slotStatus) slotStatus.textContent = `✅ Xong`;
-            }
-            if (statusEl) {
-                statusEl.textContent = `✅ Đã điền ${selectedFiles.length} ảnh vào album (nhớ bấm "LƯU THIỆP & TẠO LINK MÃ ID")`;
-            }
-        } catch (err) {
-            if (statusEl) statusEl.textContent = `❌ Lỗi: ${err.message}`;
-            alert(`Lỗi tải album lên Cloudinary: ${err.message}`);
-        } finally {
-            albumBtns.forEach(btn => btn.disabled = false);
+        // Chỉ lưu dòng khi có nhập giờ hoặc có nhập tên sự kiện riêng
+        if (timeVal || customEvent) {
+            const eventVal = customEvent || defaultEvent;
+            lines.push(`${timeVal} | ${eventVal}`);
         }
-    }
-
-    function getCustomerId() {
-        let id = document.getElementById('admCustomerId').value.trim().toLowerCase();
-        if(!id) { id = 'mac-dinh'; document.getElementById('admCustomerId').value = id; }
-        return id;
-    }
-
-    document.getElementById('btnLogin').addEventListener('click', function() {
-        if(document.getElementById('adminPass').value === "Thong@121976") {
-            document.getElementById('loginBox').style.display = 'none';
-            document.getElementById('adminPanel').style.display = 'block';
-            loadCurrentData();
-        } else { alert("Mật khẩu không chính xác!"); }
     });
 
-    document.getElementById('loadIdBtn').addEventListener('click', function() {
-        loadCurrentData();
+    return lines.join("\n");
+}
+
+function populateScheduleInputs(rawText) {
+    const rows = document.querySelectorAll("#scheduleRows .schedule-row");
+    rows.forEach(row => {
+        row.querySelector(".sched-time").value = "";
+        row.querySelector(".sched-event").value = "";
     });
 
-    const fields = [
-        'groomName', 'brideName', 'date', 'coverBg', 'specialDayImg', 'welcomeMessage',
-        'groomFather', 'groomMother', 'groomAddress', 'brideFather', 'brideMother', 'brideAddress',
-        'ceremonyTime', 'ceremonyAddress', 'ceremonyMap', 'partyTime', 'partyAddress', 'partyMap',
-        'musicLink', 'img1', 'img2', 'img3', 'img4', 'img5', 'img6'
-    ];
+    if (!rawText) return;
+    const lines = String(rawText).split(/\r?\n/).map(l => l.trim()).filter(Boolean);
 
-    function loadCurrentData() {
-        const customerId = getCustomerId();
-        document.getElementById('statusText').innerText = "Đang tải dữ liệu...";
-        
-        db.collection(COLLECTION_THIEP).doc(customerId).get().then((docSnap) => {
-            if(docSnap.exists) {
-                const d = docSnap.data();
-                fields.forEach(f => {
-                    const el = document.getElementById(f);
-                    if(el) el.value = d[f] || "";
-                });
-                document.getElementById('statusText').innerText = "Đã tải dữ liệu thành công cho ID: " + customerId;
-                showCardUrl(customerId);
-            } else {
-                fields.forEach(f => {
-                    const el = document.getElementById(f);
-                    if(el && f !== 'groomName' && f !== 'brideName') el.value = "";
-                });
-                document.getElementById('statusText').innerText = "Mã ID này chưa có dữ liệu. Hãy điền thông tin và bấm Lưu.";
-                document.getElementById('resultBox').style.display = 'none';
-            }
-            document.querySelectorAll('.upload-status').forEach(el => el.textContent = '');
-        }).catch(err => {
-            document.getElementById('statusText').innerText = "Lỗi tải: " + err.message;
-        });
-    }
+    lines.forEach((line, idx) => {
+        if (!rows[idx]) return;
+        const parts = line.split("|");
+        const timeVal = (parts[0] || "").trim();
+        const eventVal = parts.slice(1).join("|").trim();
+        const defaultEvent = (rows[idx].querySelector(".sched-time").dataset.default || "").trim();
 
-    function showCardUrl(customerId) {
-        const url = new URL(FILE_THIEP, window.location.href);
-        url.searchParams.set('id', customerId);
-        
-        document.getElementById('outputLink').value = url.href;
-        document.getElementById('viewBtn').href = url.href;
-        
-        document.getElementById('qrcode').innerHTML = "";
-        new QRCode(document.getElementById("qrcode"), { text: url.href, width: 140, height: 140 });
-        document.getElementById('resultBox').style.display = 'block';
-    }
+        rows[idx].querySelector(".sched-time").value = timeVal;
+        // Nếu tên sự kiện trùng với mặc định thì để trống ô sự kiện cho gọn
+        rows[idx].querySelector(".sched-event").value = (eventVal && eventVal !== defaultEvent) ? eventVal : "";
+    });
+}
+// === [HẾT PHẦN MỚI THÊM 3] ===
 
-    document.getElementById('btnSave').addEventListener('click', function() {
-        const customerId = getCustomerId();
-        document.getElementById('statusText').innerText = "Đang đồng bộ cơ sở dữ liệu...";
-        
-        const payload = {};
-        fields.forEach(f => {
-            const el = document.getElementById(f);
-            if(el) payload[f] = el.value.trim();
-        });
-        payload.updatedAt = firebase.firestore.FieldValue.serverTimestamp();
+function loadCurrentData() {
+    const customerId = getCustomerId();
+    clearAllHints();
+    document.getElementById('statusText').style.color = "orange";
+    document.getElementById('statusText').innerText = "Đang tải dữ liệu...";
 
-        db.collection(COLLECTION_THIEP).doc(customerId).set(payload).then(() => {
-            document.getElementById('statusText').innerText = "Lưu thành công cho mã ID: " + customerId;
+    db.collection(COLLECTION_THIEP).doc(customerId).get().then((docSnap) => {
+        if (docSnap.exists) {
+            const d = docSnap.data();
+            fields.forEach(f => {
+                const el = document.getElementById(f);
+                if (!el) return;
+                if (f === 'groom') el.value = d.groom || d.groomName || "";
+                else if (f === 'bride') el.value = d.bride || d.brideName || "";
+                else if (f === 'weddingDate') el.value = d.weddingDate || d.date || "";
+                else if (f === 'message') el.value = d.message || d.welcomeMessage || "";
+                else el.value = d[f] || "";
+            });
+            // === [MỚI THÊM 4a] Đổ dữ liệu scheduleText vào 2 cột Giờ & Sự kiện ===
+            populateScheduleInputs(d.scheduleText || "");
+            syncBankSelectFromBin("groom");
+            syncBankSelectFromBin("bride");
+            updateQrPreview("groom");
+            updateQrPreview("bride");
+            document.getElementById('statusText').style.color = "#15803d";
+            document.getElementById('statusText').innerText = "Đã tải dữ liệu thành công cho ID: " + customerId;
             showCardUrl(customerId);
-        }).catch(err => {
-            document.getElementById('statusText').innerText = "Lỗi đồng bộ: " + err.message;
-        });
+        } else {
+            fields.forEach(f => {
+                const el = document.getElementById(f);
+                if (el && f !== 'groom' && f !== 'bride') el.value = "";
+            });
+            // === [MỚI THÊM 4b] Xóa trắng 2 cột Giờ & Sự kiện khi tạo mới ===
+            populateScheduleInputs("");
+            document.getElementById("groomBankSelect").value = "";
+            document.getElementById("brideBankSelect").value = "";
+            updateQrPreview("groom");
+            updateQrPreview("bride");
+            document.getElementById('statusText').style.color = "orange";
+            document.getElementById('statusText').innerText = "Mã ID này chưa có dữ liệu. Hãy điền thông tin và bấm Lưu.";
+            document.getElementById('resultBox').style.display = 'none';
+        }
+    }).catch(err => {
+        document.getElementById('statusText').style.color = "#dc2626";
+        document.getElementById('statusText').innerText = "Lỗi tải: " + err.message;
     });
+}
+
+function showCardUrl(customerId) {
+    const url = new URL(FILE_THIEP, window.location.href);
+    url.searchParams.set('id', customerId);
+
+    document.getElementById('outputLink').value = url.href;
+    document.getElementById('viewBtn').href = url.href;
+
+    document.getElementById('qrcode').innerHTML = "";
+    new QRCode(document.getElementById("qrcode"), { text: url.href, width: 140, height: 140 });
+    document.getElementById('resultBox').style.display = 'block';
+}
+
+document.getElementById('btnSave').addEventListener('click', function() {
+    const customerId = getCustomerId();
+    document.getElementById('statusText').style.color = "orange";
+    document.getElementById('statusText').innerText = "Đang đồng bộ cơ sở dữ liệu...";
+
+    const payload = {};
+    fields.forEach(f => {
+        const el = document.getElementById(f);
+        if (el) payload[f] = el.value.trim();
+    });
+    // === [MỚI THÊM 5] Gộp 2 cột Giờ & Sự kiện thành chuỗi chuẩn lưu lên Firestore ===
+    payload.scheduleText = buildScheduleTextFromInputs();
+    payload.updatedAt = firebase.firestore.FieldValue.serverTimestamp();
+
+    db.collection(COLLECTION_THIEP).doc(customerId).set(payload).then(() => {
+        document.getElementById('statusText').style.color = "#15803d";
+        document.getElementById('statusText').innerText = "Lưu thành công cho mã ID: " + customerId;
+        showCardUrl(customerId);
+    }).catch(err => {
+        document.getElementById('statusText').style.color = "#dc2626";
+        document.getElementById('statusText').innerText = "Lỗi đồng bộ: " + err.message;
+    });
+});
 </script>
 </body>
 </html>
