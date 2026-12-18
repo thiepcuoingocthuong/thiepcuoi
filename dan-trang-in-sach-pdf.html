@@ -1,0 +1,1481 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Công Cụ Dàn Trang &amp; Ghép PDF / Word In Sách</title>
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: #eef1f5;
+      color: #222;
+    }
+    .page-wrapper {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .topbar {
+      background: #ffffff;
+      border-bottom: 1px solid #d5dbe3;
+      padding: 12px 20px;
+    }
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      border: 3px solid #a30f0f;
+      background: #fff;
+      border-radius: 10px;
+      padding: 7px 14px;
+      text-decoration: none;
+      color: #a30f0f;
+      font-weight: bold;
+      font-size: 16px;
+    }
+    .brand-badge {
+      background: linear-gradient(#b51204, #6c0400);
+      color: #fff;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+    .env-badge {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      color: #334155;
+    }
+    .env-badge.ready {
+      background: #ecfdf5;
+      border-color: #a7f3d0;
+      color: #065f46;
+    }
+    .main-container {
+      max-width: 1120px;
+      width: 100%;
+      margin: 20px auto;
+      padding: 0 16px;
+      flex: 1;
+    }
+    .card {
+      background: #fff;
+      border: 1px solid #d5dbe3;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .steps-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .step-chip {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #a30f0f;
+      color: #fff;
+      font-weight: bold;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 12px;
+    }
+    .dropzone {
+      border: 2px dashed #8c96a4;
+      background: linear-gradient(#e9edf2, #fafafa);
+      border-radius: 8px;
+      padding: 18px;
+      text-align: center;
+    }
+    .dropzone.dragover {
+      border-color: #a30f0f;
+      background: #fff5f5;
+    }
+    .btn-select {
+      background: #a30f0f;
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .btn-select:hover { background: #850b0b; }
+    .file-list {
+      margin-top: 12px;
+      text-align: left;
+    }
+    .file-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: #fff;
+      border: 1px solid #d1d5db;
+      border-radius: 5px;
+      padding: 8px 12px;
+      margin-bottom: 6px;
+      font-size: 13px;
+    }
+    .file-tag {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: bold;
+      margin-left: 6px;
+      background: #fee2e2;
+      color: #991b1b;
+    }
+    .file-tag.word {
+      background: #dbeafe;
+      color: #1e40af;
+    }
+    .file-actions {
+      display: flex;
+      gap: 5px;
+    }
+    .btn-mini {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      padding: 3px 8px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .btn-remove {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+      border-radius: 4px;
+      padding: 3px 9px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    /* Layout Panel */
+    .prefs-box {
+      margin-top: 18px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      overflow: hidden;
+      background: #ffffff;
+    }
+    .prefs-header {
+      background: #a30f0f;
+      color: #fff;
+      padding: 10px 16px;
+      font-weight: bold;
+      font-size: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .pref-panel {
+      padding: 16px;
+      font-size: 14px;
+    }
+    .layout-note {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      padding: 10px 12px;
+      border-radius: 5px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .layout-row {
+      display: grid;
+      grid-template-columns: 220px 1fr 165px;
+      gap: 14px;
+      align-items: center;
+      padding: 13px 0;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    .layout-row:last-child { border-bottom: none; }
+    .layout-label-title {
+      font-weight: bold;
+      color: #1f2937;
+      margin-bottom: 3px;
+    }
+    .layout-label-desc {
+      font-size: 12px;
+      color: #6b7280;
+    }
+    .layout-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .margin-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(155px, 1fr));
+      gap: 10px 16px;
+      width: 100%;
+    }
+    .margin-field {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+    }
+    .margin-field input[type="number"],
+    .num-input {
+      width: 72px;
+      padding: 5px 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      font-size: 13px;
+    }
+    select, input[type="text"] {
+      padding: 6px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      font-size: 13px;
+    }
+    .layout-preview {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      border-radius: 6px;
+      padding: 10px;
+      text-align: center;
+      font-size: 12px;
+      color: #334155;
+    }
+    .preview-sheet {
+      display: inline-flex;
+      border: 2px solid #475569;
+      background: #ffffff;
+      border-radius: 3px;
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+    .preview-half {
+      width: 38px;
+      height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 12px;
+      background: #fffbeb;
+    }
+    .preview-half + .preview-half {
+      border-left: 1px dashed #94a3b8;
+      background: #f1f5f9;
+    }
+
+    .output-bar {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid #e5e7eb;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: center;
+    }
+    .action-area {
+      text-align: center;
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+    }
+    .btn-preview {
+      background: #1e3a8a;
+      color: #fff;
+      border: none;
+      padding: 13px 26px;
+      font-size: 15px;
+      font-weight: bold;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .btn-preview:hover { background: #172d6b; }
+    .btn-preview:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    .btn-convert {
+      background: linear-gradient(#c81e1e, #8e0c0c);
+      color: #fff;
+      border: none;
+      padding: 13px 34px;
+      font-size: 15px;
+      font-weight: bold;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .btn-convert:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    .utility-bar {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .btn-secondary {
+      background: #f1f5f9;
+      color: #1e293b;
+      border: 1px solid #cbd5e1;
+      padding: 7px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .status-box {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 6px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      font-size: 13px;
+      display: none;
+      line-height: 1.5;
+    }
+    .status-box.error {
+      background: #fef2f2;
+      border-color: #fecaca;
+      color: #991b1b;
+    }
+    .status-box.success {
+      background: #ecfdf5;
+      border-color: #a7f3d0;
+      color: #065f46;
+    }
+
+    /* Result Preview Box */
+    .result-preview-card {
+      margin-top: 20px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #f8fafc;
+      overflow: hidden;
+      display: none;
+    }
+    .result-preview-header {
+      background: #1e293b;
+      color: #fff;
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+    }
+    .preview-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-nav {
+      background: #334155;
+      color: #fff;
+      border: 1px solid #475569;
+      border-radius: 5px;
+      padding: 5px 11px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .btn-nav:hover:not(:disabled) { background: #475569; }
+    .btn-nav:disabled { opacity: 0.45; cursor: not-allowed; }
+    .preview-stage {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      background: #cbd5e1;
+    }
+    .sheet-frame {
+      background: #fff;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.22);
+      border-radius: 4px;
+      padding: 8px;
+      max-width: 100%;
+      overflow: auto;
+    }
+    .sheet-frame canvas {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      background: #fff;
+    }
+    .thumb-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      width: 100%;
+      max-width: 1020px;
+      padding: 6px 4px;
+    }
+    .thumb-item {
+      flex: 0 0 auto;
+      border: 2px solid transparent;
+      border-radius: 5px;
+      background: #fff;
+      padding: 4px 8px;
+      font-size: 12px;
+      cursor: pointer;
+      color: #1e293b;
+      font-weight: bold;
+    }
+    .thumb-item.active {
+      border-color: #a30f0f;
+      background: #fef2f2;
+      color: #a30f0f;
+    }
+
+        .loading-banner {
+      display: none;
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: 6px;
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      color: #92400e;
+      font-size: 13px;
+      font-weight: bold;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    .loading-banner.active {
+      display: flex;
+    }
+    .loading-spinner {
+      width: 16px;
+      height: 16px;
+      border: 2.5px solid #f59e0b;
+      border-top-color: #92400e;
+      border-radius: 50%;
+      animation: spinLoader 0.8s linear infinite;
+      flex-shrink: 0;
+    }
+    @keyframes spinLoader {
+      to { transform: rotate(360deg); }
+    }
+
+    .print-sheet-container {
+      display: none;
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+      }
+      .topbar,
+      .card > .steps-bar,
+      .card > .dropzone,
+      .card > .prefs-box,
+      .card > .output-bar,
+      .card > .action-area,
+      .card > .utility-bar,
+      .card > .status-box,
+      .result-preview-header,
+      .thumb-strip,
+      .sheet-frame {
+        display: none !important;
+      }
+      .main-container {
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .card {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .result-preview-card {
+        display: block !important;
+        border: none !important;
+        background: #ffffff !important;
+        margin: 0 !important;
+      }
+      .preview-stage {
+        padding: 0 !important;
+        background: #ffffff !important;
+      }
+      .print-sheet-container {
+        display: block !important;
+        width: 100%;
+      }
+      @page {
+        margin: 8mm;
+      }
+      .print-sheet-page {
+        page-break-after: always;
+        break-after: page;
+        page-break-inside: avoid;
+        break-inside: avoid;
+        display: block;
+        width: 100%;
+        overflow: hidden;
+      }
+      .print-sheet-page:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+      .print-sheet-page img {
+        display: block;
+        width: 100%;
+        max-height: 185mm;
+        height: auto;
+        object-fit: contain;
+        margin: 0 auto;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .layout-row { grid-template-columns: 1fr; }
+      .margin-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrapper">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a href="#" class="brand-box">
+          <span>DÀN TRANG PDF / WORD IN SÁCH</span>
+          <span class="brand-badge">BOOKLET + PREVIEW</span>
+        </a>
+        <div id="envBadge" class="env-badge">Đang kiểm tra môi trường...</div>
+      </div>
+    </header>
+
+    <main class="main-container">
+      <section class="card">
+        <div class="steps-bar">
+          <div class="step-chip"><span class="step-num">1</span><span>Chọn file <strong>.PDF</strong>, <strong>.DOCX</strong> hoặc <strong>.DOC</strong> (tự động giữ nguyên bố cục Word gốc).</span></div>
+          <div class="step-chip"><span class="step-num">2</span><span>Chọn kiểu <strong>Booklet (Đóng sách)</strong> hoặc <strong>2 trang/tờ</strong>, khổ giấy và lề.</span></div>
+          <div class="step-chip"><span class="step-num">3</span><span>Bấm <strong>Xem trước kết quả</strong> để kiểm tra từng mặt giấy rồi xuất PDF.</span></div>
+        </div>
+
+        <div class="dropzone" id="dropzone">
+          <p style="margin: 0 0 10px; font-weight: bold;">Kéo thả các file PDF / DOCX / DOC vào đây hoặc bấm nút bên dưới</p>
+          <button type="button" class="btn-select" id="btnChooseFile">Chọn file PDF / Word (.doc, .docx)</button>
+          <input type="file" id="fileInput" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple hidden>
+          <div class="loading-banner" id="loadingBanner" role="status" aria-live="polite">
+            <span class="loading-spinner"></span>
+            <span id="loadingBannerText">Đang nạp file, vui lòng chờ...</span>
+          </div>
+          <div class="file-list" id="fileList"></div>
+        </div>
+
+        <div class="prefs-box">
+          <div class="prefs-header">
+            <span>Thiết lập Layout &amp; Dàn trang in sách</span>
+            <span id="totalPagesBadge" style="font-weight: normal; font-size: 13px;">Chưa có trang nào</span>
+          </div>
+
+          <div class="pref-panel">
+            <div class="layout-note">
+              <strong>Cách hoạt động với file Word (.doc / .docx):</strong> Khi chạy trong ứng dụng, công cụ tự động dùng engine Microsoft Word (hoặc LibreOffice) trên máy để xuất file Word sang PDF nền trước nên <strong>giữ nguyên 100% font chữ, bảng biểu, hình ảnh và ngắt trang gốc</strong>, sau đó ghép chung với các file khác theo bố cục Booklet.
+            </div>
+
+            <!-- 1. PDF page layout -->
+            <div class="layout-row">
+              <div>
+                <div class="layout-label-title">Kiểu dàn trang (PDF layout):</div>
+                <div class="layout-label-desc">Sắp xếp trang để đóng sách hoặc in ghép</div>
+              </div>
+              <div class="layout-controls">
+                <select id="pdfPageLayout">
+                  <option value="booklet">Booklet (Đóng sách gấp đôi - 2 trang/mặt)</option>
+                  <option value="2up">2 trang / tờ (Nối tiếp 1-2, 3-4)</option>
+                  <option value="single">1 trang / tờ (Chuẩn hóa khổ giấy &amp; lề)</option>
+                </select>
+                <select id="sheetSide">
+                  <option value="both">Xuất cả mặt trước &amp; mặt sau (In 2 mặt)</option>
+                  <option value="front">Chỉ xuất các mặt lẻ (Mặt trước)</option>
+                  <option value="back">Chỉ xuất các mặt chẵn (Mặt sau)</option>
+                </select>
+              </div>
+              <div class="layout-preview">
+                <div class="preview-sheet">
+                  <div class="preview-half" id="prevLeft">Cuối</div>
+                  <div class="preview-half" id="prevRight">1</div>
+                </div>
+                <div id="prevLayoutText">Booklet (Gấp đôi)</div>
+              </div>
+            </div>
+
+            <!-- 2. Reading direction -->
+            <div class="layout-row">
+              <div>
+                <div class="layout-label-title">Hướng đọc (Reading direction):</div>
+                <div class="layout-label-desc">Chiều lật trang của cuốn sách</div>
+              </div>
+              <div class="layout-controls">
+                <select id="readingOrder">
+                  <option value="ltr">Trái sang phải (Sách tiếng Việt / tiếng Anh)</option>
+                  <option value="rtl">Phải sang trái (Sách đọc ngược)</option>
+                </select>
+              </div>
+              <div class="layout-preview" id="prevDirectionText">Trái → Phải</div>
+            </div>
+
+            <!-- 3. Printer settings -->
+            <div class="layout-row">
+              <div>
+                <div class="layout-label-title">Chế độ in (Printer settings):</div>
+                <div class="layout-label-desc">Hướng lật giấy khi in 2 mặt</div>
+              </div>
+              <div class="layout-controls">
+                <select id="printerMode">
+                  <option value="duplex-short">In 2 mặt - Lật cạnh ngắn (Chuẩn cho Booklet ngang)</option>
+                  <option value="duplex-long">In 2 mặt - Lật cạnh dài (Xoay ngược mặt sau 180°)</option>
+                </select>
+              </div>
+              <div class="layout-preview" id="prevPrinterText">Lật cạnh ngắn</div>
+            </div>
+
+            <!-- 4. Page layout -->
+            <div class="layout-row">
+              <div>
+                <div class="layout-label-title">Khổ giấy xuất (Page size):</div>
+                <div class="layout-label-desc">Kích thước tờ giấy đưa vào máy in</div>
+              </div>
+              <div class="layout-controls">
+                <select id="paperSize">
+                  <option value="A4">A4 (210 &times; 297 mm)</option>
+                  <option value="A3">A3 (297 &times; 420 mm)</option>
+                  <option value="A5">A5 (148 &times; 210 mm)</option>
+                  <option value="Letter">Letter (215.9 &times; 279.4 mm)</option>
+                </select>
+                <select id="pageOrientation">
+                  <option value="landscape">Ngang (Landscape - Khuyên dùng cho Booklet)</option>
+                  <option value="portrait">Dọc (Portrait)</option>
+                </select>
+              </div>
+              <div class="layout-preview" id="prevPaperText">A4 · Ngang</div>
+            </div>
+
+            <!-- 5. Outer margin -->
+            <div class="layout-row">
+              <div>
+                <div class="layout-label-title">Lề ngoài (Outer margin):</div>
+                <div class="layout-label-desc">Khoảng trắng mép ngoài tờ giấy (mm)</div>
+              </div>
+              <div class="margin-grid">
+                <label class="margin-field">Trên (Top): <input type="number" id="marginTop" min="0" max="100" value="5"> mm</label>
+                <label class="margin-field">Dưới (Bottom): <input type="number" id="marginBottom" min="0" max="100" value="5"> mm</label>
+                <label class="margin-field">Trái (Left): <input type="number" id="marginLeft" min="0" max="100" value="5"> mm</label>
+                <label class="margin-field">Phải (Right): <input type="number" id="marginRight" min="0" max="100" value="5"> mm</label>
+              </div>
+              <div class="layout-preview" id="prevOuterMargin">T:5 B:5 L:5 R:5 mm</div>
+            </div>
+
+            <!-- 6. Inner margin -->
+            <div class="layout-row">
+              <div>
+                <div class="layout-label-title">Lề gáy giữa (Inner margin):</div>
+                <div class="layout-label-desc">Khoảng hở ở gáy gấp đôi giữa 2 trang (mm)</div>
+              </div>
+              <div class="layout-controls">
+                <input type="number" id="innerMarginVal" class="num-input" min="0" max="100" value="4">
+                <span>mm (Tổng khoảng cách giữa 2 trang con)</span>
+              </div>
+              <div class="layout-preview" id="prevInnerMargin">Gáy giữa: 4 mm</div>
+            </div>
+
+            <!-- 7. Tùy chọn thêm -->
+            <div class="layout-row">
+              <div>
+                <div class="layout-label-title">Tùy chọn in ấn:</div>
+                <div class="layout-label-desc">Đường cắt/gấp &amp; canh giữa</div>
+              </div>
+              <div class="layout-controls">
+                <label style="font-size: 13px; cursor: pointer;">
+                  <input type="checkbox" id="drawFoldLine" checked> Vẽ đường nét đứt mờ ở gáy gấp đôi
+                </label>
+              </div>
+              <div class="layout-preview">Đường gấp: Bật</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="output-bar">
+          <label style="font-size: 14px;">
+            <strong>Tên file PDF xuất ra:</strong>
+            <input type="text" id="outputNameInput" value="sach-da-dan-trang" style="width: 240px;">
+            <span>.pdf</span>
+          </label>
+        </div>
+
+        <div class="action-area">
+          <button type="button" class="btn-preview" id="btnPreviewResult">Xem trước kết quả dàn trang</button>
+          <button type="button" class="btn-convert" id="btnBuildPdf">Ghép &amp; Xuất File PDF In Sách</button>
+        </div>
+
+        <div class="utility-bar">
+          <button type="button" class="btn-secondary" id="btnSaveLayout">Lưu cấu hình</button>
+          <button type="button" class="btn-secondary" id="btnResetLayout">Đặt lại mặc định</button>
+        </div>
+
+        <div class="status-box" id="statusBox"></div>
+
+        <!-- Khung xem trước trực quan từng tờ / mặt giấy kết quả -->
+        <div class="result-preview-card" id="resultPreviewCard">
+          <div class="result-preview-header">
+            <div id="previewSummaryLabel">Xem trước kết quả dàn trang</div>
+            <div class="preview-toolbar">
+              <button type="button" class="btn-nav" id="btnPrevSheet">← Mặt trước</button>
+              <span id="previewPageCounter" style="font-weight: bold; padding: 0 6px;">0 / 0</span>
+              <button type="button" class="btn-nav" id="btnNextSheet">Mặt sau →</button>
+              <button type="button" class="btn-nav" id="btnZoomOut">-</button>
+              <span id="previewZoomLabel" style="min-width: 44px; text-align: center;">100%</span>
+              <button type="button" class="btn-nav" id="btnZoomIn">+</button>
+              <button type="button" class="btn-nav" id="btnPrintPreview" style="background:#a30f0f;border-color:#7f0b0b;font-weight:bold;">In kết quả...</button>
+            </div>
+          </div>
+          <div class="preview-stage">
+            <div class="thumb-strip" id="thumbStrip"></div>
+            <div class="sheet-frame">
+              <canvas id="previewCanvas"></canvas>
+            </div>
+            <div class="print-sheet-container" id="printSheetContainer"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'booklet_pdf_layout_prefs_v1';
+    const MM_TO_PT = 72 / 25.4;
+
+    const PAPER_SIZES_MM = {
+      A3: [297, 420],
+      A4: [210, 297],
+      A5: [148, 210],
+      Letter: [215.9, 279.4]
+    };
+
+    if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    // Danh sách file đã nạp: { name, sourceType: 'PDF' | 'WORD', bytes, pageCount }
+    let loadedFiles = [];
+
+    // Trạng thái xem trước kết quả
+    let previewPdfDoc = null;
+    let currentSheetNum = 1;
+    let totalPreviewSheets = 0;
+    let previewScale = 1.0;
+
+    const els = {
+      envBadge: document.getElementById('envBadge'),
+      dropzone: document.getElementById('dropzone'),
+      fileInput: document.getElementById('fileInput'),
+      fileList: document.getElementById('fileList'),
+      totalPagesBadge: document.getElementById('totalPagesBadge'),
+      pdfPageLayout: document.getElementById('pdfPageLayout'),
+      sheetSide: document.getElementById('sheetSide'),
+      readingOrder: document.getElementById('readingOrder'),
+      printerMode: document.getElementById('printerMode'),
+      paperSize: document.getElementById('paperSize'),
+      pageOrientation: document.getElementById('pageOrientation'),
+      marginTop: document.getElementById('marginTop'),
+      marginBottom: document.getElementById('marginBottom'),
+      marginLeft: document.getElementById('marginLeft'),
+      marginRight: document.getElementById('marginRight'),
+      innerMarginVal: document.getElementById('innerMarginVal'),
+      drawFoldLine: document.getElementById('drawFoldLine'),
+      outputNameInput: document.getElementById('outputNameInput'),
+      btnPreviewResult: document.getElementById('btnPreviewResult'),
+      btnBuildPdf: document.getElementById('btnBuildPdf'),
+      statusBox: document.getElementById('statusBox'),
+      resultPreviewCard: document.getElementById('resultPreviewCard'),
+      previewSummaryLabel: document.getElementById('previewSummaryLabel'),
+      previewPageCounter: document.getElementById('previewPageCounter'),
+      previewZoomLabel: document.getElementById('previewZoomLabel'),
+      btnPrevSheet: document.getElementById('btnPrevSheet'),
+      btnNextSheet: document.getElementById('btnNextSheet'),
+      btnZoomOut: document.getElementById('btnZoomOut'),
+      btnZoomIn: document.getElementById('btnZoomIn'),
+      thumbStrip: document.getElementById('thumbStrip'),
+      previewCanvas: document.getElementById('previewCanvas'),
+      btnChooseFile: document.getElementById('btnChooseFile'),
+      loadingBanner: document.getElementById('loadingBanner'),
+      loadingBannerText: document.getElementById('loadingBannerText'),
+      btnPrintPreview: document.getElementById('btnPrintPreview'),
+      printSheetContainer: document.getElementById('printSheetContainer')
+    };
+
+    const hasElectronWordSupport = Boolean(
+      window.electronWordConverter && typeof window.electronWordConverter.convertWordToPdf === 'function'
+    );
+
+    if (hasElectronWordSupport) {
+      els.envBadge.textContent = 'Sẵn sàng xử lý PDF + DOC / DOCX trên ứng dụng';
+      els.envBadge.classList.add('ready');
+    } else {
+      els.envBadge.textContent = 'Chế độ trình duyệt (Hỗ trợ trực tiếp PDF)';
+    }
+
+    function showStatus(msg, type = 'info') {
+      els.statusBox.style.display = 'block';
+      els.statusBox.className = 'status-box' + (type === 'error' ? ' error' : type === 'success' ? ' success' : '');
+      els.statusBox.textContent = msg;
+    }
+
+    function updatePreviews() {
+      const layout = els.pdfPageLayout.value;
+      const order = els.readingOrder.value;
+      const prevLeft = document.getElementById('prevLeft');
+      const prevRight = document.getElementById('prevRight');
+
+      if (layout === 'booklet') {
+        prevLeft.textContent = order === 'ltr' ? 'Cuối' : '1';
+        prevRight.textContent = order === 'ltr' ? '1' : 'Cuối';
+        document.getElementById('prevLayoutText').textContent = 'Booklet (Đóng sách)';
+      } else if (layout === '2up') {
+        prevLeft.textContent = order === 'ltr' ? '1' : '2';
+        prevRight.textContent = order === 'ltr' ? '2' : '1';
+        document.getElementById('prevLayoutText').textContent = '2 trang / tờ';
+      } else {
+        prevLeft.textContent = '1';
+        prevRight.textContent = '2';
+        document.getElementById('prevLayoutText').textContent = '1 trang / tờ';
+      }
+
+      document.getElementById('prevDirectionText').textContent =
+        order === 'ltr' ? 'Trái → Phải' : 'Phải → Trái';
+      document.getElementById('prevPrinterText').textContent =
+        els.printerMode.value === 'duplex-short' ? 'Lật cạnh ngắn' : 'Lật cạnh dài (xoay 180°)';
+      document.getElementById('prevPaperText').textContent =
+        `${els.paperSize.value} · ${els.pageOrientation.value === 'landscape' ? 'Ngang' : 'Dọc'}`;
+      document.getElementById('prevOuterMargin').textContent =
+        `T:${els.marginTop.value} B:${els.marginBottom.value} L:${els.marginLeft.value} R:${els.marginRight.value} mm`;
+      document.getElementById('prevInnerMargin').textContent =
+        `Gáy giữa: ${els.innerMarginVal.value} mm`;
+    }
+
+    document.querySelectorAll('.pref-panel input, .pref-panel select').forEach(el => {
+      el.addEventListener('change', updatePreviews);
+      el.addEventListener('input', updatePreviews);
+    });
+
+    let isLoadingFiles = false;
+
+    function setFileLoadingState(active, message = '') {
+      isLoadingFiles = active;
+      els.btnChooseFile.disabled = active;
+      els.fileInput.disabled = active;
+      if (active) {
+        els.loadingBanner.classList.add('active');
+        els.loadingBannerText.textContent = message;
+        showStatus(message, 'info');
+      } else {
+        els.loadingBanner.classList.remove('active');
+        els.loadingBannerText.textContent = '';
+      }
+    }
+
+    async function handleFiles(fileListObj) {
+      if (isLoadingFiles) {
+        showStatus('Đang nạp file trước đó, vui lòng chờ hoàn tất rồi hãy chọn thêm file.', 'info');
+        return;
+      }
+
+      const filesArr = Array.from(fileListObj || []);
+      if (!filesArr.length) return;
+
+      if (typeof PDFLib === 'undefined') {
+        showStatus('Không tải được thư viện pdf-lib. Hãy kiểm tra kết nối mạng hoặc nhúng file pdf-lib.min.js cục bộ.', 'error');
+        return;
+      }
+
+      let addedCount = 0;
+      setFileLoadingState(true, `Đang chuẩn bị nạp ${filesArr.length} file, vui lòng chờ...`);
+
+      try {
+        for (let i = 0; i < filesArr.length; i++) {
+          const file = filesArr[i];
+          const progressPrefix = `[${i + 1}/${filesArr.length}]`;
+          const lowerName = file.name.toLowerCase();
+          const isPdf = lowerName.endsWith('.pdf') || file.type === 'application/pdf';
+          const isWord = lowerName.endsWith('.docx') || lowerName.endsWith('.doc');
+
+          if (!isPdf && !isWord) {
+            showStatus(`${progressPrefix} Bỏ qua "${file.name}" vì chỉ hỗ trợ .pdf, .docx, .doc.`, 'error');
+            continue;
+          }
+
+          try {
+            if (isPdf) {
+              setFileLoadingState(true, `${progressPrefix} Đang nạp file PDF "${file.name}", vui lòng chờ...`);
+              const arrayBuffer = await file.arrayBuffer();
+              const pdfDoc = await PDFLib.PDFDocument.load(arrayBuffer, { ignoreEncryption: true });
+              loadedFiles.push({
+                name: file.name,
+                sourceType: 'PDF',
+                bytes: arrayBuffer,
+                pageCount: pdfDoc.getPageCount()
+              });
+              addedCount++;
+              renderFileList();
+            } else if (isWord) {
+              if (!hasElectronWordSupport) {
+                showStatus(
+                  `File "${file.name}" là file Word (.doc/.docx). Hãy mở trang này trong ứng dụng Electron đã cài đặt để tự động giữ nguyên bố cục Word, hoặc lưu sang PDF trong Word trước.`,
+                  'error'
+                );
+                continue;
+              }
+
+              const filePath = window.electronWordConverter.getFilePath(file);
+              if (!filePath) {
+                showStatus(`Không lấy được đường dẫn file "${file.name}".`, 'error');
+                continue;
+              }
+
+              setFileLoadingState(true, `${progressPrefix} Đang nạp & chuyển file Word "${file.name}" sang PDF (có thể mất vài giây), vui lòng chờ...`);
+              const convertedRaw = await window.electronWordConverter.convertWordToPdf(filePath);
+              const pdfBytes = convertedRaw instanceof Uint8Array
+                ? convertedRaw
+                : new Uint8Array(convertedRaw);
+
+              const pdfDoc = await PDFLib.PDFDocument.load(pdfBytes, { ignoreEncryption: true });
+              loadedFiles.push({
+                name: file.name,
+                sourceType: 'WORD',
+                bytes: pdfBytes,
+                pageCount: pdfDoc.getPageCount()
+              });
+              addedCount++;
+              renderFileList();
+            }
+          } catch (err) {
+            showStatus(`${progressPrefix} Không thể xử lý file "${file.name}": ${err.message}`, 'error');
+          }
+        }
+      } finally {
+        setFileLoadingState(false);
+      }
+
+      renderFileList();
+      if (addedCount > 0) {
+        const totalPages = loadedFiles.reduce((sum, f) => sum + f.pageCount, 0);
+        showStatus(`Đã nạp xong ${addedCount} file (hiện có ${loadedFiles.length} file · ${totalPages} trang).`, 'success');
+      }
+    }
+
+    function renderFileList() {
+      const totalPages = loadedFiles.reduce((sum, f) => sum + f.pageCount, 0);
+      els.totalPagesBadge.textContent = loadedFiles.length
+        ? `${loadedFiles.length} file · Tổng ${totalPages} trang`
+        : 'Chưa có trang nào';
+
+      if (!loadedFiles.length) {
+        els.fileList.innerHTML = '';
+        return;
+      }
+
+      els.fileList.innerHTML = loadedFiles.map((f, idx) => `
+        <div class="file-row">
+          <span>
+            <strong>${idx + 1}.</strong> ${f.name}
+            <span class="file-tag ${f.sourceType === 'WORD' ? 'word' : ''}">${f.sourceType}</span>
+            <em>(${f.pageCount} trang)</em>
+          </span>
+          <div class="file-actions">
+            <button type="button" class="btn-mini" onclick="moveFile(${idx}, -1)" ${idx === 0 ? 'disabled' : ''}>↑</button>
+            <button type="button" class="btn-mini" onclick="moveFile(${idx}, 1)" ${idx === loadedFiles.length - 1 ? 'disabled' : ''}>↓</button>
+            <button type="button" class="btn-remove" onclick="removeFile(${idx})">Xóa</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.moveFile = function(idx, dir) {
+      const target = idx + dir;
+      if (target < 0 || target >= loadedFiles.length) return;
+      const temp = loadedFiles[idx];
+      loadedFiles[idx] = loadedFiles[target];
+      loadedFiles[target] = temp;
+      renderFileList();
+    };
+
+    window.removeFile = function(idx) {
+      loadedFiles.splice(idx, 1);
+      renderFileList();
+    };
+
+    document.getElementById('btnChooseFile').addEventListener('click', () => els.fileInput.click());
+    els.fileInput.addEventListener('change', (e) => {
+      handleFiles(e.target.files);
+      els.fileInput.value = '';
+    });
+
+    els.dropzone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      els.dropzone.classList.add('dragover');
+    });
+    els.dropzone.addEventListener('dragleave', () => els.dropzone.classList.remove('dragover'));
+    els.dropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      els.dropzone.classList.remove('dragover');
+      handleFiles(e.dataTransfer.files);
+    });
+
+    function buildBookletPairs(totalPages, readingOrder) {
+      const paddedTotal = Math.ceil(totalPages / 4) * 4;
+      const pages = [];
+      for (let i = 0; i < paddedTotal; i++) {
+        pages.push(i < totalPages ? i : null);
+      }
+
+      const sheets = [];
+      let leftIdx = 0;
+      let rightIdx = paddedTotal - 1;
+      let isFront = true;
+
+      while (leftIdx < rightIdx) {
+        let pLeft, pRight;
+        if (isFront) {
+          pLeft = readingOrder === 'ltr' ? pages[rightIdx] : pages[leftIdx];
+          pRight = readingOrder === 'ltr' ? pages[leftIdx] : pages[rightIdx];
+        } else {
+          pLeft = readingOrder === 'ltr' ? pages[leftIdx] : pages[rightIdx];
+          pRight = readingOrder === 'ltr' ? pages[rightIdx] : pages[leftIdx];
+        }
+        sheets.push({ left: pLeft, right: pRight, isBack: !isFront });
+        leftIdx++;
+        rightIdx--;
+        isFront = !isFront;
+      }
+      return { sheets, paddedTotal };
+    }
+
+    function buildTwoUpPairs(totalPages, readingOrder) {
+      const sheets = [];
+      let isBack = false;
+      for (let i = 0; i < totalPages; i += 2) {
+        const p1 = i;
+        const p2 = i + 1 < totalPages ? i + 1 : null;
+        sheets.push({
+          left: readingOrder === 'ltr' ? p1 : p2,
+          right: readingOrder === 'ltr' ? p2 : p1,
+          isBack
+        });
+        isBack = !isBack;
+      }
+      return sheets;
+    }
+
+    // Tạo PDF kết quả đã dàn trang theo cấu hình hiện tại (trả về Uint8Array)
+    async function generateLaidOutPdfBytes() {
+      const { PDFDocument, rgb, degrees } = PDFLib;
+
+      const mergedSource = await PDFDocument.create();
+      for (const item of loadedFiles) {
+        const srcDoc = await PDFDocument.load(item.bytes, { ignoreEncryption: true });
+        const copied = await mergedSource.copyPages(srcDoc, srcDoc.getPageIndices());
+        copied.forEach(p => mergedSource.addPage(p));
+      }
+
+      const totalSourcePages = mergedSource.getPageCount();
+      if (totalSourcePages === 0) {
+        throw new Error('Các file đầu vào không có trang nào hợp lệ.');
+      }
+
+      const [shortMm, longMm] = PAPER_SIZES_MM[els.paperSize.value] || PAPER_SIZES_MM.A4;
+      const isLandscape = els.pageOrientation.value === 'landscape';
+      const sheetW = (isLandscape ? longMm : shortMm) * MM_TO_PT;
+      const sheetH = (isLandscape ? shortMm : longMm) * MM_TO_PT;
+
+      const mTop = (Number(els.marginTop.value) || 0) * MM_TO_PT;
+      const mBottom = (Number(els.marginBottom.value) || 0) * MM_TO_PT;
+      const mLeft = (Number(els.marginLeft.value) || 0) * MM_TO_PT;
+      const mRight = (Number(els.marginRight.value) || 0) * MM_TO_PT;
+      const innerGap = (Number(els.innerMarginVal.value) || 0) * MM_TO_PT;
+
+      const layoutMode = els.pdfPageLayout.value;
+      const sheetSide = els.sheetSide.value;
+      const readingOrder = els.readingOrder.value;
+      const rotateBack180 = els.printerMode.value === 'duplex-long';
+      const drawFold = els.drawFoldLine.checked;
+
+      const outDoc = await PDFDocument.create();
+      const embeddedPages = await outDoc.embedPages(mergedSource.getPages());
+
+      if (layoutMode === 'single') {
+        const slotW = Math.max(10, sheetW - mLeft - mRight);
+        const slotH = Math.max(10, sheetH - mTop - mBottom);
+
+        for (let i = 0; i < embeddedPages.length; i++) {
+          const isBack = i % 2 === 1;
+          if (sheetSide === 'front' && isBack) continue;
+          if (sheetSide === 'back' && !isBack) continue;
+
+          const page = outDoc.addPage([sheetW, sheetH]);
+          const emb = embeddedPages[i];
+          const scale = Math.min(slotW / emb.width, slotH / emb.height);
+          const drawW = emb.width * scale;
+          const drawH = emb.height * scale;
+          const x = mLeft + (slotW - drawW) / 2;
+          const y = mBottom + (slotH - drawH) / 2;
+
+          page.drawPage(emb, { x, y, width: drawW, height: drawH });
+          if (isBack && rotateBack180) {
+            page.setRotation(degrees(180));
+          }
+        }
+      } else {
+        const sheets = layoutMode === 'booklet'
+          ? buildBookletPairs(totalSourcePages, readingOrder).sheets
+          : buildTwoUpPairs(totalSourcePages, readingOrder);
+
+        const availW = Math.max(20, sheetW - mLeft - mRight - innerGap);
+        const slotW = availW / 2;
+        const slotH = Math.max(20, sheetH - mTop - mBottom);
+
+        for (const s of sheets) {
+          if (sheetSide === 'front' && s.isBack) continue;
+          if (sheetSide === 'back' && !s.isBack) continue;
+
+          const page = outDoc.addPage([sheetW, sheetH]);
+
+          if (s.left !== null && embeddedPages[s.left]) {
+            const embL = embeddedPages[s.left];
+            const scaleL = Math.min(slotW / embL.width, slotH / embL.height);
+            const wL = embL.width * scaleL;
+            const hL = embL.height * scaleL;
+            const xL = mLeft + (slotW - wL);
+            const yL = mBottom + (slotH - hL) / 2;
+            page.drawPage(embL, { x: xL, y: yL, width: wL, height: hL });
+          }
+
+          if (s.right !== null && embeddedPages[s.right]) {
+            const embR = embeddedPages[s.right];
+            const scaleR = Math.min(slotW / embR.width, slotH / embR.height);
+            const wR = embR.width * scaleR;
+            const hR = embR.height * scaleR;
+            const xR = mLeft + slotW + innerGap;
+            const yR = mBottom + (slotH - hR) / 2;
+            page.drawPage(embR, { x: xR, y: yR, width: wR, height: hR });
+          }
+
+          if (drawFold) {
+            const centerX = mLeft + slotW + innerGap / 2;
+            page.drawLine({
+              start: { x: centerX, y: mBottom },
+              end: { x: centerX, y: sheetH - mTop },
+              thickness: 0.6,
+              color: rgb(0.65, 0.65, 0.65),
+              dashArray: [4, 4]
+            });
+          }
+
+          if (s.isBack && rotateBack180) {
+            page.setRotation(degrees(180));
+          }
+        }
+      }
+
+      const bytes = await outDoc.save();
+      return { bytes, totalSourcePages, outPageCount: outDoc.getPageCount() };
+    }
+
+    // Render một mặt giấy kết quả lên canvas để xem trước
+    async function renderPreviewSheet(sheetNumber) {
+      if (!previewPdfDoc || totalPreviewSheets === 0) return;
+      currentSheetNum = Math.max(1, Math.min(sheetNumber, totalPreviewSheets));
+
+      const page = await previewPdfDoc.getPage(currentSheetNum);
+      const baseViewport = page.getViewport({ scale: 1 });
+      const fitScale = Math.min(1, 860 / baseViewport.width);
+      const viewport = page.getViewport({ scale: fitScale * previewScale });
+
+      const canvas = els.previewCanvas;
+      const ctx = canvas.getContext('2d');
+      canvas.width = Math.floor(viewport.width);
+      canvas.height = Math.floor(viewport.height);
+
+      await page.render({ canvasContext: ctx, viewport }).promise;
+
+      els.previewPageCounter.textContent = `Mặt ${currentSheetNum} / ${totalPreviewSheets}`;
+      els.previewZoomLabel.textContent = `${Math.round(previewScale * 100)}%`;
+      els.btnPrevSheet.disabled = currentSheetNum <= 1;
+      els.btnNextSheet.disabled = currentSheetNum >= totalPreviewSheets;
+
+      document.querySelectorAll('.thumb-item').forEach((el, i) => {
+        el.classList.toggle('active', i + 1 === currentSheetNum);
+      });
+    }
+
+    function buildThumbStrip() {
+      els.thumbStrip.innerHTML = '';
+      for (let i = 1; i <= totalPreviewSheets; i++) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'thumb-item' + (i === currentSheetNum ? ' active' : '');
+        btn.textContent = `Mặt ${i}`;
+        btn.addEventListener('click', () => renderPreviewSheet(i));
+        els.thumbStrip.appendChild(btn);
+      }
+    }
+
+    els.btnPreviewResult.addEventListener('click', async () => {
+      if (!loadedFiles.length) {
+        showStatus('Vui lòng chọn ít nhất 1 file PDF hoặc Word trước khi xem trước.', 'error');
+        return;
+      }
+      if (!window.pdfjsLib) {
+        showStatus('Không tải được thư viện pdf.js để xem trước kết quả.', 'error');
+        return;
+      }
+
+      els.btnPreviewResult.disabled = true;
+      showStatus('Đang dựng bản xem trước kết quả dàn trang...');
+
+      try {
+        const { bytes, totalSourcePages, outPageCount } = await generateLaidOutPdfBytes();
+        lastLaidOutPdfBytes = bytes;
+        els.printSheetContainer.innerHTML = '';
+        const loadingTask = window.pdfjsLib.getDocument({ data: bytes });
+        previewPdfDoc = await loadingTask.promise;
+        totalPreviewSheets = previewPdfDoc.numPages;
+        currentSheetNum = 1;
+        previewScale = 1.0;
+
+        els.previewSummaryLabel.textContent =
+          `Xem trước: ${totalSourcePages} trang gốc → ${outPageCount} mặt giấy (${els.paperSize.value} · ${els.pdfPageLayout.value})`;
+        els.resultPreviewCard.style.display = 'block';
+        buildThumbStrip();
+        await renderPreviewSheet(1);
+        els.resultPreviewCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+        showStatus(`Đã tạo bản xem trước gồm ${totalPreviewSheets} mặt giấy in. Bạn có thể bấm chuyển từng mặt để kiểm tra trước khi xuất PDF.`, 'success');
+      } catch (err) {
+        showStatus(`Không thể tạo xem trước: ${err.message}`, 'error');
+      } finally {
+        els.btnPreviewResult.disabled = false;
+      }
+    });
+
+    els.btnPrevSheet.addEventListener('click', () => renderPreviewSheet(currentSheetNum - 1));
+    els.btnNextSheet.addEventListener('click', () => renderPreviewSheet(currentSheetNum + 1));
+    els.btnZoomOut.addEventListener('click', () => {
+      previewScale = Math.max(0.6, +(previewScale - 0.15).toFixed(2));
+      renderPreviewSheet(currentSheetNum);
+    });
+    let lastLaidOutPdfBytes = null;
+
+    async function buildPrintableSheetsIntoContainer() {
+      if (!previewPdfDoc || totalPreviewSheets === 0) return;
+      els.printSheetContainer.innerHTML = '';
+
+      for (let s = 1; s <= totalPreviewSheets; s++) {
+        const page = await previewPdfDoc.getPage(s);
+        const viewport = page.getViewport({ scale: 1.0 });
+        const tempCanvas = document.createElement('canvas');
+        const tempCtx = tempCanvas.getContext('2d');
+        tempCanvas.width = Math.floor(viewport.width);
+        tempCanvas.height = Math.floor(viewport.height);
+        await page.render({ canvasContext: tempCtx, viewport }).promise;
+
+        const pageWrap = document.createElement('div');
+        pageWrap.className = 'print-sheet-page';
+        const img = document.createElement('img');
+        img.src = tempCanvas.toDataURL('image/png');
+        img.alt = `Mặt in ${s}`;
+        pageWrap.appendChild(img);
+        els.printSheetContainer.appendChild(pageWrap);
+      }
+    }
+
+    async function buildPreviewSheetsPayload() {
+      const sheets = [];
+      for (let s = 1; s <= totalPreviewSheets; s++) {
+        const page = await previewPdfDoc.getPage(s);
+        const viewport = page.getViewport({ scale: 1.25 });
+        const tempCanvas = document.createElement('canvas');
+        const tempCtx = tempCanvas.getContext('2d');
+        tempCanvas.width = Math.floor(viewport.width);
+        tempCanvas.height = Math.floor(viewport.height);
+        await page.render({ canvasContext: tempCtx, viewport }).promise;
+        sheets.push({
+          sheetNumber: s,
+          dataUrl: tempCanvas.toDataURL('image/png')
+        });
+      }
+      return sheets;
+    }
+
+    els.btnPrintPreview.addEventListener('click', async () => {
+      if (!previewPdfDoc || totalPreviewSheets === 0) {
+        showStatus('Vui lòng bấm "Xem trước kết quả dàn trang" trước khi in.', 'error');
+        return;
+      }
+
+      els.btnPrintPreview.disabled = true;
+      showStatus('Đang chuẩn bị cửa sổ xem trước các mặt giấy dàn trang...');
+
+      try {
+        if (
+          window.electronPrintPreview &&
+          typeof window.electronPrintPreview.openPreviewWindow === 'function'
+        ) {
+          const sheets = await buildPreviewSheetsPayload();
+          const docName = ((els.outputNameInput && els.outputNameInput.value.trim()) || 'sach-da-dan-trang') + '.pdf';
+          const summary = `${totalPreviewSheets} mặt giấy · ${els.paperSize.value} (${els.pageOrientation.value === 'landscape' ? 'Ngang' : 'Dọc'}) · ${els.pdfPageLayout.value}`;
+
+          await window.electronPrintPreview.openPreviewWindow({
+            docName,
+            summary,
+            sheets
+          });
+          showStatus(`Đã mở cửa sổ xem trước ${totalPreviewSheets} mặt giấy. Kiểm tra các mặt rồi bấm "In tất cả mặt giấy...".`, 'success');
+        } else {
+          await buildPrintableSheetsIntoContainer();
+          showStatus(`Đã sẵn sàng ${totalPreviewSheets} mặt giấy dàn trang. Đang mở hộp thoại in...`, 'success');
+          setTimeout(() => {
+            window.print();
+          }, 120);
+        }
+      } catch (err) {
+        showStatus(`Không thể mở cửa sổ xem trước in: ${err.message}`, 'error');
+      } finally {
+        els.btnPrintPreview.disabled = false;
+      }
+    });
+
+    els.btnZoomIn.addEventListener('click', () => {
+      previewScale = Math.min(1.8, +(previewScale + 0.15).toFixed(2));
+      renderPreviewSheet(currentSheetNum);
+    });
+
+    els.btnBuildPdf.addEventListener('click', async () => {
+      if (!loadedFiles.length) {
+        showStatus('Vui lòng chọn ít nhất 1 file PDF hoặc Word trước khi xuất.', 'error');
+        return;
+      }
+
+      els.btnBuildPdf.disabled = true;
+      showStatus('Đang ghép và dàn trang PDF in sách, vui lòng đợi...');
+
+      try {
+        const { bytes: pdfBytes, totalSourcePages, outPageCount } = await generateLaidOutPdfBytes();
+        const blob = new Blob([pdfBytes], { type: 'application/pdf' });
+        const url = URL.createObjectURL(blob);
+        const fileName = (els.outputNameInput.value.trim() || 'sach-da-dan-trang') + '.pdf';
+
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+
+        showStatus(
+          `Hoàn tất! Đã ghép ${loadedFiles.length} file (${totalSourcePages} trang gốc) thành ${outPageCount} mặt giấy in (${fileName}).`,
+          'success'
+        );
+      } catch (err) {
+        showStatus(`Có lỗi khi dàn trang PDF: ${err.message}`, 'error');
+      } finally {
+        els.btnBuildPdf.disabled = false;
+      }
+    });
+
+    document.getElementById('btnSaveLayout').addEventListener('click', () => {
+      const cfg = {
+        pdfPageLayout: els.pdfPageLayout.value,
+        sheetSide: els.sheetSide.value,
+        readingOrder: els.readingOrder.value,
+        printerMode: els.printerMode.value,
+        paperSize: els.paperSize.value,
+        pageOrientation: els.pageOrientation.value,
+        marginTop: els.marginTop.value,
+        marginBottom: els.marginBottom.value,
+        marginLeft: els.marginLeft.value,
+        marginRight: els.marginRight.value,
+        innerMarginVal: els.innerMarginVal.value,
+        drawFoldLine: els.drawFoldLine.checked
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
+      showStatus('Đã lưu cấu hình dàn trang vào ứng dụng.', 'success');
+    });
+
+    document.getElementById('btnResetLayout').addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEY);
+      els.pdfPageLayout.value = 'booklet';
+      els.sheetSide.value = 'both';
+      els.readingOrder.value = 'ltr';
+      els.printerMode.value = 'duplex-short';
+      els.paperSize.value = 'A4';
+      els.pageOrientation.value = 'landscape';
+      els.marginTop.value = 5;
+      els.marginBottom.value = 5;
+      els.marginLeft.value = 5;
+      els.marginRight.value = 5;
+      els.innerMarginVal.value = 4;
+      els.drawFoldLine.checked = true;
+      updatePreviews();
+      showStatus('Đã đặt lại cấu hình về chuẩn in sách Booklet A4 Ngang.');
+    });
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      if (saved) {
+        Object.keys(saved).forEach(k => {
+          if (els[k]) {
+            if (typeof saved[k] === 'boolean') els[k].checked = saved[k];
+            else els[k].value = saved[k];
+          }
+        });
+      }
+    } catch (e) {}
+    updatePreviews();
+  </script>
+</body>
+</html>
