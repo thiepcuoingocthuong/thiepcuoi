@@ -1,23 +1,10 @@
-// File: assets/js/data-hiendai.js
-const conggiaoProducts = [
-      {
-        code: "DQ-BTN101B-659",
-        name: "Thiệp Cưới In Nhanh KTS đợt 6",
-        price: "5000đ",
-        image: "https://ducquyencards.com/upload/images/2026/07/1784874920-DQBTN101B659copy.jpg",
-        images: [
-            "https://ducquyencards.com/upload/images/2026/07/1784874920-DQBTN101B659copy.jpg",
-            "https://ducquyencards.com/upload/images/2026/07/1784874920-DQBTN101B659phu1copy.jpg",
-            "https://ducquyencards.com/upload/images/2026/07/1784874920-DQBTN101B659phu2copy.jpg"
-        ],
-        detailUrl: "chi-tiet-truyen-thong.html",
-        desc: "* B.Thư: Giấy ánh kim thơm 2MB 220g, In CMYK 1 mặt, + bế (BTN101B) khổ 17.6x12.6cm + dán. *Thiệp túi dạng kéo: Giấy ánh kim thơm 2MB 220g, In CMYK 2 mặt, dán cấu trúc kéo, khổ gập TP 11.2x15.5cm."
-    },
- {
+// Dữ liệu danh mục: 8. Thiệp Công Giáo
+var conggiaoProducts = [
+    {
         code: "TO-123",
         name: "Thiệp mời Lễ Tạ ơn Tân Linh Mục và Hồng ân Vĩnh khấn",
         price: "4.000 đ",
-        image: "thieptaon/to123.jpg",
+        image: "https://res.cloudinary.com/a6goixuq/image/upload/v1797597887/mau-thiep-cuoi/thiep-cong-giao/dxgce8drykpyk2nxs1cx.jpg",
         detailUrl: "chi-tiet-ta-on.html",
         desc: "Ruột 20x20cm c200 in 2 mặt - Bao thư 12x22cm"
     },
@@ -25,7 +12,7 @@ const conggiaoProducts = [
         code: "TO-135",
         name: "Thiệp mời Lễ Tạ ơn Tân Linh Mục và Hồng ân Vĩnh khấn",
         price: "4.000 đ",
-        image: "thieptaon/to135.jpg",
+        image: "https://res.cloudinary.com/a6goixuq/image/upload/v1797597977/mau-thiep-cuoi/thiep-cong-giao/i4q5sqix9z44g84yhlmp.jpg",
         detailUrl: "chi-tiet-ta-on.html",
         desc: "Ruột 26x13cm c200 in 2 mặt - Bao thư 12x22cm"
     },
@@ -33,7 +20,7 @@ const conggiaoProducts = [
         code: "TO-145",
         name: "Thiệp mời Lễ Tạ ơn Tân Linh Mục và Hồng ân Vĩnh khấn",
         price: "4.000 đ",
-        image: "thieptaon/to145.jpg",
+        image: "https://res.cloudinary.com/a6goixuq/image/upload/v1797598058/mau-thiep-cuoi/thiep-cong-giao/qv8wp9stxrkdvjjkc7pb.jpg",
         detailUrl: "chi-tiet-ta-on.html",
         desc: "Ruột 20x20cm c200 in 2 mặt - Bao thư 12x22cm"
     },
@@ -41,7 +28,7 @@ const conggiaoProducts = [
         code: "TO-247",
         name: "Thiệp mời Lễ Tạ ơn Tân Linh Mục và Hồng ân Vĩnh khấn",
         price: "4.000 đ",
-        image: "thieptaon/to247.jpg",
+        image: "https://res.cloudinary.com/a6goixuq/image/upload/v1797598206/mau-thiep-cuoi/thiep-cong-giao/kvzanlttnsdtjxmr014x.jpg",
         detailUrl: "chi-tiet-ta-on.html",
         desc: "Ruột 26x13cm c200 in 2 mặt - Bao thư 12x22cm"
     },
@@ -76,5 +63,5 @@ const conggiaoProducts = [
         image: "thieptaon/to889.jpg",
         detailUrl: "chi-tiet-ta-on.html",
         desc: "Ruột 20x20cm c200 in 2 mặt - Bao thư 12x22cm"
-    },
+    }
 ];
