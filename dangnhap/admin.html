@@ -96,12 +96,23 @@
       background: var(--bg-header);
     }
     .brand-left { display: flex; align-items: center; gap: 10px; overflow: hidden; }
+    
     .brand-logo {
-      width: 34px; height: 34px; border-radius: 8px;
-      background: linear-gradient(135deg, #8b1e24, #c93b42);
-      display: flex; align-items: center; justify-content: center;
-      font-weight: bold; font-size: 16px; color: #fff; flex-shrink: 0;
-    }
+  width: 50px;  /* Chiều rộng mong muốn của khung logo */
+  height: 50px; /* Chiều cao mong muốn của khung logo */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.brand-logo img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain; /* Giữ nguyên tỷ lệ ảnh, không làm méo logo */
+  display: block;
+}
+
+    
     .brand-text h2 { font-size: 15px; color: #fff; white-space: nowrap; }
     .brand-text span { font-size: 11px; color: var(--gold); display: block; }
 
@@ -225,7 +236,7 @@
   <aside id="sidebar">
     <div class="brand">
       <div class="brand-left">
-        <div class="brand-logo">NT</div>
+        <div class="brand-logo"><img src="../anh/logo.png" alt="Logo thương hiệu"></div>
         <div class="brand-text">
           <h2>Quản trị Website</h2>
           <span>Thiệp Cưới Ngọc Thương</span>
@@ -440,8 +451,15 @@
           url: "../thiep-online/quan-ly-sua-thiep-online.html",
           badge: "Thiệp",
           desc: "Quản lý sửa nội dung, hình ảnh, nhạc nền thiệp cưới online."
+        },
+         {
+          id: "booklet-tool",
+          label: "Bình Trang In Sách",
+          icon: "📖",
+          url: "../dan-trang-in-sach-pdf.html",
+          badge: "Thiệp",
+          desc: "Công Cụ Bình Trang In Sách (PDF Booklet)."
         }
-        
         
       ]
     },
@@ -471,6 +489,14 @@
           url: "https://console.cloudinary.com/console/media_library",
           external: true,
           desc: "Quản lý các thư mục hình ảnh sản phẩm và thiệp cưới trên Cloudinary."
+        },
+        {
+          id: "ngocthuong-web",
+          label: "Website Thiệp cưới Ngọc Thương",
+          icon: "🌐",
+          url: "https://thiepcuoingocthuong.github.io/thiepcuoi/",
+          external: true,
+          desc: "https://thiepcuoingocthuong.com"
         }
       ]
     }
