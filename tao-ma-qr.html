@@ -1,0 +1,1711 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QR Studio & Image Converter Pro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/qr-code-styling@1.6.0-rc.1/lib/qr-code-styling.js"></script>
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: #eef2ff;
+      --primary-border: #c7d2fe;
+      --primary-ring: rgba(79, 70, 229, 0.14);
+      --accent: #0d9488;
+      --accent-hover: #0f766e;
+      --accent-soft: #f0fdfa;
+      --bg-page: #f4f6fb;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-muted: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-sm: 0 2px 8px -2px rgba(15, 23, 42, 0.06), 0 1px 3px -1px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.06), 0 4px 10px -3px rgba(15, 23, 42, 0.03);
+      --shadow-lg: 0 20px 35px -10px rgba(15, 23, 42, 0.09), 0 4px 12px -2px rgba(15, 23, 42, 0.04);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 20px;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-page);
+      background-image:
+        radial-gradient(at 0% 0%, rgba(79, 70, 229, 0.07) 0px, transparent 48%),
+        radial-gradient(at 100% 0%, rgba(13, 148, 136, 0.06) 0px, transparent 48%);
+      color: var(--text-main);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* TOP APP NAVBAR */
+    .navbar {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .navbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+      line-height: 1.25;
+    }
+
+    .brand-text span {
+      display: block;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    /* MAIN MODE SWITCHER */
+    .mode-switcher {
+      display: inline-flex;
+      background: var(--bg-muted);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      gap: 4px;
+    }
+
+    .mode-btn {
+      padding: 8px 16px;
+      border: none;
+      background: transparent;
+      border-radius: 9px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .mode-btn:hover {
+      color: var(--text-main);
+    }
+
+    .mode-btn.active {
+      background: #ffffff;
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* CONTAINER */
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 26px 24px 56px;
+    }
+
+    /* SUB TABS FOR QR TYPES */
+    .qr-type-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .type-pill {
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.16s ease;
+    }
+
+    .type-pill svg {
+      width: 15px;
+      height: 15px;
+      opacity: 0.75;
+    }
+
+    .type-pill:hover {
+      background: #ffffff;
+      border-color: var(--border-strong);
+      color: var(--text-main);
+    }
+
+    .type-pill.active {
+      background: var(--primary-soft);
+      border-color: var(--primary-border);
+      color: var(--primary);
+      box-shadow: 0 1px 2px rgba(79, 70, 229, 0.08);
+    }
+
+    .type-pill.active svg {
+      opacity: 1;
+    }
+
+    /* WORKSPACE GRID */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr 400px;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 940px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 24px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 24px 0 14px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+
+    .section-header:first-child {
+      margin-top: 0;
+      padding-top: 0;
+      border-top: none;
+    }
+
+    .section-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .section-title::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--primary);
+    }
+
+    /* FORMS */
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group:last-child {
+      margin-bottom: 0;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="tel"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 13px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      color: var(--text-main);
+      background: #ffffff;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input[type="text"]:hover,
+    input[type="number"]:hover,
+    input[type="tel"]:hover,
+    select:hover,
+    textarea:hover {
+      border-color: #94a3b8;
+    }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus,
+    input[type="tel"]:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3.5px var(--primary-ring);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 96px;
+      line-height: 1.55;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 640px) {
+      .grid-2, .grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* COLOR PICKER + QUICK SWATCHES */
+    .color-control {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border: 1px solid var(--border-strong);
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+      height: 41px;
+      transition: border-color 0.15s;
+    }
+
+    .color-control:hover {
+      border-color: #94a3b8;
+    }
+
+    .color-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    input[type="color"] {
+      width: 26px;
+      height: 26px;
+      border: none;
+      border-radius: 6px;
+      background: none;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+    input[type="color"]::-webkit-color-swatch {
+      border: 1px solid rgba(0, 0, 0, 0.14);
+      border-radius: 6px;
+    }
+
+    .hex-code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+    }
+
+    .swatches {
+      display: flex;
+      gap: 5px;
+      margin-top: 7px;
+    }
+
+    .swatch-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1px solid rgba(15, 23, 42, 0.16);
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.15s ease;
+    }
+
+    .swatch-dot:hover {
+      transform: scale(1.18);
+    }
+
+    /* FILE INPUT */
+    input[type="file"] {
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    input[type="file"]:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    input[type="file"]::file-selector-button {
+      padding: 5px 11px;
+      margin-right: 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text-main);
+      font-weight: 600;
+      font-size: 12px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    input[type="file"]::file-selector-button:hover {
+      background: var(--bg-muted);
+    }
+
+    /* PREVIEW STUDIO CARD */
+    .preview-card {
+      position: sticky;
+      top: 88px;
+      box-shadow: var(--shadow-lg);
+      padding: 22px;
+    }
+
+    .preview-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .preview-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+    }
+
+    .ecc-badge {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--bg-muted);
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    .qr-stage {
+      background-color: #f8fafc;
+      background-image:
+        linear-gradient(45deg, #eef2f6 25%, transparent 25%),
+        linear-gradient(-45deg, #eef2f6 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #eef2f6 75%),
+        linear-gradient(-45deg, transparent 75%, #eef2f6 75%);
+      background-size: 18px 18px;
+      background-position: 0 0, 0 9px, 9px -9px, -9px 0px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 26px;
+      min-height: 312px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+      box-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.03);
+    }
+
+    .qr-stage canvas,
+    .qr-stage img {
+      max-width: 100%;
+      height: auto !important;
+      border-radius: 12px;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.1);
+      transition: transform 0.2s ease;
+    }
+
+    /* BUTTONS */
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn {
+      padding: 11px 16px;
+      border: none;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: all 0.16s ease;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.25);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.35);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      box-shadow: 0 2px 6px rgba(13, 148, 136, 0.25);
+    }
+
+    .btn-accent:hover {
+      background: var(--accent-hover);
+      box-shadow: 0 4px 12px rgba(13, 148, 136, 0.35);
+    }
+
+    .btn-outline {
+      width: 100%;
+      margin-top: 10px;
+      background: #ffffff;
+      color: var(--text-secondary);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .btn-outline:hover {
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      border-color: #94a3b8;
+    }
+
+    .btn-danger-soft {
+      width: 100%;
+      margin-top: 10px;
+      background: #fef2f2;
+      color: #dc2626;
+      border: 1px solid #fecaca;
+    }
+
+    .btn-danger-soft:hover {
+      background: #fee2e2;
+    }
+
+    .tab-pane {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .tab-pane.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hint {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 6px;
+      line-height: 1.5;
+    }
+
+    /* CONVERTER PANEL */
+    .converter-box {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .converter-box.active {
+      display: block;
+    }
+
+    .drop-zone {
+      border: 2px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 40px 24px;
+      text-align: center;
+      background: var(--bg-subtle);
+      cursor: pointer;
+      margin-bottom: 22px;
+      transition: all 0.2s ease;
+    }
+
+    .drop-zone:hover,
+    .drop-zone.dragover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: 0 0 0 4px var(--primary-ring);
+    }
+
+    .drop-icon-wrap {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* SLIDER */
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      background: var(--border);
+      border-radius: 999px;
+      outline: none;
+      margin-top: 14px;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--primary);
+      cursor: pointer;
+      border: 2px solid #fff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+      transition: transform 0.15s;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.14);
+    }
+
+    input[type="range"]:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .converter-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    @media (max-width: 720px) {
+      .converter-actions {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .status-bar {
+      margin-top: 16px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .file-list {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 10px;
+      max-height: 320px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .file-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #ffffff;
+      font-size: 13px;
+      box-shadow: var(--shadow-xs);
+      transition: border-color 0.15s;
+    }
+
+    .file-item:hover {
+      border-color: var(--border-strong);
+    }
+
+    .file-item-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .file-item img {
+      width: 44px;
+      height: 44px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+      background: var(--bg-subtle);
+    }
+
+    .file-item-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .file-badge {
+      background: var(--bg-muted);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+
+    .single-dl-btn {
+      border: 1px solid var(--primary-border);
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: 0.15s;
+    }
+
+    .single-dl-btn:hover {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    /* TOAST NOTIFICATION */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 500;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.25);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 100;
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+<!-- TOP NAVIGATION BAR -->
+<header class="navbar">
+  <div class="navbar-inner">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+          <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+          <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+          <path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>QR Studio &amp; Image Converter</h1>
+        <span>Tạo mã QR VietQR, chèn logo &amp; chuyển đổi ảnh PNG · JPG · WEBP · ICO</span>
+      </div>
+    </div>
+
+    <div class="mode-switcher">
+      <button type="button" class="mode-btn active" id="modeQrBtn" onclick="switchMode('qr')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7" rx="1"/>
+          <rect x="14" y="3" width="7" height="7" rx="1"/>
+          <rect x="3" y="14" width="7" height="7" rx="1"/>
+          <path d="M14 14h7v7h-7z"/>
+        </svg>
+        Tạo mã QR
+      </button>
+      <button type="button" class="mode-btn" id="modeConvertBtn" onclick="switchMode('convert')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="3"/>
+          <circle cx="8.5" cy="8.5" r="1.5"/>
+          <path d="m21 15-5-5L5 21"/>
+        </svg>
+        Đổi định dạng ảnh
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- WORKSPACE 1: TẠO MÃ QR -->
+  <div class="workspace" id="qrWorkspace">
+    <div class="card">
+      <!-- CHỌN LOẠI MÃ QR -->
+      <div class="qr-type-bar">
+        <button type="button" class="type-pill active" onclick="switchQrTab('url', this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          Link / Maps
+        </button>
+        <button type="button" class="type-pill" onclick="switchQrTab('bank', this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+          Ngân hàng (VietQR)
+        </button>
+        <button type="button" class="type-pill" onclick="switchQrTab('wifi', this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+          Wi-Fi
+        </button>
+        <button type="button" class="type-pill" onclick="switchQrTab('phone', this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          Điện thoại
+        </button>
+        <button type="button" class="type-pill" onclick="switchQrTab('text', this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="17" y1="10" x2="3" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="17" y1="18" x2="3" y2="18"/></svg>
+          Văn bản
+        </button>
+      </div>
+
+      <!-- TAB 1: LINK / GOOGLE MAPS -->
+      <div id="pane-url" class="tab-pane active">
+        <div class="form-group">
+          <label>Đường dẫn trang web hoặc link Google Maps</label>
+          <input type="text" id="inputUrl" value="https://google.com" placeholder="https://..." oninput="updateQR()" />
+          <div class="hint">Dán link thiệp cưới online, địa điểm Google Maps, trang sản phẩm, Facebook hoặc Zalo.</div>
+        </div>
+      </div>
+
+      <!-- TAB 2: VIETQR NGÂN HÀNG -->
+      <div id="pane-bank" class="tab-pane">
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Ngân hàng thụ hưởng</label>
+            <select id="bankBin" onchange="updateQR()">
+              <option value="970436">Vietcombank (VCB)</option>
+              <option value="970415">VietinBank (CTG)</option>
+              <option value="970418">BIDV</option>
+              <option value="970405">Agribank</option>
+              <option value="970422">MB Bank</option>
+              <option value="970407">Techcombank (TCB)</option>
+              <option value="970416">ACB</option>
+              <option value="970432">VPBank</option>
+              <option value="970423">TPBank</option>
+              <option value="970403">Sacombank</option>
+              <option value="970441">VIB</option>
+              <option value="970448">OCB</option>
+              <option value="970437">HDBank</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Số tài khoản</label>
+            <input type="text" id="bankAcc" placeholder="Nhập số tài khoản..." oninput="updateQR()" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Số tiền (VNĐ — bỏ trống nếu tự nhập)</label>
+            <input type="number" id="bankAmount" placeholder="Ví dụ: 500000" oninput="updateQR()" />
+          </div>
+          <div class="form-group">
+            <label>Nội dung chuyển khoản</label>
+            <input type="text" id="bankMemo" placeholder="Ví dụ: Mung cuoi..." oninput="updateQR()" />
+          </div>
+        </div>
+        <div class="hint">Chuẩn EMVCo VietQR — quét được bằng mọi ứng dụng ngân hàng và ví điện tử tại Việt Nam.</div>
+      </div>
+
+      <!-- TAB 3: WIFI -->
+      <div id="pane-wifi" class="tab-pane">
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Tên mạng Wi-Fi (SSID)</label>
+            <input type="text" id="wifiSsid" placeholder="Nhập tên Wi-Fi..." oninput="updateQR()" />
+          </div>
+          <div class="form-group">
+            <label>Mật khẩu Wi-Fi</label>
+            <input type="text" id="wifiPass" placeholder="Nhập mật khẩu..." oninput="updateQR()" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Chuẩn bảo mật</label>
+          <select id="wifiType" onchange="updateQR()">
+            <option value="WPA">WPA / WPA2 (Phổ biến nhất)</option>
+            <option value="WEP">WEP</option>
+            <option value="nopass">Không có mật khẩu</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- TAB 4: ĐIỆN THOẠI -->
+      <div id="pane-phone" class="tab-pane">
+        <div class="form-group">
+          <label>Số điện thoại liên hệ</label>
+          <input type="tel" id="inputPhone" placeholder="0901234567" oninput="updateQR()" />
+        </div>
+      </div>
+
+      <!-- TAB 5: VĂN BẢN -->
+      <div id="pane-text" class="tab-pane">
+        <div class="form-group">
+          <label>Nội dung văn bản</label>
+          <textarea id="inputText" placeholder="Nhập nội dung bất kỳ..." oninput="updateQR()"></textarea>
+        </div>
+      </div>
+
+      <!-- TÙY CHỈNH KIỂU DÁNG & MÀU SẮC -->
+      <div class="section-header">
+        <div class="section-title">Kiểu dáng &amp; Màu sắc</div>
+      </div>
+
+      <div class="grid-3">
+        <div class="form-group">
+          <label>Màu mã QR</label>
+          <div class="color-control">
+            <div class="color-left">
+              <input type="color" id="qrColor" value="#0f172a" oninput="updateQR()" />
+              <span id="qrColorHex" class="hex-code">#0F172A</span>
+            </div>
+          </div>
+          <div class="swatches">
+            <button type="button" class="swatch-dot" style="background:#0f172a;" title="Đen than" onclick="setQrColor('#0f172a')"></button>
+            <button type="button" class="swatch-dot" style="background:#4f46e5;" title="Xanh Indigo" onclick="setQrColor('#4f46e5')"></button>
+            <button type="button" class="swatch-dot" style="background:#0d9488;" title="Xanh Ngọc" onclick="setQrColor('#0d9488')"></button>
+            <button type="button" class="swatch-dot" style="background:#991b1b;" title="Đỏ Đô" onclick="setQrColor('#991b1b')"></button>
+            <button type="button" class="swatch-dot" style="background:#78350f;" title="Nâu Gỗ" onclick="setQrColor('#78350f')"></button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Màu nền</label>
+          <div class="color-control">
+            <div class="color-left">
+              <input type="color" id="bgColor" value="#ffffff" oninput="updateQR()" />
+              <span id="bgColorHex" class="hex-code">#FFFFFF</span>
+            </div>
+          </div>
+          <div class="swatches">
+            <button type="button" class="swatch-dot" style="background:#ffffff;" title="Trắng tinh" onclick="setBgColor('#ffffff')"></button>
+            <button type="button" class="swatch-dot" style="background:#fefce8;" title="Kem ấm" onclick="setBgColor('#fefce8')"></button>
+            <button type="button" class="swatch-dot" style="background:#f0fdf4;" title="Xanh nhạt" onclick="setBgColor('#f0fdf4')"></button>
+            <button type="button" class="swatch-dot" style="background:#eef2ff;" title="Tím nhạt" onclick="setBgColor('#eef2ff')"></button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Kiểu chấm QR</label>
+          <select id="dotStyle" onchange="updateQR()">
+            <option value="square">Vuông truyền thống</option>
+            <option value="rounded">Bo góc mềm mại</option>
+            <option value="dots">Chấm tròn hiện đại</option>
+            <option value="classy-rounded">Thanh lịch (Classy)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- LOGO & ĐỘ PHÂN GIẢI -->
+      <div class="section-header">
+        <div class="section-title">Logo thương hiệu &amp; Độ phân giải</div>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Chèn Logo ở giữa (tùy chọn)</label>
+          <input type="file" id="logoInput" accept="image/*" onchange="handleLogoUpload(event)" />
+        </div>
+        <div class="form-group">
+          <label>Kích thước xuất file (px)</label>
+          <select id="exportSize">
+            <option value="600">600 × 600 px (Tiêu chuẩn Web)</option>
+            <option value="1000" selected>1000 × 1000 px (In ấn sắc nét)</option>
+            <option value="2000">2000 × 2000 px (In khổ lớn / Standee)</option>
+          </select>
+        </div>
+      </div>
+      <button type="button" class="btn btn-danger-soft" id="clearLogoBtn" style="display:none;" onclick="clearLogo()">
+        ✕ Xóa logo đã chọn
+      </button>
+    </div>
+
+    <!-- CỘT PHẢI: XEM TRƯỚC STUDIO -->
+    <div class="card preview-card">
+      <div class="preview-top">
+        <div class="preview-label">
+          <span class="live-dot"></span>
+          Xem trước trực tiếp
+        </div>
+        <span class="ecc-badge">Chuẩn ECC Level H</span>
+      </div>
+
+      <div class="qr-stage" id="qrContainer"></div>
+
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary" onclick="downloadQR('png')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Tải ảnh PNG
+        </button>
+        <button type="button" class="btn btn-accent" onclick="downloadQR('svg')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Tải vector SVG
+        </button>
+      </div>
+
+      <button type="button" class="btn btn-outline" onclick="copyQRImage()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        Copy ảnh vào Clipboard (Dán Word / Photoshop)
+      </button>
+
+      <div class="hint" id="statusMsg" style="text-align:center; margin-top:10px;">
+        Mẹo: Quét thử bằng camera điện thoại trước khi đưa vào file in ấn.
+      </div>
+    </div>
+  </div>
+
+  <!-- WORKSPACE 2: CHUYỂN ĐỔI ĐỊNH DẠNG ẢNH -->
+  <div id="pane-convert" class="card converter-box">
+    <div class="section-header">
+      <div class="section-title">Chuyển đổi hàng loạt PNG · JPG · WEBP · ICO</div>
+    </div>
+
+    <div class="drop-zone" id="imgDropZone" onclick="document.getElementById('imgConvertInput').click()">
+      <div class="drop-icon-wrap">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="17 8 12 3 7 8"/>
+          <line x1="12" y1="3" x2="12" y2="15"/>
+        </svg>
+      </div>
+      <div style="font-weight:700; font-size:15.5px; color:var(--text-main); margin-bottom:4px;">
+        Bấm để chọn nhiều ảnh hoặc kéo thả vào khu vực này
+      </div>
+      <div class="hint" style="margin-top:0;">
+        Hỗ trợ đọc PNG, JPG/JPEG, WEBP, GIF, ICO. Xử lý trực tiếp trên máy tính, không tải ảnh lên mạng.
+      </div>
+      <input type="file" id="imgConvertInput" accept="image/*,.ico" multiple style="display:none;" onchange="handleConvertFiles(event.target.files)" />
+    </div>
+
+    <div class="grid-3" id="convertOptionsGrid">
+      <div class="form-group">
+        <label>Định dạng xuất ra</label>
+        <select id="targetFormat" onchange="toggleQualityState(); resetConvertedResults();">
+          <option value="image/png" data-ext="png">PNG (Giữ nền trong suốt)</option>
+          <option value="image/jpeg" data-ext="jpg">JPG / JPEG (Dung lượng nhẹ, nền trắng)</option>
+          <option value="image/webp" data-ext="webp">WEBP (Chuẩn tối ưu cho Website)</option>
+          <option value="image/x-icon" data-ext="ico">ICO (Icon ứng dụng Windows)</option>
+        </select>
+      </div>
+      <div class="form-group" id="qualityGroup">
+        <label>Chất lượng nén JPG / WEBP (<span id="qualityVal" style="color:var(--primary);">92</span>%)</label>
+        <input type="range" id="imgQuality" min="20" max="100" value="92" oninput="document.getElementById('qualityVal').textContent = this.value; resetConvertedResults();" />
+      </div>
+      <div class="form-group" id="icoSizeGroup" style="display:none;">
+        <label>Kích thước file ICO (px)</label>
+        <select id="icoSize" onchange="resetConvertedResults();">
+          <option value="256" selected>256 × 256 px (Chuẩn đầy đủ)</option>
+          <option value="128">128 × 128 px</option>
+          <option value="64">64 × 64 px</option>
+          <option value="32">32 × 32 px</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="converter-actions">
+      <button type="button" class="btn btn-primary" onclick="convertAllImages()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        Chuyển đổi toàn bộ ảnh
+      </button>
+      <button type="button" class="btn btn-accent" id="downloadAllConvertedBtn" onclick="downloadAllConverted()" disabled style="opacity:0.45; cursor:not-allowed;">
+        📂 Chọn thư mục &amp; Lưu tất cả
+      </button>
+      <button type="button" class="btn btn-outline" style="width:auto; margin-top:0; padding:11px 18px;" onclick="clearConvertFiles()">
+        Xóa danh sách
+      </button>
+    </div>
+
+    <div class="status-bar">
+      <span id="convertStatus">Chưa chọn ảnh nào.</span>
+    </div>
+
+    <div class="file-list" id="convertFileList"></div>
+  </div>
+</div>
+
+<!-- TOAST THÔNG BÁO NHANH -->
+<div class="toast" id="toastBox">
+  <span id="toastIcon">✅</span>
+  <span id="toastText">Đã sao chép ảnh!</span>
+</div>
+
+<script>
+  let currentTab = 'url';
+  let logoDataUrl = '';
+  let qrCode = null;
+  let convertFiles = [];
+  let convertedResults = [];
+  let toastTimer = null;
+
+  function showToast(text, icon = '✅') {
+    const toast = document.getElementById('toastBox');
+    document.getElementById('toastText').textContent = text;
+    document.getElementById('toastIcon').textContent = icon;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toast.classList.remove('show');
+    }, 3000);
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    if (typeof QRCodeStyling !== 'undefined') {
+      qrCode = new QRCodeStyling({
+        width: 260,
+        height: 260,
+        type: 'canvas',
+        data: 'https://google.com',
+        image: '',
+        dotsOptions: { color: '#0f172a', type: 'square' },
+        backgroundOptions: { color: '#ffffff' },
+        imageOptions: { crossOrigin: 'anonymous', margin: 6, imageSize: 0.32 },
+        qrOptions: { errorCorrectionLevel: 'H' }
+      });
+      qrCode.append(document.getElementById('qrContainer'));
+    } else {
+      document.getElementById('qrContainer').innerHTML =
+        '<div style="color:#b91c1c;font-size:13px;">Không tải được thư viện QR. Hãy kiểm tra kết nối mạng rồi mở lại ứng dụng.</div>';
+    }
+
+    const dropZone = document.getElementById('imgDropZone');
+    if (dropZone) {
+      ['dragenter', 'dragover'].forEach(ev => {
+        dropZone.addEventListener(ev, e => {
+          e.preventDefault();
+          dropZone.classList.add('dragover');
+        });
+      });
+      ['dragleave', 'drop'].forEach(ev => {
+        dropZone.addEventListener(ev, e => {
+          e.preventDefault();
+          dropZone.classList.remove('dragover');
+        });
+      });
+      dropZone.addEventListener('drop', e => {
+        if (e.dataTransfer && e.dataTransfer.files.length) {
+          handleConvertFiles(e.dataTransfer.files);
+        }
+      });
+    }
+
+    toggleQualityState();
+    updateDownloadAllButton();
+  });
+
+  function switchMode(mode) {
+    const workspaceEl = document.getElementById('qrWorkspace');
+    const convertBox = document.getElementById('pane-convert');
+    const modeQrBtn = document.getElementById('modeQrBtn');
+    const modeConvertBtn = document.getElementById('modeConvertBtn');
+
+    if (mode === 'convert') {
+      workspaceEl.style.display = 'none';
+      convertBox.classList.add('active');
+      modeQrBtn.classList.remove('active');
+      modeConvertBtn.classList.add('active');
+    } else {
+      workspaceEl.style.display = '';
+      convertBox.classList.remove('active');
+      modeConvertBtn.classList.remove('active');
+      modeQrBtn.classList.add('active');
+      updateQR();
+    }
+  }
+
+  function switchQrTab(tab, btn) {
+    document.querySelectorAll('.type-pill').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+
+    currentTab = tab;
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+    const targetPane = document.getElementById('pane-' + tab);
+    if (targetPane) targetPane.classList.add('active');
+    updateQR();
+  }
+
+  function setQrColor(hex) {
+    document.getElementById('qrColor').value = hex;
+    updateQR();
+  }
+
+  function setBgColor(hex) {
+    document.getElementById('bgColor').value = hex;
+    updateQR();
+  }
+
+  function removeVietnameseTones(str) {
+    return str.normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/g, 'd').replace(/Đ/g, 'D')
+      .replace(/[^a-zA-Z0-9 ]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function buildVietQRString(bin, accountNo, amount, memo) {
+    const cleanAcc = accountNo.replace(/\s+/g, '');
+    if (!cleanAcc) return 'https://vietqr.net';
+
+    const tlv = (id, val) => id + String(val.length).padStart(2, '0') + val;
+    const bankInfo = tlv('00', bin) + tlv('01', cleanAcc);
+    const merchantAcc = tlv('00', 'A000000727') + tlv('01', bankInfo) + tlv('02', 'QRIBFTTA');
+
+    let payload = '';
+    payload += tlv('00', '01');
+    payload += tlv('01', amount ? '12' : '11');
+    payload += tlv('38', merchantAcc);
+    payload += tlv('53', '704');
+    if (amount && Number(amount) > 0) {
+      payload += tlv('54', String(Math.round(Number(amount))));
+    }
+    payload += tlv('58', 'VN');
+
+    const cleanMemo = removeVietnameseTones(memo || '');
+    if (cleanMemo) {
+      payload += tlv('62', tlv('08', cleanMemo.slice(0, 50)));
+    }
+
+    payload += '6304';
+    return payload + crc16CCITT(payload);
+  }
+
+  function crc16CCITT(str) {
+    let crc = 0xFFFF;
+    for (let i = 0; i < str.length; i++) {
+      crc ^= str.charCodeAt(i) << 8;
+      for (let j = 0; j < 8; j++) {
+        crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
+      }
+    }
+    return (crc & 0xFFFF).toString(16).toUpperCase().padStart(4, '0');
+  }
+
+  function getQRContent() {
+    if (currentTab === 'url') {
+      return document.getElementById('inputUrl').value.trim() || 'https://google.com';
+    }
+    if (currentTab === 'bank') {
+      return buildVietQRString(
+        document.getElementById('bankBin').value,
+        document.getElementById('bankAcc').value,
+        document.getElementById('bankAmount').value,
+        document.getElementById('bankMemo').value
+      );
+    }
+    if (currentTab === 'wifi') {
+      const ssid = document.getElementById('wifiSsid').value.trim();
+      const pass = document.getElementById('wifiPass').value;
+      const type = document.getElementById('wifiType').value;
+      return `WIFI:T:${type};S:${ssid};P:${type === 'nopass' ? '' : pass};;`;
+    }
+    if (currentTab === 'phone') {
+      const phone = document.getElementById('inputPhone').value.replace(/\s+/g, '');
+      return phone ? `tel:${phone}` : 'tel:0900000000';
+    }
+    return document.getElementById('inputText').value || 'Xin chao!';
+  }
+
+  function updateQR() {
+    if (!qrCode) return;
+    const qrColor = document.getElementById('qrColor').value;
+    const bgColor = document.getElementById('bgColor').value;
+    const dotStyle = document.getElementById('dotStyle').value;
+
+    document.getElementById('qrColorHex').textContent = qrColor.toUpperCase();
+    document.getElementById('bgColorHex').textContent = bgColor.toUpperCase();
+
+    qrCode.update({
+      data: getQRContent(),
+      image: logoDataUrl,
+      dotsOptions: { color: qrColor, type: dotStyle },
+      backgroundOptions: { color: bgColor }
+    });
+  }
+
+  function handleLogoUpload(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      logoDataUrl = reader.result;
+      document.getElementById('clearLogoBtn').style.display = 'flex';
+      updateQR();
+      showToast('Đã chèn logo vào giữa mã QR');
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function clearLogo() {
+    logoDataUrl = '';
+    document.getElementById('logoInput').value = '';
+    document.getElementById('clearLogoBtn').style.display = 'none';
+    updateQR();
+    showToast('Đã gỡ logo khỏi mã QR', '🗑️');
+  }
+
+  async function downloadQR(ext) {
+    if (typeof QRCodeStyling === 'undefined') return;
+    const size = Number(document.getElementById('exportSize').value) || 1000;
+    const exportQr = new QRCodeStyling({
+      width: size,
+      height: size,
+      type: ext === 'svg' ? 'svg' : 'canvas',
+      data: getQRContent(),
+      image: logoDataUrl,
+      dotsOptions: {
+        color: document.getElementById('qrColor').value,
+        type: document.getElementById('dotStyle').value
+      },
+      backgroundOptions: { color: document.getElementById('bgColor').value },
+      imageOptions: { crossOrigin: 'anonymous', margin: Math.round(size * 0.02), imageSize: 0.32 },
+      qrOptions: { errorCorrectionLevel: 'H' }
+    });
+
+    await exportQr.download({ name: `ma-qr-${currentTab}`, extension: ext });
+    showToast(`Đã tải xuống file mã QR (.${ext.toUpperCase()})`);
+  }
+
+  async function copyQRImage() {
+    if (!qrCode) return;
+    try {
+      const blob = await qrCode.getRawData('png');
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+      const msg = document.getElementById('statusMsg');
+      msg.textContent = '✅ Đã copy ảnh QR! Bấm Ctrl + V để dán thẳng vào Word / Photoshop.';
+      msg.style.color = '#0d9488';
+      msg.style.fontWeight = '600';
+      showToast('Đã copy ảnh QR vào Clipboard!');
+    } catch (err) {
+      alert('Trình duyệt chưa hỗ trợ copy trực tiếp, hãy bấm nút Tải ảnh PNG nhé.');
+    }
+  }
+
+  function toggleQualityState() {
+    const fmt = document.getElementById('targetFormat').value;
+    const qInput = document.getElementById('imgQuality');
+    const icoSizeGroup = document.getElementById('icoSizeGroup');
+    const optionsGrid = document.getElementById('convertOptionsGrid');
+
+    const isIco = (fmt === 'image/x-icon');
+    qInput.disabled = (fmt === 'image/png' || isIco);
+
+    if (icoSizeGroup) {
+      icoSizeGroup.style.display = isIco ? 'block' : 'none';
+    }
+    if (optionsGrid) {
+      optionsGrid.className = isIco ? 'grid-3' : 'grid-2';
+    }
+  }
+
+  function revokeConvertedUrls() {
+    convertedResults.forEach(item => {
+      if (item && item.url) URL.revokeObjectURL(item.url);
+    });
+    convertedResults = [];
+  }
+
+  function updateDownloadAllButton() {
+    const btn = document.getElementById('downloadAllConvertedBtn');
+    if (!btn) return;
+    const supportsFolderPicker = typeof window.showDirectoryPicker === 'function';
+    if (convertedResults.length > 0) {
+      btn.disabled = false;
+      btn.style.opacity = '1';
+      btn.style.cursor = 'pointer';
+      btn.textContent = supportsFolderPicker
+        ? `📂 Chọn thư mục & Lưu (${convertedResults.length} ảnh)`
+        : `⬇ Tải toàn bộ (${convertedResults.length} ảnh)`;
+    } else {
+      btn.disabled = true;
+      btn.style.opacity = '0.45';
+      btn.style.cursor = 'not-allowed';
+      btn.textContent = supportsFolderPicker
+        ? '📂 Chọn thư mục & Lưu tất cả'
+        : '⬇ Tải toàn bộ ảnh đã chuyển';
+    }
+  }
+
+  function resetConvertedResults() {
+    revokeConvertedUrls();
+    updateDownloadAllButton();
+    if (convertFiles.length) {
+      renderConvertList();
+      document.getElementById('convertStatus').textContent =
+        `Đã chọn ${convertFiles.length} file. Nhấn "Chuyển đổi toàn bộ ảnh" để xử lý.`;
+    }
+  }
+
+  function handleConvertFiles(fileList) {
+    if (!fileList || !fileList.length) return;
+    revokeConvertedUrls();
+    updateDownloadAllButton();
+    convertFiles = Array.from(fileList);
+    renderConvertList();
+  }
+
+  function clearConvertFiles() {
+    convertFiles = [];
+    revokeConvertedUrls();
+    updateDownloadAllButton();
+    document.getElementById('imgConvertInput').value = '';
+    document.getElementById('convertFileList').innerHTML = '';
+    document.getElementById('convertStatus').textContent = 'Chưa chọn ảnh nào.';
+  }
+
+  function renderConvertList() {
+    const listEl = document.getElementById('convertFileList');
+    const statusEl = document.getElementById('convertStatus');
+    listEl.innerHTML = '';
+
+    if (!convertFiles.length) {
+      statusEl.textContent = 'Chưa chọn ảnh nào.';
+      return;
+    }
+
+    if (!convertedResults.length) {
+      statusEl.textContent = `Đã chọn ${convertFiles.length} file. Nhấn "Chuyển đổi toàn bộ ảnh" để xử lý.`;
+    }
+
+    convertFiles.forEach((file, idx) => {
+      const previewUrl = URL.createObjectURL(file);
+      const doneItem = convertedResults[idx];
+      const item = document.createElement('div');
+      item.className = 'file-item';
+
+      const rightActionHtml = doneItem
+        ? `<button type="button" class="single-dl-btn" onclick="downloadSingleConverted(${idx})">⬇ .${doneItem.ext}</button>`
+        : `<span class="file-badge">#${idx + 1}</span>`;
+
+      const statusLine = doneItem
+        ? (doneItem.savedToDisk
+            ? `✅ Đã lưu → ${doneItem.fileName}`
+            : `Sẵn sàng → ${doneItem.fileName}`)
+        : 'Chờ chuyển đổi';
+
+      item.innerHTML = `
+        <div class="file-item-info">
+          <img src="${previewUrl}" alt="" onload="URL.revokeObjectURL(this.src)" />
+          <div style="min-width:0;">
+            <div class="file-item-name">${file.name}</div>
+            <div style="font-size:11.5px; color:${doneItem ? 'var(--accent)' : 'var(--text-muted)'}; margin-top:2px;">
+              ${statusLine}
+            </div>
+          </div>
+        </div>
+        ${rightActionHtml}
+      `;
+      listEl.appendChild(item);
+    });
+  }
+
+  function loadImageFromFile(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error('Không đọc được ảnh: ' + file.name));
+        img.src = reader.result;
+      };
+      reader.onerror = () => reject(new Error('Lỗi đọc file: ' + file.name));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function canvasToBlob(canvas, mime, quality) {
+    return new Promise(resolve => canvas.toBlob(resolve, mime, quality));
+  }
+
+  async function pngBlobToIcoBlob(pngBlob) {
+    const pngBuffer = new Uint8Array(await pngBlob.arrayBuffer());
+    const icoSize = Number(document.getElementById('icoSize').value) || 256;
+    const dimByte = icoSize >= 256 ? 0 : icoSize;
+
+    const header = new Uint8Array(22);
+    const view = new DataView(header.buffer);
+    view.setUint16(0, 0, true);
+    view.setUint16(2, 1, true);
+    view.setUint16(4, 1, true);
+    header[6] = dimByte;
+    header[7] = dimByte;
+    header[8] = 0;
+    header[9] = 0;
+    view.setUint16(10, 1, true);
+    view.setUint16(12, 32, true);
+    view.setUint32(14, pngBuffer.length, true);
+    view.setUint32(18, 22, true);
+
+    const out = new Uint8Array(header.length + pngBuffer.length);
+    out.set(header, 0);
+    out.set(pngBuffer, header.length);
+    return new Blob([out], { type: 'image/x-icon' });
+  }
+
+  async function convertAllImages() {
+    if (!convertFiles.length) {
+      alert('Bạn hãy chọn ít nhất một file ảnh trước nhé.');
+      return;
+    }
+
+    revokeConvertedUrls();
+    updateDownloadAllButton();
+
+    const selectEl = document.getElementById('targetFormat');
+    const mime = selectEl.value;
+    const ext = selectEl.options[selectEl.selectedIndex].dataset.ext;
+    const quality = Number(document.getElementById('imgQuality').value) / 100;
+    const icoSize = Number(document.getElementById('icoSize').value) || 256;
+    const statusEl = document.getElementById('convertStatus');
+
+    statusEl.textContent = `⏳ Đang chuyển đổi ${convertFiles.length} ảnh...`;
+
+    for (let i = 0; i < convertFiles.length; i++) {
+      const file = convertFiles[i];
+      const img = await loadImageFromFile(file);
+      const canvas = document.createElement('canvas');
+
+      if (mime === 'image/x-icon') {
+        canvas.width = icoSize;
+        canvas.height = icoSize;
+        const ctx = canvas.getContext('2d');
+        const scale = Math.min(icoSize / img.naturalWidth, icoSize / img.naturalHeight);
+        const w = Math.max(1, Math.round(img.naturalWidth * scale));
+        const h = Math.max(1, Math.round(img.naturalHeight * scale));
+        const x = Math.round((icoSize - w) / 2);
+        const y = Math.round((icoSize - h) / 2);
+        ctx.drawImage(img, x, y, w, h);
+      } else {
+        canvas.width = img.naturalWidth || img.width;
+        canvas.height = img.naturalHeight || img.height;
+        const ctx = canvas.getContext('2d');
+        if (mime === 'image/jpeg') {
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+        ctx.drawImage(img, 0, 0);
+      }
+
+      let outBlob;
+      if (mime === 'image/x-icon') {
+        const pngBlob = await canvasToBlob(canvas, 'image/png', 1);
+        outBlob = await pngBlobToIcoBlob(pngBlob);
+      } else {
+        outBlob = await canvasToBlob(canvas, mime, quality);
+      }
+
+      const baseName = file.name.replace(/\.[^/.]+$/, '');
+      const outFileName = `${baseName}.${ext}`;
+      const downloadUrl = URL.createObjectURL(outBlob);
+
+      convertedResults.push({
+        blob: outBlob,
+        fileName: outFileName,
+        url: downloadUrl,
+        ext,
+        savedToDisk: false
+      });
+    }
+
+    renderConvertList();
+    updateDownloadAllButton();
+    const actionLabel = typeof window.showDirectoryPicker === 'function'
+      ? '"Chọn thư mục & Lưu"'
+      : '"Tải toàn bộ"';
+    statusEl.innerHTML = `✅ Đã chuyển đổi xong <strong>${convertedResults.length}</strong> ảnh sang <strong>.${ext.toUpperCase()}</strong>. Bấm <strong>${actionLabel}</strong> để lưu toàn bộ một lần.`;
+    showToast(`Đã chuyển đổi xong ${convertedResults.length} ảnh!`);
+  }
+
+  function triggerSingleDownload(item) {
+    if (!item || !item.url) return;
+    const a = document.createElement('a');
+    a.href = item.url;
+    a.download = item.fileName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+
+  function downloadSingleConverted(index) {
+    triggerSingleDownload(convertedResults[index]);
+  }
+
+  async function downloadAllConverted() {
+    if (!convertedResults.length) {
+      alert('Chưa có ảnh nào được chuyển đổi xong.');
+      return;
+    }
+
+    const statusEl = document.getElementById('convertStatus');
+
+    if (typeof window.showDirectoryPicker === 'function') {
+      try {
+        const dirHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
+        const usedNames = new Set();
+
+        for (let i = 0; i < convertedResults.length; i++) {
+          const item = convertedResults[i];
+          statusEl.textContent = `⏳ Đang lưu tự động (${i + 1}/${convertedResults.length}): ${item.fileName}...`;
+
+          let targetName = item.fileName;
+          let counter = 1;
+          const dotIdx = item.fileName.lastIndexOf('.');
+          const nameOnly = dotIdx > -1 ? item.fileName.slice(0, dotIdx) : item.fileName;
+          const extOnly = dotIdx > -1 ? item.fileName.slice(dotIdx) : '';
+          while (usedNames.has(targetName.toLowerCase())) {
+            targetName = `${nameOnly} (${counter++})${extOnly}`;
+          }
+          usedNames.add(targetName.toLowerCase());
+
+          const fileHandle = await dirHandle.getFileHandle(targetName, { create: true });
+          const writable = await fileHandle.createWritable();
+          await writable.write(item.blob);
+          await writable.close();
+
+          item.fileName = targetName;
+          item.savedToDisk = true;
+        }
+
+        renderConvertList();
+        statusEl.innerHTML = `✅ Đã tự động lưu xong toàn bộ <strong>${convertedResults.length}</strong> ảnh vào thư mục <strong>"${dirHandle.name}"</strong>!`;
+        showToast(`Đã lưu ${convertedResults.length} ảnh vào thư mục!`);
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') {
+          statusEl.textContent = 'Đã hủy chọn thư mục lưu.';
+          return;
+        }
+        console.warn('Chuyển sang chế độ tải tuần tự dự phòng:', err);
+      }
+    }
+
+    convertedResults.forEach((item, idx) => {
+      setTimeout(() => {
+        triggerSingleDownload(item);
+      }, idx * 200);
+    });
+
+    statusEl.textContent = `⬇ Đang tải tuần tự ${convertedResults.length} file về thư mục Downloads...`;
+  }
+</script>
+
+</body>
+</html>
