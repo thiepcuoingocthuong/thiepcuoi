@@ -1,0 +1,1550 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Công Cụ Bình Trang In Sách (Booklet Imposition Tool)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  
+  <!-- Thư viện xử lý PDF: pdf-lib & pdf.js -->
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  
+  <!-- Thư viện chuyển đổi DOCX -> HTML và HTML -> PDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#312e81',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Tùy chỉnh thanh cuộn hiện đại */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 8px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 8px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Hiệu ứng đổ bóng tờ giấy in */
+    .paper-sheet {
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -2px rgba(15, 23, 42, 0.04);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .paper-sheet:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 30px -5px rgba(15, 23, 42, 0.12), 0 6px 12px -2px rgba(15, 23, 42, 0.06);
+    }
+
+    /* Vùng render ẩn cho HTML -> PDF từ DOCX/DOC */
+    #hiddenRenderContainer {
+      position: fixed;
+      left: -9999px;
+      top: 0;
+      width: 210mm;
+      background: white;
+      color: #111827;
+      font-family: 'Times New Roman', serif;
+      line-height: 1.5;
+      padding: 20mm;
+      box-sizing: border-box;
+    }
+    #hiddenRenderContainer h1 { font-size: 22pt; font-weight: bold; margin-bottom: 10pt; }
+    #hiddenRenderContainer h2 { font-size: 16pt; font-weight: bold; margin-top: 12pt; margin-bottom: 8pt; }
+    #hiddenRenderContainer p { font-size: 12pt; margin-bottom: 8pt; text-align: justify; }
+    #hiddenRenderContainer table { width: 100%; border-collapse: collapse; margin-bottom: 10pt; }
+    #hiddenRenderContainer td, #hiddenRenderContainer th { border: 1px solid #cbd5e1; padding: 6pt; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- HEADER BAR -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center shadow-md shadow-brand-600/20">
+          <i class="fa-solid fa-book-open text-lg"></i>
+        </div>
+        <div>
+          <h1 class="font-bold text-slate-900 text-base sm:text-lg leading-tight flex items-center gap-2">
+            Bình Trang In Sách
+            <span class="hidden sm:inline-block text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-brand-50 text-brand-700 border border-brand-200">
+              Pro Imposition
+            </span>
+          </h1>
+          <p class="text-xs text-slate-500 hidden sm:block">Xử lý PDF, DOCX, DOC trực tiếp trên trình duyệt — Bảo mật 100%</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button id="btnLoadSample" type="button" class="px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition flex items-center gap-2 border border-slate-200">
+          <i class="fa-solid fa-wand-magic-sparkles text-brand-600"></i>
+          <span>Dùng thử file mẫu (8 trang)</span>
+        </button>
+
+        <button id="btnDownloadPdf" type="button" disabled class="px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700 disabled:bg-slate-300 disabled:cursor-not-allowed rounded-xl shadow-sm transition flex items-center gap-2">
+          <i class="fa-solid fa-file-arrow-down"></i>
+          <span>Tải PDF đã bình trang</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- NOTIFICATION TOAST / MESSAGE BOX -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-md w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- MODAL HƯỚNG DẪN / CẢNH BÁO .DOC -->
+  <div id="docInfoModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200">
+      <div class="flex items-start gap-3 mb-4">
+        <div class="w-10 h-10 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-file-word text-lg"></i>
+        </div>
+        <div>
+          <h3 class="font-bold text-slate-900 text-base">Đã trích xuất nội dung từ file .DOC cũ</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Định dạng nhị phân Microsoft Word 97-2003 (.doc)</p>
+        </div>
+      </div>
+      <div class="text-sm text-slate-600 space-y-2.5 bg-slate-50 p-4 rounded-xl border border-slate-200/80 mb-5">
+        <p>Hệ thống đã sử dụng bộ phân tích nhị phân để trích xuất văn bản từ file <strong>.doc</strong> của bạn và dàn trang thành PDF để bình trang.</p>
+        <p class="text-amber-700 font-medium"><i class="fa-solid fa-circle-info mr-1"></i> Lưu ý về định dạng:</p>
+        <ul class="list-disc pl-5 text-xs space-y-1 text-slate-600">
+          <li>File <code>.doc</code> cũ không lưu trữ bố cục chuẩn như PDF nên hình ảnh phức tạp hoặc font đặc biệt có thể bị giản lược.</li>
+          <li>Để giữ <strong>100% nguyên bản dàn trang, font chữ và hình ảnh</strong>, bạn nên mở file trong Word/Google Docs và chọn <strong>Lưu dưới dạng .PDF</strong> (hoặc <strong>.DOCX</strong>) rồi tải lên lại.</li>
+        </ul>
+      </div>
+      <div class="flex justify-end">
+        <button id="btnCloseDocModal" type="button" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold rounded-xl transition">
+          Đã hiểu, tiếp tục bình trang
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN WORKSPACE (2 COLUMNS) -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    
+    <!-- CỘT TRÁI: TẢI FILE & THÔNG SỐ BÌNH TRANG (4 / 12 cols trên desktop) -->
+    <aside class="lg:col-span-4 space-y-5">
+      
+      <!-- 1. KHU VỰC TẢI FILE -->
+      <section class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-brand-50 text-brand-600 flex items-center justify-center text-xs font-bold">1</span>
+            Tải tài liệu gốc
+          </h2>
+          <span class="text-[11px] font-medium text-slate-400">PDF, DOCX, DOC</span>
+        </div>
+
+        <!-- Dropzone -->
+        <div id="dropZone" class="border-2 border-dashed border-slate-300 hover:border-brand-500 bg-slate-50/70 hover:bg-brand-50/30 rounded-xl p-5 text-center cursor-pointer transition group">
+          <input type="file" id="fileInput" accept=".pdf,.docx,.doc,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword" class="hidden" />
+          <div class="w-12 h-12 rounded-2xl bg-white border border-slate-200 shadow-xs mx-auto flex items-center justify-center text-brand-600 group-hover:scale-105 transition mb-3">
+            <i class="fa-solid fa-cloud-arrow-up text-xl"></i>
+          </div>
+          <p class="text-sm font-semibold text-slate-700">Kéo thả file vào đây hoặc <span class="text-brand-600 underline">chọn file</span></p>
+          <p class="text-xs text-slate-500 mt-1">Hỗ trợ <span class="font-medium text-slate-700">.PDF</span>, <span class="font-medium text-slate-700">.DOCX</span>, <span class="font-medium text-slate-700">.DOC</span> (Xử lý cục bộ)</p>
+        </div>
+
+        <!-- Trạng thái xử lý file -->
+        <div id="processingBox" class="hidden mt-3 p-3.5 rounded-xl bg-brand-50 border border-brand-200">
+          <div class="flex items-center gap-3">
+            <i class="fa-solid fa-circle-notch fa-spin text-brand-600 text-lg"></i>
+            <div class="flex-1 min-w-0">
+              <p id="processingTitle" class="text-xs font-semibold text-brand-900 truncate">Đang phân tích tài liệu...</p>
+              <p id="processingSub" class="text-[11px] text-brand-700 truncate">Vui lòng đợi trong giây lát</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Thông tin file đã tải -->
+        <div id="fileInfoBox" class="hidden mt-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div id="fileIconBadge" class="w-9 h-9 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-file-pdf"></i>
+              </div>
+              <div class="min-w-0">
+                <p id="fileNameDisplay" class="text-xs font-bold text-slate-800 truncate">tai-lieu.pdf</p>
+                <p id="fileMetaDisplay" class="text-[11px] text-slate-500 mt-0.5">8 trang • A4 dọc</p>
+              </div>
+            </div>
+            <button id="btnRemoveFile" type="button" title="Xóa file" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition">
+              <i class="fa-solid fa-trash-can text-xs"></i>
+            </button>
+          </div>
+
+          <!-- Thống kê số tờ & trang trắng bổ sung -->
+          <div class="mt-3 pt-2.5 border-t border-slate-200/80 grid grid-cols-3 gap-2 text-center">
+            <div class="bg-white p-2 rounded-lg border border-slate-200/60">
+              <span class="block text-[10px] text-slate-400 uppercase font-semibold">Trang gốc</span>
+              <span id="statOrigPages" class="text-sm font-bold text-slate-800">0</span>
+            </div>
+            <div class="bg-white p-2 rounded-lg border border-slate-200/60">
+              <span class="block text-[10px] text-slate-400 uppercase font-semibold">Trang trắng</span>
+              <span id="statBlankPages" class="text-sm font-bold text-amber-600">+0</span>
+            </div>
+            <div class="bg-white p-2 rounded-lg border border-slate-200/60">
+              <span class="block text-[10px] text-slate-400 uppercase font-semibold">Số tờ in</span>
+              <span id="statTotalSheets" class="text-sm font-bold text-brand-600">0</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. CẤU HÌNH BÌNH TRANG -->
+      <section class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-brand-50 text-brand-600 flex items-center justify-center text-xs font-bold">2</span>
+            Cấu hình bình trang in sách
+          </h2>
+          <button id="btnResetSettings" type="button" class="text-xs text-slate-500 hover:text-brand-600 font-medium">Mặc định</button>
+        </div>
+
+        <!-- Kiểu đóng gáy / Bình trang -->
+        <div>
+          <label for="impositionType" class="block text-xs font-semibold text-slate-700 mb-1.5">Kiểu đóng gáy / Bình trang</label>
+          <select id="impositionType" class="w-full text-xs sm:text-sm bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500">
+            <option value="saddle">Đóng ghim giữa (Saddle Stitch - Gập đôi cả tập)</option>
+            <option value="signature">Khâu chỉ / Gáy keo theo tay sách (Signature)</option>
+            <option value="2up">Bình trang 2-up tuần tự (1-2 | 3-4)</option>
+            <option value="4up">Bình trang 4-up (4 trang trên 1 mặt giấy)</option>
+          </select>
+        </div>
+
+        <!-- Số trang mỗi tay sách (Chỉ hiện khi chọn Signature) -->
+        <div id="signatureSizeGroup" class="hidden p-3 rounded-xl bg-indigo-50/70 border border-indigo-200">
+          <label for="signaturePages" class="block text-xs font-semibold text-indigo-900 mb-1.5">Số trang mỗi tay sách (tép giấy)</label>
+          <select id="signaturePages" class="w-full text-xs sm:text-sm bg-white border border-indigo-300 rounded-xl px-3 py-2 text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-brand-500">
+            <option value="4">4 trang / tay sách (1 tờ gập đôi)</option>
+            <option value="8">8 trang / tay sách (2 tờ lồng nhau)</option>
+            <option value="12">12 trang / tay sách (3 tờ lồng nhau)</option>
+            <option value="16" selected>16 trang / tay sách (4 tờ - Chuẩn in sách)</option>
+            <option value="20">20 trang / tay sách (5 tờ lồng nhau)</option>
+            <option value="24">24 trang / tay sách (6 tờ lồng nhau)</option>
+            <option value="32">32 trang / tay sách (8 tờ lồng nhau)</option>
+          </select>
+          <p class="text-[11px] text-indigo-700 mt-1.5">Mỗi tay sách sẽ được bình trang độc lập để khâu chỉ hoặc dán gáy keo.</p>
+        </div>
+
+        <!-- Khổ giấy in ra & Chiều đọc -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="outputPaperSize" class="block text-xs font-semibold text-slate-700 mb-1.5">Khổ giấy in ra</label>
+            <select id="outputPaperSize" class="w-full text-xs bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="a4_land" selected>A4 Ngang (297 × 210 mm)</option>
+              <option value="a3_land">A3 Ngang (420 × 297 mm)</option>
+              <option value="a5_land">A5 Ngang (210 × 148 mm)</option>
+              <option value="letter_land">Letter Ngang (11 × 8.5 in)</option>
+              <option value="auto_2x">Tự động gấp đôi trang gốc</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="readingDirection" class="block text-xs font-semibold text-slate-700 mb-1.5">Chiều đọc sách</label>
+            <select id="readingDirection" class="w-full text-xs bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="ltr" selected>Trái sang phải (LTR - Chuẩn)</option>
+              <option value="rtl">Phải sang trái (RTL - Manga/Nhật)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Hướng lật giấy in 2 mặt -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Hướng lật giấy khi in 2 mặt (Duplex Flip)</label>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="cursor-pointer">
+              <input type="radio" name="flipEdge" value="short" checked class="peer sr-only" />
+              <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 peer-checked:bg-brand-50 peer-checked:border-brand-500 peer-checked:text-brand-800 transition text-center">
+                <i class="fa-solid fa-arrows-left-right text-sm mb-1 block"></i>
+                <span class="text-xs font-semibold block">Lật cạnh ngắn</span>
+                <span class="text-[10px] text-slate-500 block">Short-edge (Khuyên dùng)</span>
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="flipEdge" value="long" class="peer sr-only" />
+              <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 peer-checked:bg-brand-50 peer-checked:border-brand-500 peer-checked:text-brand-800 transition text-center">
+                <i class="fa-solid fa-rotate text-sm mb-1 block"></i>
+                <span class="text-xs font-semibold block">Lật cạnh dài</span>
+                <span class="text-[10px] text-slate-500 block">Xoay mặt sau 180°</span>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Khoảng cách lề giữa (Gutter) & Bù gáy (Creep) -->
+        <div class="grid grid-cols-2 gap-3 pt-1">
+          <div>
+            <div class="flex justify-between items-center mb-1">
+              <label for="gutterGap" class="text-xs font-semibold text-slate-700">Lề gáy giữa (mm)</label>
+              <span id="gutterGapVal" class="text-xs font-bold text-brand-600">0 mm</span>
+            </div>
+            <input type="range" id="gutterGap" min="0" max="20" step="1" value="0" class="w-full accent-brand-600 cursor-pointer" />
+          </div>
+
+          <div>
+            <div class="flex justify-between items-center mb-1">
+              <label for="creepComp" class="text-xs font-semibold text-slate-700" title="Đẩy trang lõi vào trong khi gập dày">Bù gáy Creep (mm)</label>
+              <span id="creepCompVal" class="text-xs font-bold text-brand-600">0 mm</span>
+            </div>
+            <input type="range" id="creepComp" min="0" max="5" step="0.5" value="0" class="w-full accent-brand-600 cursor-pointer" />
+          </div>
+        </div>
+
+        <!-- Tùy chọn bổ sung (Checkboxes) -->
+        <div class="space-y-2.5 pt-2 border-t border-slate-100">
+          <label class="flex items-center justify-between cursor-pointer select-none">
+            <span class="text-xs font-medium text-slate-700">In đường gấp giữa & dấu cắt (Fold/Crop marks)</span>
+            <input type="checkbox" id="drawMarks" checked class="w-4 h-4 rounded text-brand-600 focus:ring-brand-500 border-slate-300" />
+          </label>
+
+          <label class="flex items-center justify-between cursor-pointer select-none">
+            <span class="text-xs font-medium text-slate-700">In khung viền mảnh quanh từng trang</span>
+            <input type="checkbox" id="drawPageBorder" class="w-4 h-4 rounded text-brand-600 focus:ring-brand-500 border-slate-300" />
+          </label>
+
+          <label class="flex items-center justify-between cursor-pointer select-none">
+            <span class="text-xs font-medium text-slate-700">Tự động bù trang trắng đủ bội số 4</span>
+            <input type="checkbox" id="autoPadBlank" checked disabled class="w-4 h-4 rounded text-brand-600 border-slate-300 opacity-75" />
+          </label>
+        </div>
+
+        <!-- Nút tạo & tải PDF nổi bật dưới bảng điều khiển -->
+        <div class="pt-2">
+          <button id="btnGenerateAndDownload" type="button" disabled class="w-full py-3 px-4 bg-brand-600 hover:bg-brand-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-semibold text-sm rounded-xl shadow-md shadow-brand-600/20 transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-print"></i>
+            <span>Xuất & Tải file PDF Sẵn Sàng In</span>
+          </button>
+        </div>
+      </section>
+    </aside>
+
+    <!-- CỘT PHẢI: TRỰC QUAN HÓA SƠ ĐỒ BÌNH TRANG & XEM TRƯỚC PDF (8 / 12 cols trên desktop) -->
+    <section class="lg:col-span-8 space-y-5">
+      
+      <!-- Thanh chuyển Tab & Điều khiển Xem trước -->
+      <div class="bg-white rounded-2xl p-3 sm:px-5 border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl">
+          <button id="tabDiagram" type="button" class="px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-white text-brand-700 shadow-xs transition flex items-center gap-2">
+            <i class="fa-solid fa-table-columns"></i>
+            <span>Sơ đồ từng tờ in (Front / Back)</span>
+          </button>
+          <button id="tabPdfPreview" type="button" class="px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition flex items-center gap-2">
+            <i class="fa-solid fa-file-pdf"></i>
+            <span>Xem trước PDF kết quả</span>
+          </button>
+        </div>
+
+        <div id="previewSummaryBadge" class="text-xs text-slate-500 font-medium flex items-center gap-2">
+          <span class="inline-block w-2 h-2 rounded-full bg-slate-300" id="statusDot"></span>
+          <span id="statusText">Chưa có tài liệu nào được tải lên</span>
+        </div>
+      </div>
+
+      <!-- TAB 1: SƠ ĐỒ BÌNH TRANG TỪNG TỜ IN -->
+      <div id="viewDiagram" class="space-y-4">
+        <!-- Empty State khi chưa có file -->
+        <div id="emptyStateBox" class="bg-white rounded-2xl border border-slate-200 p-10 text-center">
+          <div class="w-16 h-16 rounded-2xl bg-brand-50 text-brand-600 mx-auto flex items-center justify-center mb-4">
+            <i class="fa-solid fa-book-open-reader text-2xl"></i>
+          </div>
+          <h3 class="text-base font-bold text-slate-800">Sẵn sàng bình trang sách của bạn</h3>
+          <p class="text-xs sm:text-sm text-slate-500 max-w-md mx-auto mt-1.5 leading-relaxed">
+            Tải lên file <strong>PDF, DOCX hoặc DOC</strong> ở cột bên trái, hoặc nhấn nút <strong>"Dùng thử file mẫu"</strong> để xem cách các trang được tự động sắp xếp cho việc in 2 mặt gập đôi.
+          </p>
+          <div class="mt-5 flex flex-wrap justify-center gap-3">
+            <button id="btnEmptySelectFile" type="button" class="px-4 py-2.5 bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-semibold rounded-xl shadow-xs transition">
+              <i class="fa-solid fa-folder-open mr-1.5"></i> Chọn tài liệu từ máy
+            </button>
+            <button id="btnEmptySample" type="button" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold rounded-xl border border-slate-200 transition">
+              <i class="fa-solid fa-wand-magic-sparkles text-brand-600 mr-1.5"></i> Tạo thử sách mẫu 8 trang
+            </button>
+          </div>
+        </div>
+
+        <!-- Danh sách các tờ in (Sheets) được render động -->
+        <div id="sheetsListContainer" class="hidden space-y-5"></div>
+      </div>
+
+      <!-- TAB 2: TRÌNH XEM TRƯỚC PDF KẾT QUẢ (IFRAME) -->
+      <div id="viewPdfPreview" class="hidden bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+        <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+          <span class="text-xs font-semibold text-slate-700 flex items-center gap-2">
+            <i class="fa-solid fa-eye text-brand-600"></i>
+            Bản xem trước file PDF đã bình trang (Sẵn sàng in)
+          </span>
+          <button id="btnRefreshPdfPreview" type="button" class="text-xs font-semibold text-brand-600 hover:text-brand-800 flex items-center gap-1">
+            <i class="fa-solid fa-rotate-right"></i> Cập nhật lại
+          </button>
+        </div>
+        <div class="w-full h-[680px] bg-slate-200 relative flex items-center justify-center">
+          <div id="pdfPreviewPlaceholder" class="text-center p-6">
+            <p class="text-sm font-medium text-slate-600">Vui lòng tải tài liệu lên để xem trước bản PDF hoàn chỉnh.</p>
+          </div>
+          <iframe id="pdfPreviewFrame" class="w-full h-full hidden" title="Bản xem trước PDF bình trang"></iframe>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- VÙNG ẨN DÙNG ĐỂ RENDER DOCX/DOC SANG PDF -->
+  <div id="hiddenRenderContainer"></div>
+
+  <!-- SCRIPT XỬ LÝ TOÀN BỘ ỨNG DỤNG -->
+  <script>
+    // Cấu hình worker cho pdf.js
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    const { PDFDocument, rgb, degrees, StandardFonts } = PDFLib;
+
+    // =========================================================================
+    // 1. TRẠNG THÁI ỨNG DỤNG (APPLICATION STATE)
+    // =========================================================================
+    const state = {
+      fileName: '',
+      fileType: '', // 'pdf' | 'docx' | 'doc' | 'sample'
+      sourcePdfBytes: null, // Uint8Array của PDF chuẩn hóa
+      origPageCount: 0,
+      origPageSize: { width: 595.28, height: 841.89 }, // Mặc định A4 (points)
+      thumbnails: [], // Mảng dataURL hình ảnh thu nhỏ của từng trang gốc (index 0 = trang 1)
+      sheets: [], // Mảng cấu trúc các tờ in đã tính toán
+      imposedPdfBytes: null, // Uint8Array của file PDF kết quả
+      imposedPdfUrl: null, // Blob URL để preview & download
+      activeTab: 'diagram' // 'diagram' | 'pdf'
+    };
+
+    // =========================================================================
+    // 2. THAM CHIẾU DOM ELEMENTS
+    // =========================================================================
+    const dom = {
+      dropZone: document.getElementById('dropZone'),
+      fileInput: document.getElementById('fileInput'),
+      processingBox: document.getElementById('processingBox'),
+      processingTitle: document.getElementById('processingTitle'),
+      processingSub: document.getElementById('processingSub'),
+      fileInfoBox: document.getElementById('fileInfoBox'),
+      fileIconBadge: document.getElementById('fileIconBadge'),
+      fileNameDisplay: document.getElementById('fileNameDisplay'),
+      fileMetaDisplay: document.getElementById('fileMetaDisplay'),
+      btnRemoveFile: document.getElementById('btnRemoveFile'),
+      
+      statOrigPages: document.getElementById('statOrigPages'),
+      statBlankPages: document.getElementById('statBlankPages'),
+      statTotalSheets: document.getElementById('statTotalSheets'),
+
+      impositionType: document.getElementById('impositionType'),
+      signatureSizeGroup: document.getElementById('signatureSizeGroup'),
+      signaturePages: document.getElementById('signaturePages'),
+      outputPaperSize: document.getElementById('outputPaperSize'),
+      readingDirection: document.getElementById('readingDirection'),
+      gutterGap: document.getElementById('gutterGap'),
+      gutterGapVal: document.getElementById('gutterGapVal'),
+      creepComp: document.getElementById('creepComp'),
+      creepCompVal: document.getElementById('creepCompVal'),
+      drawMarks: document.getElementById('drawMarks'),
+      drawPageBorder: document.getElementById('drawPageBorder'),
+      btnResetSettings: document.getElementById('btnResetSettings'),
+
+      btnLoadSample: document.getElementById('btnLoadSample'),
+      btnEmptySample: document.getElementById('btnEmptySample'),
+      btnEmptySelectFile: document.getElementById('btnEmptySelectFile'),
+      btnDownloadPdf: document.getElementById('btnDownloadPdf'),
+      btnGenerateAndDownload: document.getElementById('btnGenerateAndDownload'),
+
+      tabDiagram: document.getElementById('tabDiagram'),
+      tabPdfPreview: document.getElementById('tabPdfPreview'),
+      viewDiagram: document.getElementById('viewDiagram'),
+      viewPdfPreview: document.getElementById('viewPdfPreview'),
+      emptyStateBox: document.getElementById('emptyStateBox'),
+      sheetsListContainer: document.getElementById('sheetsListContainer'),
+      pdfPreviewFrame: document.getElementById('pdfPreviewFrame'),
+      pdfPreviewPlaceholder: document.getElementById('pdfPreviewPlaceholder'),
+      btnRefreshPdfPreview: document.getElementById('btnRefreshPdfPreview'),
+
+      statusDot: document.getElementById('statusDot'),
+      statusText: document.getElementById('statusText'),
+      toastContainer: document.getElementById('toastContainer'),
+      docInfoModal: document.getElementById('docInfoModal'),
+      btnCloseDocModal: document.getElementById('btnCloseDocModal'),
+      hiddenRenderContainer: document.getElementById('hiddenRenderContainer')
+    };
+
+    // =========================================================================
+    // 3. TIỆN ÍCH THÔNG BÁO (TOAST MESSAGE BOX - KHÔNG DÙNG ALERT)
+    // =========================================================================
+    function showToast(message, type = 'info') {
+      const colors = {
+        info: 'bg-slate-900 text-white border-slate-700',
+        success: 'bg-emerald-600 text-white border-emerald-500',
+        warning: 'bg-amber-600 text-white border-amber-500',
+        error: 'bg-rose-600 text-white border-rose-500'
+      };
+      const icons = {
+        info: 'fa-circle-info',
+        success: 'fa-circle-check',
+        warning: 'fa-triangle-exclamation',
+        error: 'fa-circle-xmark'
+      };
+
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-medium transition-all duration-300 transform translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+      toast.innerHTML = `
+        <i class="fa-solid ${icons[type] || icons.info} text-base shrink-0"></i>
+        <span class="flex-1">${message}</span>
+      `;
+      dom.toastContainer.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 4200);
+    }
+
+    function setProcessing(isProcessing, title = '', sub = '') {
+      if (isProcessing) {
+        dom.processingTitle.textContent = title;
+        dom.processingSub.textContent = sub;
+        dom.processingBox.classList.remove('hidden');
+      } else {
+        dom.processingBox.classList.add('hidden');
+      }
+    }
+
+    // =========================================================================
+    // 4. XỬ LÝ TẢI FILE & CHUYỂN ĐỔI ĐỊNH DẠNG (PDF, DOCX, DOC, SAMPLE)
+    // =========================================================================
+    
+    // Sự kiện kéo thả & chọn file
+    dom.dropZone.addEventListener('click', () => dom.fileInput.click());
+    dom.btnEmptySelectFile.addEventListener('click', () => dom.fileInput.click());
+
+    dom.dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dom.dropZone.classList.add('border-brand-500', 'bg-brand-50/60');
+    });
+
+    dom.dropZone.addEventListener('dragleave', () => {
+      dom.dropZone.classList.remove('border-brand-500', 'bg-brand-50/60');
+    });
+
+    dom.dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dom.dropZone.classList.remove('border-brand-500', 'bg-brand-50/60');
+      if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+        handleUploadedFile(e.dataTransfer.files[0]);
+      }
+    });
+
+    dom.fileInput.addEventListener('change', (e) => {
+      if (e.target.files && e.target.files.length > 0) {
+        handleUploadedFile(e.target.files[0]);
+      }
+    });
+
+    dom.btnRemoveFile.addEventListener('click', resetWorkspace);
+    dom.btnCloseDocModal.addEventListener('click', () => {
+      dom.docInfoModal.classList.add('hidden');
+      dom.docInfoModal.classList.remove('flex');
+    });
+
+    function resetWorkspace() {
+      state.fileName = '';
+      state.fileType = '';
+      state.sourcePdfBytes = null;
+      state.origPageCount = 0;
+      state.thumbnails = [];
+      state.sheets = [];
+      state.imposedPdfBytes = null;
+      if (state.imposedPdfUrl) {
+        URL.revokeObjectURL(state.imposedPdfUrl);
+        state.imposedPdfUrl = null;
+      }
+
+      dom.fileInput.value = '';
+      dom.fileInfoBox.classList.add('hidden');
+      dom.emptyStateBox.classList.remove('hidden');
+      dom.sheetsListContainer.classList.add('hidden');
+      dom.sheetsListContainer.innerHTML = '';
+      dom.pdfPreviewFrame.classList.add('hidden');
+      dom.pdfPreviewPlaceholder.classList.remove('hidden');
+
+      dom.btnDownloadPdf.disabled = true;
+      dom.btnGenerateAndDownload.disabled = true;
+
+      dom.statusDot.className = 'inline-block w-2 h-2 rounded-full bg-slate-300';
+      dom.statusText.textContent = 'Chưa có tài liệu nào được tải lên';
+    }
+
+    async function handleUploadedFile(file) {
+      const name = file.name;
+      const ext = name.split('.').pop().toLowerCase();
+
+      if (!['pdf', 'docx', 'doc'].includes(ext)) {
+        showToast('Định dạng không hỗ trợ! Vui lòng chọn file .PDF, .DOCX hoặc .DOC.', 'error');
+        return;
+      }
+
+      try {
+        setProcessing(true, `Đang đọc file ${name}...`, 'Đang phân tích cấu trúc tài liệu');
+        const arrayBuffer = await file.arrayBuffer();
+
+        if (ext === 'pdf') {
+          state.fileName = name;
+          state.fileType = 'pdf';
+          await loadNormalizedPdf(new Uint8Array(arrayBuffer));
+          showToast('Đã tải file PDF thành công!', 'success');
+        } else if (ext === 'docx') {
+          state.fileName = name;
+          state.fileType = 'docx';
+          setProcessing(true, 'Đang chuyển đổi DOCX sang PDF...', 'Giữ nguyên bố cục đoạn văn, bảng biểu và hình ảnh');
+          const pdfBytes = await convertDocxToPdfBytes(arrayBuffer);
+          await loadNormalizedPdf(pdfBytes);
+          showToast('Đã chuyển đổi DOCX và bình trang thành công!', 'success');
+        } else if (ext === 'doc') {
+          state.fileName = name;
+          state.fileType = 'doc';
+          setProcessing(true, 'Đang trích xuất nội dung từ file .DOC cũ...', 'Chuyển đổi văn bản sang trang PDF chuẩn');
+          const pdfBytes = await convertLegacyDocToPdfBytes(arrayBuffer, name);
+          await loadNormalizedPdf(pdfBytes);
+          // Hiển thị modal thông tin lưu ý về định dạng .doc cũ
+          dom.docInfoModal.classList.remove('hidden');
+          dom.docInfoModal.classList.add('flex');
+        }
+      } catch (err) {
+        console.error(err);
+        showToast(`Lỗi khi xử lý file: ${err.message || 'Không thể đọc cấu trúc file'}`, 'error');
+      } finally {
+        setProcessing(false);
+      }
+    }
+
+    // Chuyển đổi DOCX -> HTML (Mammoth) -> PDF (html2pdf)
+    async function convertDocxToPdfBytes(arrayBuffer) {
+      const result = await mammoth.convertToHtml({ arrayBuffer: arrayBuffer });
+      const htmlContent = result.value || '<p>(Tài liệu trống)</p>';
+      
+      dom.hiddenRenderContainer.innerHTML = htmlContent;
+      
+      const opt = {
+        margin: [15, 15, 15, 15],
+        filename: 'converted.pdf',
+        image: { type: 'jpeg', quality: 0.95 },
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      };
+
+      const pdfArrayBuffer = await html2pdf().set(opt).from(dom.hiddenRenderContainer).outputPdf('arraybuffer');
+      dom.hiddenRenderContainer.innerHTML = '';
+      return new Uint8Array(pdfArrayBuffer);
+    }
+
+    // Bộ trích xuất văn bản dự phòng cho file .DOC nhị phân cũ (Word 97-2003) -> PDF
+    async function convertLegacyDocToPdfBytes(arrayBuffer, fileName) {
+      const bytes = new Uint8Array(arrayBuffer);
+      let extractedText = '';
+
+      // Thử giải mã UTF-16LE (Unicode phổ biến trong Word binary) và Latin1/UTF-8
+      try {
+        const utf16Decoder = new TextDecoder('utf-16le', { fatal: false });
+        const rawUtf16 = utf16Decoder.decode(bytes);
+        // Lọc các chuỗi ký tự có nghĩa (bao gồm tiếng Việt có dấu)
+        const matches = rawUtf16.match(/[\u0020-\u007E\u00A0-\u024F\u1E00-\u1EFF\r\n\t]{6,}/g);
+        if (matches && matches.length > 0) {
+          extractedText = matches
+            .filter(chunk => !chunk.includes('Microsoft Word') && !chunk.includes('Root Entry') && !chunk.includes('WordDocument'))
+            .join('\n');
+        }
+      } catch (e) {
+        console.warn('UTF-16 fallback:', e);
+      }
+
+      if (extractedText.trim().length < 20) {
+        const asciiDecoder = new TextDecoder('windows-1252', { fatal: false });
+        const rawAscii = asciiDecoder.decode(bytes);
+        const asciiMatches = rawAscii.match(/[\x20-\x7E\r\n\t]{8,}/g);
+        extractedText = asciiMatches ? asciiMatches.join('\n') : 'Không thể trích xuất văn bản thuần túy từ file .DOC nhị phân này.';
+      }
+
+      // Làm sạch dòng trống thừa
+      const paragraphs = extractedText
+        .split(/\r?\n/)
+        .map(line => line.trim())
+        .filter(line => line.length > 1);
+
+      const safeHtml = `
+        <div style="font-family: 'Times New Roman', serif; color: #111;">
+          <div style="border-bottom: 1px solid #ccc; padding-bottom: 8px; margin-bottom: 16px; font-size: 10pt; color: #555;">
+            Trích xuất từ tài liệu: <strong>${escapeHtml(fileName)}</strong>
+          </div>
+          ${paragraphs.slice(0, 600).map(p => `<p style="margin-bottom: 8pt; font-size: 12pt; line-height: 1.5;">${escapeHtml(p)}</p>`).join('')}
+        </div>
+      `;
+
+      dom.hiddenRenderContainer.innerHTML = safeHtml;
+      const opt = {
+        margin: [18, 18, 18, 18],
+        filename: 'converted_doc.pdf',
+        html2canvas: { scale: 1.8 },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      };
+      const pdfArrayBuffer = await html2pdf().set(opt).from(dom.hiddenRenderContainer).outputPdf('arraybuffer');
+      dom.hiddenRenderContainer.innerHTML = '';
+      return new Uint8Array(pdfArrayBuffer);
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    // =========================================================================
+    // 5. TẠO FILE PDF MẪU 8 TRANG ĐỂ TEST NHANH
+    // =========================================================================
+    dom.btnLoadSample.addEventListener('click', generateSampleBookletPdf);
+    dom.btnEmptySample.addEventListener('click', generateSampleBookletPdf);
+
+    async function generateSampleBookletPdf() {
+      try {
+        setProcessing(true, 'Đang khởi tạo sách mẫu 8 trang...', 'Tạo các trang đánh số lớn và màu sắc phân biệt');
+        const pdfDoc = await PDFDocument.create();
+        const fontBold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+        const fontRegular = await pdfDoc.embedFont(StandardFonts.Helvetica);
+
+        const pageColors = [
+          rgb(0.24, 0.35, 0.85), // Trang 1 (Bìa trước)
+          rgb(0.15, 0.55, 0.45), // Trang 2
+          rgb(0.80, 0.32, 0.25), // Trang 3
+          rgb(0.55, 0.28, 0.72), // Trang 4
+          rgb(0.18, 0.48, 0.68), // Trang 5
+          rgb(0.75, 0.45, 0.12), // Trang 6
+          rgb(0.22, 0.58, 0.32), // Trang 7
+          rgb(0.18, 0.22, 0.30)  // Trang 8 (Bìa sau)
+        ];
+
+        const pageLabels = [
+          'BIA TRUOC (COVER)',
+          'MUC LUC & LOI NOI DAU',
+          'CHUONG 1: KHOI DAU',
+          'CHUONG 2: NOI DUNG CHINH',
+          'CHUONG 3: PHAN TICH',
+          'CHUONG 4: THUC HANH',
+          'TONG KET & GHI CHU',
+          'BIA SAU (BACK COVER)'
+        ];
+
+        // Khổ A5 dọc (420 x 595 pt) -> Khi ghép 2 trang sẽ vừa khít tờ A4 ngang!
+        const width = 419.53;
+        const height = 595.28;
+
+        for (let i = 0; i < 8; i++) {
+          const page = pdfDoc.addPage([width, height]);
+          const accent = pageColors[i];
+
+          // Nền nhạt
+          page.drawRectangle({
+            x: 18,
+            y: 18,
+            width: width - 36,
+            height: height - 36,
+            borderColor: accent,
+            borderWidth: 3,
+            color: rgb(0.98, 0.99, 1)
+          });
+
+          // Thanh tiêu đề trên
+          page.drawRectangle({
+            x: 18,
+            y: height - 78,
+            width: width - 36,
+            height: 60,
+            color: accent
+          });
+
+          page.drawText(`SACH MAU IN BOOKLET - ${pageLabels[i]}`, {
+            x: 34,
+            y: height - 53,
+            size: 11,
+            font: fontBold,
+            color: rgb(1, 1, 1)
+          });
+
+          // Số trang khổng lồ ở chính giữa
+          const numStr = `${i + 1}`;
+          const numWidth = fontBold.widthOfTextAtSize(numStr, 140);
+          page.drawText(numStr, {
+            x: (width - numWidth) / 2,
+            y: height / 2 - 45,
+            size: 140,
+            font: fontBold,
+            color: accent
+          });
+
+          const subText = `TRANG SO ${i + 1} / 8`;
+          const subWidth = fontBold.widthOfTextAtSize(subText, 16);
+          page.drawText(subText, {
+            x: (width - subWidth) / 2,
+            y: height / 2 - 85,
+            size: 16,
+            font: fontBold,
+            color: rgb(0.25, 0.28, 0.35)
+          });
+
+          // Ghi chú chân trang
+          page.drawText('Kiem tra chieu doc va thu tu gap doi sau khi in 2 mat', {
+            x: 45,
+            y: 40,
+            size: 10,
+            font: fontRegular,
+            color: rgb(0.45, 0.5, 0.55)
+          });
+        }
+
+        const sampleBytes = await pdfDoc.save();
+        state.fileName = 'Sach_Mau_8_Trang_A5.pdf';
+        state.fileType = 'sample';
+        await loadNormalizedPdf(sampleBytes);
+        showToast('Đã tạo xong sách mẫu 8 trang! Bạn có thể thử thay đổi các chế độ bình trang.', 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Lỗi khi tạo file mẫu.', 'error');
+      } finally {
+        setProcessing(false);
+      }
+    }
+
+    // =========================================================================
+    // 6. PHÂN TÍCH PDF CHUẨN HÓA & TẠO ẢNH THUMBNAIL TỪNG TRANG
+    // =========================================================================
+    async function loadNormalizedPdf(pdfBytes) {
+      state.sourcePdfBytes = pdfBytes;
+      
+      // Đọc metadata bằng pdf-lib
+      const pdfDoc = await PDFDocument.load(pdfBytes);
+      state.origPageCount = pdfDoc.getPageCount();
+      const firstPage = pdfDoc.getPage(0);
+      const { width, height } = firstPage.getSize();
+      state.origPageSize = { width, height };
+
+      // Render thumbnail từng trang bằng pdf.js để hiển thị trực quan trên sơ đồ tờ in
+      setProcessing(true, 'Đang tạo bản xem trước các trang...', `Đang xử lý ${state.origPageCount} trang tài liệu`);
+      state.thumbnails = await renderPageThumbnails(pdfBytes, state.origPageCount);
+
+      // Cập nhật UI thông tin file
+      updateFileInfoCard();
+
+      // Chạy thuật toán bình trang & tạo PDF kết quả
+      await recalculateAndBuildImposition();
+    }
+
+    async function renderPageThumbnails(pdfBytes, pageCount) {
+      const thumbs = [];
+      try {
+        const loadingTask = pdfjsLib.getDocument({ data: pdfBytes.slice() });
+        const pdf = await loadingTask.promise;
+        // Giới hạn render thumbnail tối đa 64 trang đầu để đảm bảo tốc độ mượt mà trên trình duyệt
+        const maxRender = Math.min(pageCount, 64);
+
+        for (let pageNum = 1; pageNum <= maxRender; pageNum++) {
+          const page = await pdf.getPage(pageNum);
+          const viewport = page.getViewport({ scale: 0.45 });
+          const canvas = document.createElement('canvas');
+          const ctx = canvas.getContext('2d');
+          canvas.width = viewport.width;
+          canvas.height = viewport.height;
+
+          await page.render({ canvasContext: ctx, viewport: viewport }).promise;
+          thumbs.push(canvas.toDataURL('image/jpeg', 0.75));
+        }
+      } catch (err) {
+        console.warn('Không thể render thumbnail trang:', err);
+      }
+      return thumbs;
+    }
+
+    function updateFileInfoCard() {
+      dom.fileInfoBox.classList.remove('hidden');
+      dom.fileNameDisplay.textContent = state.fileName;
+
+      const wMm = Math.round(state.origPageSize.width * 0.352778);
+      const hMm = Math.round(state.origPageSize.height * 0.352778);
+      dom.fileMetaDisplay.textContent = `${state.origPageCount} trang • ${wMm} × ${hMm} mm`;
+
+      // Đổi icon theo loại file
+      if (state.fileType === 'docx' || state.fileType === 'doc') {
+        dom.fileIconBadge.className = 'w-9 h-9 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center shrink-0';
+        dom.fileIconBadge.innerHTML = '<i class="fa-solid fa-file-word"></i>';
+      } else {
+        dom.fileIconBadge.className = 'w-9 h-9 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center shrink-0';
+        dom.fileIconBadge.innerHTML = '<i class="fa-solid fa-file-pdf"></i>';
+      }
+
+      dom.btnDownloadPdf.disabled = false;
+      dom.btnGenerateAndDownload.disabled = false;
+    }
+
+    // =========================================================================
+    // 7. THUẬT TOÁN BÌNH TRANG IN SÁCH (IMPOSITION ENGINE)
+    // =========================================================================
+    
+    /**
+     * Tính toán sơ đồ phân bổ trang gốc vào các tờ in (Sheets)
+     * Trả về mảng sheets:
+     * [
+     *   {
+     *     sheetIndex: 1,
+     *     signatureIndex: 1,
+     *     front: [leftPageNum, rightPageNum], // hoặc 4 trang nếu 4-up (null = trang trắng)
+     *     back: [leftPageNum, rightPageNum],
+     *     creepOffsetPt: number
+     *   }
+     * ]
+     */
+    function calculateImpositionSheets(totalOrigPages, options) {
+      const { type, signatureSize, direction, creepMm } = options;
+      const sheets = [];
+
+      if (type === '2up') {
+        // Bình trang 2-up tuần tự: Tờ 1 mặt trước (1, 2), mặt sau (3, 4)...
+        const paddedTotal = Math.ceil(totalOrigPages / 4) * 4;
+        for (let i = 1; i <= paddedTotal; i += 4) {
+          const p1 = i <= totalOrigPages ? i : null;
+          const p2 = (i + 1) <= totalOrigPages ? (i + 1) : null;
+          const p3 = (i + 2) <= totalOrigPages ? (i + 2) : null;
+          const p4 = (i + 3) <= totalOrigPages ? (i + 3) : null;
+
+          sheets.push({
+            sheetIndex: sheets.length + 1,
+            signatureIndex: 1,
+            layout: '2up',
+            front: direction === 'ltr' ? [p1, p2] : [p2, p1],
+            back: direction === 'ltr' ? [p3, p4] : [p4, p3],
+            creepPt: 0
+          });
+        }
+        return { sheets, paddedTotal };
+      }
+
+      if (type === '4up') {
+        // Bình trang 4-up: 4 trang trên 1 mặt giấy (lưới 2x2)
+        const paddedTotal = Math.ceil(totalOrigPages / 8) * 8;
+        for (let i = 1; i <= paddedTotal; i += 8) {
+          const getP = (offset) => ((i + offset) <= totalOrigPages ? (i + offset) : null);
+          sheets.push({
+            sheetIndex: sheets.length + 1,
+            signatureIndex: 1,
+            layout: '4up',
+            front: [getP(0), getP(1), getP(2), getP(3)],
+            back: [getP(4), getP(5), getP(6), getP(7)],
+            creepPt: 0
+          });
+        }
+        return { sheets, paddedTotal };
+      }
+
+      // Chế độ Đóng ghim giữa (Saddle Stitch) hoặc Khâu chỉ theo tay sách (Signature)
+      const blockSize = type === 'saddle'
+        ? Math.ceil(totalOrigPages / 4) * 4
+        : parseInt(signatureSize, 10);
+
+      const numSignatures = Math.ceil(totalOrigPages / blockSize);
+      const paddedTotal = numSignatures * blockSize;
+
+      for (let sig = 0; sig < numSignatures; sig++) {
+        const startPage = sig * blockSize + 1;
+        const endPage = (sig + 1) * blockSize;
+        const sheetsInSig = blockSize / 4;
+
+        for (let s = 0; s < sheetsInSig; s++) {
+          // Công thức bình trang Booklet chuẩn cho tờ thứ s trong tay sách:
+          // Mặt trước (Front): [Trang cuối - 2s, Trang đầu + 2s]
+          // Mặt sau (Back):    [Trang đầu + 2s + 1, Trang cuối - 2s - 1]
+          const rawFrontLeft = endPage - (2 * s);
+          const rawFrontRight = startPage + (2 * s);
+          const rawBackLeft = startPage + (2 * s) + 1;
+          const rawBackRight = endPage - (2 * s) - 1;
+
+          const fLeft = rawFrontLeft <= totalOrigPages ? rawFrontLeft : null;
+          const fRight = rawFrontRight <= totalOrigPages ? rawFrontRight : null;
+          const bLeft = rawBackLeft <= totalOrigPages ? rawBackLeft : null;
+          const bRight = rawBackRight <= totalOrigPages ? rawBackRight : null;
+
+          // Tính độ bù gáy (Creep): tờ càng nằm sâu bên trong lõi thì càng bị đẩy vào gần gáy
+          const creepRatio = sheetsInSig > 1 ? (s / (sheetsInSig - 1)) : 0;
+          const creepPt = (creepMm * 2.83465) * creepRatio;
+
+          sheets.push({
+            sheetIndex: sheets.length + 1,
+            signatureIndex: sig + 1,
+            layout: '2up',
+            front: direction === 'ltr' ? [fLeft, fRight] : [fRight, fLeft],
+            back: direction === 'ltr' ? [bLeft, bRight] : [bRight, bLeft],
+            creepPt
+          });
+        }
+      }
+
+      return { sheets, paddedTotal };
+    }
+
+    // =========================================================================
+    // 8. TẠO FILE PDF KẾT QUẢ BẰNG PDF-LIB
+    // =========================================================================
+    async function buildImposedPdf(options) {
+      if (!state.sourcePdfBytes) return null;
+
+      const srcDoc = await PDFDocument.load(state.sourcePdfBytes);
+      const outDoc = await PDFDocument.create();
+      const font = await outDoc.embedFont(StandardFonts.Helvetica);
+
+      // Xác định kích thước tờ giấy in ra (Points: 1 mm = 2.83465 pt)
+      const MM_TO_PT = 2.83465;
+      let sheetWidth, sheetHeight;
+
+      switch (options.paperSize) {
+        case 'a3_land':
+          sheetWidth = 420 * MM_TO_PT;
+          sheetHeight = 297 * MM_TO_PT;
+          break;
+        case 'a5_land':
+          sheetWidth = 210 * MM_TO_PT;
+          sheetHeight = 148 * MM_TO_PT;
+          break;
+        case 'letter_land':
+          sheetWidth = 11 * 72;
+          sheetHeight = 8.5 * 72;
+          break;
+        case 'auto_2x':
+          sheetWidth = state.origPageSize.width * 2;
+          sheetHeight = state.origPageSize.height;
+          break;
+        case 'a4_land':
+        default:
+          sheetWidth = 297 * MM_TO_PT;
+          sheetHeight = 210 * MM_TO_PT;
+          break;
+      }
+
+      const gutterPt = options.gutterMm * MM_TO_PT;
+
+      // Embed toàn bộ các trang từ tài liệu gốc một lần để tối ưu dung lượng & tốc độ
+      const pageIndices = Array.from({ length: state.origPageCount }, (_, idx) => idx);
+      const embeddedPages = await outDoc.embedPdf(srcDoc, pageIndices);
+
+      // Hàm vẽ một mặt giấy 2-up (Front hoặc Back)
+      const render2UpSide = (pageNumbers, isBackSide, creepPt) => {
+        const outPage = outDoc.addPage([sheetWidth, sheetHeight]);
+        const halfWidth = sheetWidth / 2;
+        const slotWidth = halfWidth - (gutterPt / 2);
+        const slotHeight = sheetHeight;
+
+        // Nếu chọn Lật cạnh dài (Long-edge flip) và là mặt sau -> Xoay toàn bộ nội dung mặt sau 180 độ
+        const rotateBack180 = isBackSide && options.flipEdge === 'long';
+
+        pageNumbers.forEach((pNum, slotIdx) => {
+          // slotIdx: 0 = bên trái, 1 = bên phải
+          if (pNum !== null && embeddedPages[pNum - 1]) {
+            const embPage = embeddedPages[pNum - 1];
+            const embDims = embPage.scale(1);
+
+            // Tính tỷ lệ co giãn giữ nguyên aspect ratio vừa khít slot
+            const marginSafety = options.drawMarks ? 14 : 4;
+            const availW = slotWidth - marginSafety;
+            const availH = slotHeight - marginSafety * 2;
+            const scale = Math.min(availW / embDims.width, availH / embDims.height);
+
+            const drawW = embDims.width * scale;
+            const drawH = embDims.height * scale;
+
+            // Tính tọa độ X căn sát gáy giữa (có tính gutter và bù gáy creep)
+            let targetX;
+            if (slotIdx === 0) {
+              // Trang bên trái: sát mép phải của nửa trái
+              targetX = halfWidth - (gutterPt / 2) - drawW - creepPt;
+            } else {
+              // Trang bên phải: sát mép trái của nửa phải
+              targetX = halfWidth + (gutterPt / 2) + creepPt;
+            }
+            const targetY = (sheetHeight - drawH) / 2;
+
+            if (!rotateBack180) {
+              outPage.drawPage(embPage, {
+                x: targetX,
+                y: targetY,
+                width: drawW,
+                height: drawH
+              });
+
+              if (options.drawPageBorder) {
+                outPage.drawRectangle({
+                  x: targetX,
+                  y: targetY,
+                  width: drawW,
+                  height: drawH,
+                  borderColor: rgb(0.75, 0.78, 0.82),
+                  borderWidth: 0.5
+                });
+              }
+            } else {
+              // Xoay 180 độ quanh tâm tờ giấy cho mặt sau khi lật cạnh dài
+              const rotatedX = sheetWidth - targetX;
+              const rotatedY = sheetHeight - targetY;
+              outPage.drawPage(embPage, {
+                x: rotatedX,
+                y: rotatedY,
+                width: drawW,
+                height: drawH,
+                rotate: degrees(180)
+              });
+
+              if (options.drawPageBorder) {
+                outPage.drawRectangle({
+                  x: sheetWidth - targetX - drawW,
+                  y: sheetHeight - targetY - drawH,
+                  width: drawW,
+                  height: drawH,
+                  borderColor: rgb(0.75, 0.78, 0.82),
+                  borderWidth: 0.5
+                });
+              }
+            }
+          }
+        });
+
+        // Vẽ đường gấp giữa (Fold line) và dấu cắt góc (Crop marks)
+        if (options.drawMarks) {
+          const markColor = rgb(0.45, 0.5, 0.58);
+          // Đường gấp đứt đoạn ở giữa tờ giấy
+          outPage.drawLine({
+            start: { x: halfWidth, y: 0 },
+            end: { x: halfWidth, y: 14 },
+            thickness: 0.75,
+            color: markColor
+          });
+          outPage.drawLine({
+            start: { x: halfWidth, y: sheetHeight - 14 },
+            end: { x: halfWidth, y: sheetHeight },
+            thickness: 0.75,
+            color: markColor
+          });
+          // Ký hiệu nhỏ ở mép trên đường gấp
+          outPage.drawText('FOLD', {
+            x: halfWidth - 10,
+            y: sheetHeight - 10,
+            size: 5,
+            font: font,
+            color: markColor
+          });
+        }
+      };
+
+      // Hàm vẽ một mặt giấy 4-up (Lưới 2x2)
+      const render4UpSide = (pageNumbers, isBackSide) => {
+        const outPage = outDoc.addPage([sheetWidth, sheetHeight]);
+        const cellW = sheetWidth / 2;
+        const cellH = sheetHeight / 2;
+        const rotateBack180 = isBackSide && options.flipEdge === 'long';
+
+        pageNumbers.forEach((pNum, idx) => {
+          if (pNum === null || !embeddedPages[pNum - 1]) return;
+          const embPage = embeddedPages[pNum - 1];
+          const embDims = embPage.scale(1);
+
+          const col = idx % 2; // 0 trái, 1 phải
+          const row = Math.floor(idx / 2); // 0 trên, 1 dưới
+
+          const scale = Math.min((cellW - 16) / embDims.width, (cellH - 16) / embDims.height);
+          const drawW = embDims.width * scale;
+          const drawH = embDims.height * scale;
+
+          const baseX = col * cellW + (cellW - drawW) / 2;
+          const baseY = (1 - row) * cellH + (cellH - drawH) / 2;
+
+          if (!rotateBack180) {
+            outPage.drawPage(embPage, { x: baseX, y: baseY, width: drawW, height: drawH });
+          } else {
+            outPage.drawPage(embPage, {
+              x: sheetWidth - baseX,
+              y: sheetHeight - baseY,
+              width: drawW,
+              height: drawH,
+              rotate: degrees(180)
+            });
+          }
+        });
+
+        if (options.drawMarks) {
+          const markColor = rgb(0.55, 0.6, 0.65);
+          outPage.drawLine({ start: { x: sheetWidth / 2, y: 0 }, end: { x: sheetWidth / 2, y: sheetHeight }, thickness: 0.4, color: markColor });
+          outPage.drawLine({ start: { x: 0, y: sheetHeight / 2 }, end: { x: sheetWidth, y: sheetHeight / 2 }, thickness: 0.4, color: markColor });
+        }
+      };
+
+      // Render tất cả các tờ in
+      for (const sheet of state.sheets) {
+        if (sheet.layout === '4up') {
+          render4UpSide(sheet.front, false);
+          render4UpSide(sheet.back, true);
+        } else {
+          render2UpSide(sheet.front, false, sheet.creepPt);
+          render2UpSide(sheet.back, true, sheet.creepPt);
+        }
+      }
+
+      return await outDoc.save();
+    }
+
+    // =========================================================================
+    // 9. CẬP NHẬT SƠ ĐỒ TRỰC QUAN & PREVIEW PDF
+    // =========================================================================
+    function getCurrentOptions() {
+      const flipRadio = document.querySelector('input[name="flipEdge"]:checked');
+      return {
+        type: dom.impositionType.value,
+        signatureSize: dom.signaturePages.value,
+        paperSize: dom.outputPaperSize.value,
+        direction: dom.readingDirection.value,
+        flipEdge: flipRadio ? flipRadio.value : 'short',
+        gutterMm: parseFloat(dom.gutterGap.value) || 0,
+        creepMm: parseFloat(dom.creepComp.value) || 0,
+        drawMarks: dom.drawMarks.checked,
+        drawPageBorder: dom.drawPageBorder.checked
+      };
+    }
+
+    async function recalculateAndBuildImposition() {
+      if (!state.sourcePdfBytes || state.origPageCount === 0) return;
+
+      const options = getCurrentOptions();
+      const { sheets, paddedTotal } = calculateImpositionSheets(state.origPageCount, options);
+      state.sheets = sheets;
+
+      // Cập nhật thống kê
+      const blankCount = paddedTotal - state.origPageCount;
+      dom.statOrigPages.textContent = state.origPageCount;
+      dom.statBlankPages.textContent = `+${blankCount}`;
+      dom.statTotalSheets.textContent = `${sheets.length} tờ (${sheets.length * 2} mặt)`;
+
+      dom.statusDot.className = 'inline-block w-2 h-2 rounded-full bg-emerald-500';
+      dom.statusText.textContent = `Đã bình trang: ${sheets.length} tờ in 2 mặt (${paddedTotal} trang)`;
+
+      // Render sơ đồ từng tờ in
+      renderSheetsDiagram(sheets, options);
+
+      // Tạo file PDF kết quả
+      try {
+        const imposedBytes = await buildImposedPdf(options);
+        state.imposedPdfBytes = imposedBytes;
+
+        if (state.imposedPdfUrl) {
+          URL.revokeObjectURL(state.imposedPdfUrl);
+        }
+        const blob = new Blob([imposedBytes], { type: 'application/pdf' });
+        state.imposedPdfUrl = URL.createObjectURL(blob);
+
+        // Nếu đang mở tab PDF preview thì cập nhật iframe ngay
+        if (state.activeTab === 'pdf') {
+          updatePdfPreviewIframe();
+        }
+      } catch (err) {
+        console.error('Lỗi tạo PDF bình trang:', err);
+        showToast('Có lỗi khi tạo bản PDF bình trang.', 'error');
+      }
+    }
+
+    function renderSheetsDiagram(sheets, options) {
+      dom.emptyStateBox.classList.add('hidden');
+      dom.sheetsListContainer.classList.remove('hidden');
+      dom.sheetsListContainer.innerHTML = '';
+
+      const isLongEdgeFlip = options.flipEdge === 'long';
+
+      sheets.forEach((sheet) => {
+        const card = document.createElement('div');
+        card.className = 'bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs';
+
+        const sigBadge = options.type === 'signature'
+          ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">Tay sách #${sheet.signatureIndex}</span>`
+          : '';
+
+        const flipBadge = isLongEdgeFlip
+          ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-medium bg-amber-50 text-amber-700 border border-amber-200"><i class="fa-solid fa-rotate mr-1"></i>Mặt sau xoay 180°</span>`
+          : `<span class="px-2 py-0.5 rounded-md text-[10px] font-medium bg-slate-100 text-slate-600">Lật cạnh ngắn</span>`;
+
+        const renderSlotHtml = (pageNum, positionLabel, rotated = false) => {
+          if (pageNum === null) {
+            return `
+              <div class="flex-1 bg-slate-50/80 border border-dashed border-slate-300 rounded-lg p-2 flex flex-col items-center justify-center min-h-[140px] sm:min-h-[175px] text-center">
+                <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">${positionLabel}</span>
+                <div class="w-10 h-12 rounded border border-dashed border-slate-300 flex items-center justify-center text-slate-300 mb-1">
+                  <i class="fa-regular fa-file text-base"></i>
+                </div>
+                <span class="text-xs font-semibold text-slate-400">Trang trắng</span>
+                <span class="text-[10px] text-slate-400">(Bù bội số 4)</span>
+              </div>
+            `;
+          }
+
+          const thumbUrl = state.thumbnails[pageNum - 1];
+          const rotateClass = rotated ? 'rotate-180' : '';
+
+          return `
+            <div class="flex-1 bg-white border border-slate-200 rounded-lg p-2 flex flex-col items-center justify-between min-h-[140px] sm:min-h-[175px] relative overflow-hidden group">
+              <div class="w-full flex items-center justify-between text-[10px] text-slate-400 font-medium z-10">
+                <span>${positionLabel}</span>
+                <span class="px-1.5 py-0.5 rounded bg-brand-600 text-white font-bold text-[11px]">Tr. ${pageNum}</span>
+              </div>
+              
+              <div class="my-1.5 flex-1 flex items-center justify-center w-full overflow-hidden ${rotateClass} transition-transform">
+                ${thumbUrl
+                  ? `<img src="${thumbUrl}" alt="Trang ${pageNum}" class="max-h-[115px] sm:max-h-[140px] w-auto object-contain rounded border border-slate-200 shadow-2xs" />`
+                  : `<div class="w-16 h-22 bg-slate-100 rounded border border-slate-200 flex items-center justify-center font-bold text-slate-700 text-lg">${pageNum}</div>`
+                }
+              </div>
+
+              <div class="w-full text-center">
+                <span class="text-[11px] font-bold text-slate-700">Trang gốc ${pageNum}</span>
+              </div>
+            </div>
+          `;
+        };
+
+        // Render lưới 2-up hoặc 4-up
+        let frontGridHtml = '';
+        let backGridHtml = '';
+
+        if (sheet.layout === '4up') {
+          frontGridHtml = `
+            <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-2 rounded-xl border border-slate-300 paper-sheet">
+              ${sheet.front.map((p, i) => renderSlotHtml(p, `Ô ${i + 1}`, false)).join('')}
+            </div>
+          `;
+          backGridHtml = `
+            <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-2 rounded-xl border border-slate-300 paper-sheet">
+              ${sheet.back.map((p, i) => renderSlotHtml(p, `Ô ${i + 1}`, isLongEdgeFlip)).join('')}
+            </div>
+          `;
+        } else {
+          frontGridHtml = `
+            <div class="flex items-stretch gap-1.5 bg-slate-100 p-2 rounded-xl border border-slate-300 paper-sheet relative">
+              ${renderSlotHtml(sheet.front[0], 'Nửa trái', false)}
+              <div class="w-0.5 border-l border-dashed border-brand-400 self-stretch my-1" title="Đường gấp giữa"></div>
+              ${renderSlotHtml(sheet.front[1], 'Nửa phải', false)}
+            </div>
+          `;
+          backGridHtml = `
+            <div class="flex items-stretch gap-1.5 bg-slate-100 p-2 rounded-xl border border-slate-300 paper-sheet relative">
+              ${renderSlotHtml(sheet.back[0], 'Nửa trái', isLongEdgeFlip)}
+              <div class="w-0.5 border-l border-dashed border-brand-400 self-stretch my-1" title="Đường gấp giữa"></div>
+              ${renderSlotHtml(sheet.back[1], 'Nửa phải', isLongEdgeFlip)}
+            </div>
+          `;
+        }
+
+        const fSummary = sheet.front.map(p => p || 'Trắng').join(' | ');
+        const bSummary = sheet.back.map(p => p || 'Trắng').join(' | ');
+
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3.5 border-b border-slate-100">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-lg bg-slate-900 text-white font-bold text-xs flex items-center justify-center">
+                ${sheet.sheetIndex}
+              </span>
+              <div>
+                <h3 class="text-xs sm:text-sm font-bold text-slate-800 flex items-center gap-2">
+                  Tờ in số ${sheet.sheetIndex}
+                  ${sigBadge}
+                </h3>
+                <p class="text-[11px] text-slate-500">
+                  Mặt trước: <strong class="text-slate-700">[${fSummary}]</strong> • Mặt sau: <strong class="text-slate-700">[${bSummary}]</strong>
+                </p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              ${flipBadge}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- MẶT TRƯỚC (FRONT) -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5 px-1">
+                <span class="text-xs font-bold text-brand-700 flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-brand-600"></span>
+                  Mặt trước (Front - Trang lẻ PDF)
+                </span>
+                <span class="text-[10px] text-slate-400 font-mono">PDF Tr. ${sheet.sheetIndex * 2 - 1}</span>
+              </div>
+              ${frontGridHtml}
+            </div>
+
+            <!-- MẶT SAU (BACK) -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5 px-1">
+                <span class="text-xs font-bold text-emerald-700 flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                  Mặt sau (Back - Trang chẵn PDF)
+                </span>
+                <span class="text-[10px] text-slate-400 font-mono">PDF Tr. ${sheet.sheetIndex * 2}</span>
+              </div>
+              ${backGridHtml}
+            </div>
+          </div>
+        `;
+
+        dom.sheetsListContainer.appendChild(card);
+      });
+    }
+
+    function updatePdfPreviewIframe() {
+      if (!state.imposedPdfUrl) return;
+      dom.pdfPreviewPlaceholder.classList.add('hidden');
+      dom.pdfPreviewFrame.classList.remove('hidden');
+      dom.pdfPreviewFrame.src = state.imposedPdfUrl;
+    }
+
+    // =========================================================================
+    // 10. SỰ KIỆN TƯƠNG TÁC BẢNG ĐIỀU KHIỂN, TABS & TẢI XUỐNG
+    // =========================================================================
+    
+    // Chuyển Tab Diagram <-> PDF Preview
+    dom.tabDiagram.addEventListener('click', () => {
+      state.activeTab = 'diagram';
+      dom.tabDiagram.className = 'px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-white text-brand-700 shadow-xs transition flex items-center gap-2';
+      dom.tabPdfPreview.className = 'px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition flex items-center gap-2';
+      dom.viewDiagram.classList.remove('hidden');
+      dom.viewPdfPreview.classList.add('hidden');
+    });
+
+    dom.tabPdfPreview.addEventListener('click', () => {
+      state.activeTab = 'pdf';
+      dom.tabPdfPreview.className = 'px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-white text-brand-700 shadow-xs transition flex items-center gap-2';
+      dom.tabDiagram.className = 'px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition flex items-center gap-2';
+      dom.viewPdfPreview.classList.remove('hidden');
+      dom.viewDiagram.classList.add('hidden');
+      updatePdfPreviewIframe();
+    });
+
+    dom.btnRefreshPdfPreview.addEventListener('click', async () => {
+      await recalculateAndBuildImposition();
+      updatePdfPreviewIframe();
+      showToast('Đã cập nhật bản xem trước PDF.', 'info');
+    });
+
+    // Hiển thị nhóm chọn tay sách khi chọn Signature
+    dom.impositionType.addEventListener('change', () => {
+      if (dom.impositionType.value === 'signature') {
+        dom.signatureSizeGroup.classList.remove('hidden');
+      } else {
+        dom.signatureSizeGroup.classList.add('hidden');
+      }
+      recalculateAndBuildImposition();
+    });
+
+    // Các sự kiện thay đổi thông số tự động bình trang lại ngay lập tức
+    [
+      dom.signaturePages,
+      dom.outputPaperSize,
+      dom.readingDirection,
+      dom.drawMarks,
+      dom.drawPageBorder
+    ].forEach(el => el.addEventListener('change', recalculateAndBuildImposition));
+
+    document.querySelectorAll('input[name="flipEdge"]').forEach(radio => {
+      radio.addEventListener('change', recalculateAndBuildImposition);
+    });
+
+    dom.gutterGap.addEventListener('input', () => {
+      dom.gutterGapVal.textContent = `${dom.gutterGap.value} mm`;
+    });
+    dom.gutterGap.addEventListener('change', recalculateAndBuildImposition);
+
+    dom.creepComp.addEventListener('input', () => {
+      dom.creepCompVal.textContent = `${dom.creepComp.value} mm`;
+    });
+    dom.creepComp.addEventListener('change', recalculateAndBuildImposition);
+
+    // Đặt lại cấu hình mặc định
+    dom.btnResetSettings.addEventListener('click', () => {
+      dom.impositionType.value = 'saddle';
+      dom.signatureSizeGroup.classList.add('hidden');
+      dom.signaturePages.value = '16';
+      dom.outputPaperSize.value = 'a4_land';
+      dom.readingDirection.value = 'ltr';
+      document.querySelector('input[name="flipEdge"][value="short"]').checked = true;
+      dom.gutterGap.value = 0;
+      dom.gutterGapVal.textContent = '0 mm';
+      dom.creepComp.value = 0;
+      dom.creepCompVal.textContent = '0 mm';
+      dom.drawMarks.checked = true;
+      dom.drawPageBorder.checked = false;
+
+      recalculateAndBuildImposition();
+      showToast('Đã khôi phục thông số in ấn mặc định.', 'info');
+    });
+
+    // Tải xuống file PDF đã bình trang
+    function triggerDownloadImposedPdf() {
+      if (!state.imposedPdfUrl || !state.imposedPdfBytes) {
+        showToast('Chưa có file PDF nào được tạo!', 'warning');
+        return;
+      }
+
+      const baseName = state.fileName.replace(/\.[^/.]+$/, '') || 'Tai_Lieu';
+      const downloadName = `${baseName}_Booklet_BinhTrang.pdf`;
+
+      const link = document.createElement('a');
+      link.href = state.imposedPdfUrl;
+      link.download = downloadName;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      showToast(`Đang tải xuống "${downloadName}"...`, 'success');
+    }
+
+    dom.btnDownloadPdf.addEventListener('click', triggerDownloadImposedPdf);
+    dom.btnGenerateAndDownload.addEventListener('click', triggerDownloadImposedPdf);
+  </script>
+</body>
+</html>

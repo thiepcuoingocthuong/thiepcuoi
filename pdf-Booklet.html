@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Công Cụ Bình Trang In Sách (PDF Booklet)</title>
+  <!-- pdf-lib: cắt ghép, xoay, tạo PDF booklet chuẩn vector sắc nét -->
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <!-- pdf.js: đọc và vẽ xem trước trang PDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <!-- mammoth.js: đọc file Word (.docx) thành HTML -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+  <!-- html2pdf.js: chuyển nội dung Word sang PDF để bình trang -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --print-btn: #0f766e;
+      --print-btn-hover: #115e59;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #64748b;
+    }
+
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 18px; }
+
+    .container { max-width: 1280px; margin: 0 auto; }
+    header { margin-bottom: 16px; }
+    header h1 { margin: 0 0 4px; font-size: 22px; }
+    header p { margin: 0; color: var(--muted); font-size: 13.5px; }
+
+    /* Khu vực tải file */
+    .upload-box {
+      background: var(--card);
+      border: 2px dashed var(--primary);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.2s;
+      margin-bottom: 18px;
+    }
+    .upload-box:hover { background: #eff6ff; }
+    .upload-box input { display: none; }
+    .file-summary {
+      display: none;
+      margin-top: 12px;
+      padding: 10px 14px;
+      background: #e0f2fe;
+      color: #0369a1;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 500;
+      text-align: left;
+    }
+    .status-loading {
+      display: none;
+      margin-top: 10px;
+      font-size: 13px;
+      color: #b45309;
+      background: #fef3c7;
+      padding: 8px 12px;
+      border-radius: 6px;
+    }
+
+    /* Bố cục 2 cột */
+    .workspace {
+      display: grid;
+      grid-template-columns: 370px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 920px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .group-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin: 0 0 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .form-group { margin-bottom: 12px; }
+    label { display: block; font-size: 12.5px; font-weight: 600; margin-bottom: 4px; }
+    select, input[type="number"] {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 13.5px;
+      background: #fff;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .btn-primary {
+      width: 100%;
+      padding: 12px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-primary:disabled { background: #94a3b8; cursor: not-allowed; }
+
+    .btn-print {
+      width: 100%;
+      padding: 12px;
+      background: var(--print-btn);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+    .btn-print:hover { background: var(--print-btn-hover); }
+    .btn-print:disabled { background: #94a3b8; cursor: not-allowed; }
+
+    .print-tip {
+      margin-top: 12px;
+      padding: 10px;
+      background: #fef9c3;
+      border: 1px solid #fde047;
+      border-radius: 8px;
+      font-size: 12px;
+      color: #854d0e;
+      line-height: 1.45;
+    }
+
+    /* Khu vực xem trước có thanh cuộn */
+    .preview-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .preview-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      padding: 8px 12px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .sheet-nav { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .sheet-nav button, .sheet-nav select {
+      padding: 5px 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12.5px;
+      width: auto;
+    }
+    .sheet-nav button:hover:not(:disabled) { background: #eff6ff; }
+    .sheet-nav button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* Khung cuộn xem trước các trang kế tiếp */
+    .sheets-scroll-box {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      align-items: center;
+      background: #e2e8f0;
+      padding: 20px;
+      border-radius: 8px;
+      height: 72vh;
+      min-height: 460px;
+      overflow-y: auto;
+      scroll-behavior: smooth;
+    }
+    .sheets-scroll-box::-webkit-scrollbar { width: 10px; }
+    .sheets-scroll-box::-webkit-scrollbar-track { background: #cbd5e1; border-radius: 8px; }
+    .sheets-scroll-box::-webkit-scrollbar-thumb { background: #64748b; border-radius: 8px; }
+    .sheets-scroll-box::-webkit-scrollbar-thumb:hover { background: #475569; }
+
+    .sheet-block {
+      width: 100%;
+      max-width: 660px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .sheet-block-header {
+      font-size: 13px;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .sheet-side-label {
+      font-size: 12px;
+      font-weight: 600;
+      margin: 6px 0 4px;
+      color: #334155;
+      text-align: center;
+    }
+    .sheet-paper {
+      background: #fff;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.12);
+      margin: 0 auto 10px;
+      overflow: hidden;
+    }
+    .sheet-paper canvas { width: 100%; height: auto; display: block; }
+
+    /* Vùng ẩn dựng nội dung Word trước khi chuyển sang PDF */
+    #wordRenderHost {
+      position: fixed;
+      left: -99999px;
+      top: 0;
+      width: 794px;
+      background: #fff;
+      color: #000;
+      padding: 40px 48px;
+      font-family: "Times New Roman", Times, serif;
+      font-size: 12pt;
+      line-height: 1.5;
+    }
+    #wordRenderHost img { max-width: 100%; height: auto; }
+    #wordRenderHost table { width: 100%; border-collapse: collapse; margin: 10px 0; }
+    #wordRenderHost td, #wordRenderHost th { border: 1px solid #444; padding: 6px; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>Công Cụ Bình Trang In Sách (PDF Booklet)</h1>
+    <p>Nhập file <b>.pdf</b> để tự động sắp xếp thứ tự trang in 2 mặt gấp đôi, chia tập đóng gáy, xem trước có thanh cuộn và in trực tiếp chuẩn nét.</p>
+  </header>
+
+  <!-- Khu vực tải file -->
+  <div class="upload-box" id="dropZone" onclick="document.getElementById('fileInput').click()">
+    <input type="file" id="fileInput" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" />
+    <div style="font-size: 16px; font-weight: 600; color: var(--primary);">📄 Bấm để chọn file PDF — hoặc kéo thả vào đây</div>
+    <div style="font-size: 13px; color: var(--muted); margin-top: 4px;">Hỗ trợ .pdf • Xử lý trực tiếp trên trình duyệt</div>
+    <div class="status-loading" id="statusLoading">⏳ Đang đọc và chuyển đổi tài liệu, vui lòng đợi...</div>
+    <div class="file-summary" id="fileSummary"></div>
+  </div>
+
+  <div class="workspace">
+    <!-- CỘT TRÁI: CẤU HÌNH IN -->
+    <div class="panel">
+      <div class="group-title">1. Kiểu đóng sách</div>
+      <div class="form-group">
+        <label>Chiều đọc sách</label>
+        <select id="readingDir">
+          <option value="ltr">Trái sang phải (Sách thông thường)</option>
+          <option value="rtl">Phải sang trái (Truyện tranh / Sách dọc)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Chia tập nhỏ để khâu gáy / bấm ghim (Signatures)</label>
+        <select id="signatureSize">
+          <option value="0">Gộp cả cuốn thành 1 tập duy nhất</option>
+          <option value="8">8 trang / tập (2 tờ giấy)</option>
+          <option value="16">16 trang / tập (4 tờ giấy)</option>
+          <option value="24">24 trang / tập (6 tờ giấy)</option>
+          <option value="32">32 trang / tập (8 tờ giấy)</option>
+        </select>
+      </div>
+
+      <div class="group-title" style="margin-top: 16px;">2. Khổ giấy & Máy in</div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Khổ giấy in ra</label>
+          <select id="paperSize">
+            <option value="A4">A4 (297 × 210 mm)</option>
+            <option value="A3">A3 (420 × 297 mm)</option>
+            <option value="Letter">Letter (279 × 216 mm)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Chế độ in 2 mặt</label>
+          <select id="duplexMode">
+            <option value="long">Tự động - Lật cạnh ngắn</option>
+            <option value="short">Tự động - Lật cạnh dài</option>
+            <option value="manual">In thủ công (Tách mặt trước/sau)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="group-title" style="margin-top: 16px;">3. Căn lề & Bù gáy (mm)</div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Lề trên / dưới (mm)</label>
+          <input type="number" id="marginTB" value="8" min="0" max="50" />
+        </div>
+        <div class="form-group">
+          <label>Lề ngoài trái / phải (mm)</label>
+          <input type="number" id="marginOuter" value="8" min="0" max="50" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Lề gáy ở giữa nếp gấp (Inner / Gutter - mm)</label>
+        <input type="number" id="marginGutter" value="6" min="0" max="50" />
+      </div>
+
+      <button class="btn-print" id="printDirectBtn" disabled onclick="printBookletDirect()">
+        🖨️ In ngay tại đây (Không cần xuất file)
+      </button>
+
+      <button class="btn-primary" id="exportBtn" disabled onclick="exportBookletPDF()">
+        Tải file PDF về máy
+      </button>
+
+      <div class="print-tip">
+        <strong>Lưu ý khi hộp thoại in mở lên:</strong><br/>
+        • Chọn tỷ lệ in là <b>100% (Actual Size)</b>, tắt Fit to page.<br/>
+        • Chọn hướng giấy <b>Ngang (Landscape)</b> và chế độ lật mặt khớp mục 2.
+      </div>
+    </div>
+
+    <!-- CỘT PHẢI: XEM TRƯỚC CÓ THANH CUỘN -->
+    <div class="panel">
+      <div class="preview-header">
+        <div class="group-title" style="margin:0; border:none;">Xem trước tờ in & các trang kế tiếp</div>
+        <span id="sheetIndicator" style="font-size: 13px; font-weight: 700; color: var(--primary);">Chưa có tài liệu</span>
+      </div>
+
+      <div class="preview-toolbar">
+        <div class="sheet-nav">
+          <label style="display:inline; margin-right:4px;">Kiểu xem:</label>
+          <select id="viewMode" disabled>
+            <option value="all_scroll">Cuộn xem toàn bộ các tờ liên tục</option>
+            <option value="single_sheet">Xem 1 tờ (vẫn cuộn được mặt trước/sau)</option>
+          </select>
+          <button id="jumpSheetBtn" disabled onclick="scrollToSheet(1)">Tờ 1</button>
+          <button id="prevSheetBtn" disabled onclick="stepSheet(-1)">◀ Trước</button>
+          <button id="nextSheetBtn" disabled onclick="stepSheet(1)">Sau ▶</button>
+        </div>
+        <div class="sheet-nav">
+          <button id="scrollTopBtn" disabled onclick="scrollPreviewBox(0)">⬆ Lên đầu</button>
+          <button id="scrollBottomBtn" disabled onclick="scrollPreviewBox(9999999)">⬇ Xuống cuối</button>
+        </div>
+      </div>
+
+      <div class="sheets-scroll-box" id="sheetsContainer">
+        <div style="color: var(--muted); margin: auto; text-align: center; font-size: 14px;">
+          Hãy tải lên file <b>.pdf</b> ở phía trên để xem trước các trang và tờ in.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Host ẩn để dựng Word thành PDF -->
+<div id="wordRenderHost"></div>
+
+<!-- Iframe đặt ngoài màn hình (không dùng visibility:hidden/0x0 để trình duyệt cho phép bật hộp thoại in) -->
+<iframe id="hiddenPrintFrame" style="position:fixed; left:-10000px; top:0; width:100px; height:100px; border:0;"></iframe>
+
+<script>
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+  let rawPdfBytes = null;
+  let pdfJsDoc = null;
+  let originalFileName = 'sach-in';
+  let totalOriginalPages = 0;
+  let sheetPlan = [];
+  let activeSheetNo = 1;
+  let currentPrintBlobUrl = null;
+
+  const MM_TO_PT = 2.83465;
+  const PAPER_SIZES_MM = {
+    A4: { w: 297, h: 210 },
+    A3: { w: 420, h: 297 },
+    Letter: { w: 279.4, h: 215.9 }
+  };
+
+  const fileInput = document.getElementById('fileInput');
+  const dropZone = document.getElementById('dropZone');
+
+  fileInput.addEventListener('change', (e) => {
+    if (e.target.files.length > 0) handleUploadedFile(e.target.files[0]);
+  });
+
+  dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.style.background = '#eff6ff'; });
+  dropZone.addEventListener('dragleave', () => { dropZone.style.background = '#fff'; });
+  dropZone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dropZone.style.background = '#fff';
+    if (e.dataTransfer.files.length > 0) handleUploadedFile(e.dataTransfer.files[0]);
+  });
+
+  ['readingDir', 'signatureSize', 'paperSize', 'duplexMode', 'marginTB', 'marginOuter', 'marginGutter', 'viewMode'].forEach(id => {
+    document.getElementById(id).addEventListener('change', () => {
+      if (pdfJsDoc) rebuildPlanAndPreview();
+    });
+  });
+
+  function setLoading(show, msg = '') {
+    const el = document.getElementById('statusLoading');
+    el.style.display = show ? 'block' : 'none';
+    if (msg) el.textContent = msg;
+  }
+
+  async function handleUploadedFile(file) {
+    const lowerName = file.name.toLowerCase();
+    originalFileName = file.name.replace(/\.(pdf|docx)$/i, '');
+    document.getElementById('fileSummary').style.display = 'none';
+    enableControls(false);
+
+    try {
+      if (lowerName.endsWith('.pdf')) {
+        setLoading(true, '⏳ Đang đọc file PDF...');
+        const buffer = await file.arrayBuffer();
+        rawPdfBytes = new Uint8Array(buffer);
+      } else if (lowerName.endsWith('.docx')) {
+        setLoading(true, '⏳ Đang chuyển đổi file Word (.docx) độ nét cao sang PDF...');
+        rawPdfBytes = await convertDocxToPdfBytes(file);
+      } else {
+        alert('Vui lòng chọn file định dạng .pdf hoặc .docx');
+        return;
+      }
+
+      pdfJsDoc = await pdfjsLib.getDocument({ data: rawPdfBytes.slice() }).promise;
+      totalOriginalPages = pdfJsDoc.numPages;
+      activeSheetNo = 1;
+
+      setLoading(false);
+      enableControls(true);
+      rebuildPlanAndPreview(file.name);
+    } catch (err) {
+      setLoading(false);
+      alert('Không thể xử lý file: ' + err.message);
+    }
+  }
+
+  async function convertDocxToPdfBytes(file) {
+    const arrayBuffer = await file.arrayBuffer();
+    const result = await mammoth.convertToHtml({ arrayBuffer });
+    const host = document.getElementById('wordRenderHost');
+    host.innerHTML = result.value || '<p>(Tài liệu trống)</p>';
+
+    const opt = {
+      margin: [12, 12, 12, 12],
+      filename: `${originalFileName}.pdf`,
+      image: { type: 'png', quality: 1 },
+      html2canvas: { scale: 4, useCORS: true, letterRendering: true },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+    };
+
+    const pdfArrayBuffer = await html2pdf().set(opt).from(host).outputPdf('arraybuffer');
+    host.innerHTML = '';
+    return new Uint8Array(pdfArrayBuffer);
+  }
+
+  function enableControls(enabled) {
+    ['exportBtn', 'printDirectBtn', 'viewMode', 'jumpSheetBtn', 'prevSheetBtn', 'nextSheetBtn', 'scrollTopBtn', 'scrollBottomBtn'].forEach(id => {
+      document.getElementById(id).disabled = !enabled;
+    });
+  }
+
+  function buildSheetPlan() {
+    const sigSetting = Number(document.getElementById('signatureSize').value) || 0;
+    const isRTL = document.getElementById('readingDir').value === 'rtl';
+    const plan = [];
+
+    if (sigSetting <= 0) {
+      const paddedN = Math.ceil(totalOriginalPages / 4) * 4;
+      const numSheets = paddedN / 4;
+      for (let i = 1; i <= numSheets; i++) {
+        plan.push(makeSingleSheetItem(i, 1, 0, paddedN, i, isRTL));
+      }
+    } else {
+      const chunkRaw = Math.max(4, Math.ceil(sigSetting / 4) * 4);
+      const totalSigs = Math.ceil(totalOriginalPages / chunkRaw);
+      let globalSheetCounter = 1;
+
+      for (let s = 1; s <= totalSigs; s++) {
+        const startPage = (s - 1) * chunkRaw + 1;
+        const endPageInSig = Math.min(s * chunkRaw, totalOriginalPages);
+        const actualPagesInSig = endPageInSig - startPage + 1;
+        const paddedSigPages = Math.ceil(actualPagesInSig / 4) * 4;
+        const sheetsInSig = paddedSigPages / 4;
+        const baseOffset = startPage - 1;
+
+        for (let localSheet = 1; localSheet <= sheetsInSig; localSheet++) {
+          plan.push(makeSingleSheetItem(globalSheetCounter++, s, baseOffset, paddedSigPages, localSheet, isRTL));
+        }
+      }
+    }
+
+    return plan;
+  }
+
+  function makeSingleSheetItem(sheetNo, sigNo, baseOffset, N, i, isRTL) {
+    let frontLeft = baseOffset + (N - 2 * i + 2);
+    let frontRight = baseOffset + (2 * i - 1);
+    let backLeft = baseOffset + (2 * i);
+    let backRight = baseOffset + (N - 2 * i + 1);
+
+    if (isRTL) {
+      [frontLeft, frontRight] = [frontRight, frontLeft];
+      [backLeft, backRight] = [backRight, backLeft];
+    }
+
+    return { sheetNo, sigNo, frontLeft, frontRight, backLeft, backRight };
+  }
+
+  async function rebuildPlanAndPreview(displayFileName = null) {
+    sheetPlan = buildSheetPlan();
+    if (activeSheetNo > sheetPlan.length) activeSheetNo = 1;
+
+    if (displayFileName) {
+      const sigVal = Number(document.getElementById('signatureSize').value) || 0;
+      const sigText = sigVal > 0 ? ` • Chia tập ${sigVal} trang` : ' • 1 tập liền';
+      const summaryEl = document.getElementById('fileSummary');
+      summaryEl.style.display = 'block';
+      summaryEl.innerHTML = `✅ <b>${displayFileName}</b> • Số trang gốc: <b>${totalOriginalPages} trang</b> → Tổng cộng <b>${sheetPlan.length} tờ giấy</b> in 2 mặt${sigText}.`;
+    }
+
+    updateNavState();
+    await renderPreviewArea();
+  }
+
+  function updateNavState() {
+    const total = sheetPlan.length;
+    document.getElementById('sheetIndicator').textContent = `Tờ ${activeSheetNo} / ${total}`;
+    document.getElementById('prevSheetBtn').disabled = activeSheetNo <= 1;
+    document.getElementById('nextSheetBtn').disabled = activeSheetNo >= total;
+  }
+
+  function stepSheet(delta) {
+    const next = activeSheetNo + delta;
+    if (next >= 1 && next <= sheetPlan.length) {
+      activeSheetNo = next;
+      updateNavState();
+      const viewMode = document.getElementById('viewMode').value;
+      if (viewMode === 'all_scroll') {
+        scrollToSheet(activeSheetNo);
+      } else {
+        renderPreviewArea();
+      }
+    }
+  }
+
+  function scrollToSheet(sheetNo) {
+    activeSheetNo = sheetNo;
+    updateNavState();
+    const el = document.getElementById(`sheet-card-${sheetNo}`);
+    const box = document.getElementById('sheetsContainer');
+    if (el && box) {
+      box.scrollTo({ top: el.offsetTop - box.offsetTop - 10, behavior: 'smooth' });
+    }
+  }
+
+  function scrollPreviewBox(pos) {
+    const box = document.getElementById('sheetsContainer');
+    box.scrollTo({ top: pos, behavior: 'smooth' });
+  }
+
+  async function renderPreviewArea() {
+    const container = document.getElementById('sheetsContainer');
+    container.innerHTML = '';
+
+    const viewMode = document.getElementById('viewMode').value;
+    const sheetsToRender = viewMode === 'single_sheet'
+      ? [sheetPlan[activeSheetNo - 1]]
+      : sheetPlan;
+
+    const paper = PAPER_SIZES_MM[document.getElementById('paperSize').value];
+    const duplex = document.getElementById('duplexMode').value;
+    const mTB = Number(document.getElementById('marginTB').value) || 0;
+    const mOuter = Number(document.getElementById('marginOuter').value) || 0;
+    const mGutter = Number(document.getElementById('marginGutter').value) || 0;
+
+    for (const item of sheetsToRender) {
+      const block = document.createElement('div');
+      block.className = 'sheet-block';
+      block.id = `sheet-card-${item.sheetNo}`;
+
+      const header = document.createElement('div');
+      header.className = 'sheet-block-header';
+      const sigBadge = Number(document.getElementById('signatureSize').value) > 0 ? ` (Tập ${item.sigNo})` : '';
+      header.innerHTML = `<span>📄 Tờ in số ${item.sheetNo} / ${sheetPlan.length}${sigBadge}</span><span style="font-size:12px;color:#64748b;">Cuộn để xem tiếp</span>`;
+      block.appendChild(header);
+
+      const frontTitle = document.createElement('div');
+      frontTitle.className = 'sheet-side-label';
+      frontTitle.textContent = `Mặt trước — Trái: ${fmtPage(item.frontLeft)} | Phải: ${fmtPage(item.frontRight)}`;
+      block.appendChild(frontTitle);
+      block.appendChild(await buildSheetCanvas(item.frontLeft, item.frontRight, paper, mTB, mOuter, mGutter, false));
+
+      const rotateBack = (duplex === 'short');
+      const backTitle = document.createElement('div');
+      backTitle.className = 'sheet-side-label';
+      backTitle.textContent = `Mặt sau — Trái: ${fmtPage(item.backLeft)} | Phải: ${fmtPage(item.backRight)}${rotateBack ? ' (Xoay 180° lật cạnh ngắn)' : ''}`;
+      block.appendChild(backTitle);
+      block.appendChild(await buildSheetCanvas(item.backLeft, item.backRight, paper, mTB, mOuter, mGutter, rotateBack));
+
+      container.appendChild(block);
+    }
+  }
+
+  function fmtPage(p) {
+    return (p < 1 || p > totalOriginalPages) ? 'Trang trắng' : `Trang ${p}`;
+  }
+
+  async function buildSheetCanvas(leftPageNum, rightPageNum, paper, mTB, mOuter, mGutter, rotate180) {
+    const paperDiv = document.createElement('div');
+    paperDiv.className = 'sheet-paper';
+
+    const scale = 2.4;
+    const canvas = document.createElement('canvas');
+    canvas.width = paper.w * scale;
+    canvas.height = paper.h * scale;
+    const ctx = canvas.getContext('2d');
+
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    if (rotate180) {
+      ctx.save();
+      ctx.translate(canvas.width, canvas.height);
+      ctx.rotate(Math.PI);
+    }
+
+    const halfW = paper.w / 2;
+    const leftBox = { x: mOuter, y: mTB, w: halfW - mOuter - mGutter, h: paper.h - 2 * mTB };
+    const rightBox = { x: halfW + mGutter, y: mTB, w: halfW - mOuter - mGutter, h: paper.h - 2 * mTB };
+
+    await drawPageIntoBox(ctx, leftPageNum, leftBox, scale);
+    await drawPageIntoBox(ctx, rightPageNum, rightBox, scale);
+
+    // Vùng lề gáy mờ & đường gấp nét đứt ở giữa
+    ctx.fillStyle = 'rgba(37, 99, 235, 0.06)';
+    ctx.fillRect((halfW - mGutter) * scale, 0, mGutter * 2 * scale, canvas.height);
+
+    ctx.strokeStyle = '#ef4444';
+    ctx.setLineDash([8, 6]);
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(halfW * scale, 0);
+    ctx.lineTo(halfW * scale, canvas.height);
+    ctx.stroke();
+
+    if (rotate180) ctx.restore();
+
+    paperDiv.appendChild(canvas);
+    return paperDiv;
+  }
+
+  async function drawPageIntoBox(ctx, pageNum, box, scale) {
+    if (box.w <= 0 || box.h <= 0) return;
+
+    // Đã bỏ khung viền đen mờ bọc trang theo yêu cầu
+    if (pageNum < 1 || pageNum > totalOriginalPages) {
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '13px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('(Trang trắng)', (box.x + box.w / 2) * scale, (box.y + box.h / 2) * scale);
+      return;
+    }
+
+    const page = await pdfJsDoc.getPage(pageNum);
+    const viewport = page.getViewport({ scale: 1 });
+    const targetW = box.w * scale;
+    const targetH = box.h * scale;
+    const ratio = Math.min(targetW / viewport.width, targetH / viewport.height);
+    const scaledViewport = page.getViewport({ scale: ratio });
+
+    const tempCanvas = document.createElement('canvas');
+    tempCanvas.width = scaledViewport.width;
+    tempCanvas.height = scaledViewport.height;
+    await page.render({ canvasContext: tempCanvas.getContext('2d'), viewport: scaledViewport }).promise;
+
+    const offsetX = box.x * scale + (targetW - scaledViewport.width) / 2;
+    const offsetY = box.y * scale + (targetH - scaledViewport.height) / 2;
+    ctx.drawImage(tempCanvas, offsetX, offsetY);
+  }
+
+  function collectOrderedSides() {
+    const duplex = document.getElementById('duplexMode').value;
+    const sides = [];
+    if (duplex === 'manual') {
+      for (const item of sheetPlan) sides.push({ left: item.frontLeft, right: item.frontRight, rotate180: false });
+      for (const item of sheetPlan) sides.push({ left: item.backLeft, right: item.backRight, rotate180: false });
+    } else {
+      for (const item of sheetPlan) {
+        sides.push({ left: item.frontLeft, right: item.frontRight, rotate180: false });
+        sides.push({ left: item.backLeft, right: item.backRight, rotate180: duplex === 'short' });
+      }
+    }
+    return sides;
+  }
+
+  async function generateBookletPdfBytes() {
+    const { PDFDocument, degrees } = PDFLib;
+    const srcDoc = await PDFDocument.load(rawPdfBytes);
+    const outDoc = await PDFDocument.create();
+
+    const paper = PAPER_SIZES_MM[document.getElementById('paperSize').value];
+    const sheetW = paper.w * MM_TO_PT;
+    const sheetH = paper.h * MM_TO_PT;
+    const halfW = sheetW / 2;
+
+    const mTB = (Number(document.getElementById('marginTB').value) || 0) * MM_TO_PT;
+    const mOuter = (Number(document.getElementById('marginOuter').value) || 0) * MM_TO_PT;
+    const mGutter = (Number(document.getElementById('marginGutter').value) || 0) * MM_TO_PT;
+
+    const embeddedPages = await outDoc.embedPages(srcDoc.getPages());
+    const sides = collectOrderedSides();
+
+    for (const s of sides) {
+      const page = outDoc.addPage([sheetW, sheetH]);
+      const leftBox = { x: mOuter, y: mTB, w: halfW - mOuter - mGutter, h: sheetH - 2 * mTB };
+      const rightBox = { x: halfW + mGutter, y: mTB, w: halfW - mOuter - mGutter, h: sheetH - 2 * mTB };
+
+      placePage(page, embeddedPages, s.left, leftBox);
+      placePage(page, embeddedPages, s.right, rightBox);
+      if (s.rotate180) page.setRotation(degrees(180));
+    }
+
+    return await outDoc.save();
+  }
+
+  // In trực tiếp: gọi hộp thoại in qua iframe kích thước thật ngoài màn hình, có fallback mở tab mới nếu trình duyệt chặn
+  async function printBookletDirect() {
+    const printBtn = document.getElementById('printDirectBtn');
+    const exportBtn = document.getElementById('exportBtn');
+    printBtn.disabled = true;
+    exportBtn.disabled = true;
+    const oldText = printBtn.textContent;
+    printBtn.textContent = '⏳ Đang mở hộp thoại in...';
+
+    try {
+      const bytes = await generateBookletPdfBytes();
+      const blob = new Blob([bytes], { type: 'application/pdf' });
+
+      if (currentPrintBlobUrl) URL.revokeObjectURL(currentPrintBlobUrl);
+      currentPrintBlobUrl = URL.createObjectURL(blob);
+
+      const iframe = document.getElementById('hiddenPrintFrame');
+      let printed = false;
+
+      const triggerFramePrint = () => {
+        if (printed) return;
+        printed = true;
+        try {
+          iframe.contentWindow.focus();
+          iframe.contentWindow.print();
+        } catch (e) {
+          // Nếu trình duyệt chặn in từ iframe (ví dụ khi mở qua file:///), tự mở tab PDF để bấm Ctrl+P ngay
+          window.open(currentPrintBlobUrl, '_blank');
+        }
+      };
+
+      iframe.onload = () => setTimeout(triggerFramePrint, 300);
+      iframe.src = currentPrintBlobUrl;
+
+      // Dự phòng nếu sự kiện onload của PDF viewer không bắn kịp
+      setTimeout(triggerFramePrint, 1200);
+    } catch (err) {
+      alert('Lỗi khi tạo lệnh in: ' + err.message);
+    } finally {
+      printBtn.disabled = false;
+      exportBtn.disabled = false;
+      printBtn.textContent = oldText;
+    }
+  }
+
+  async function exportBookletPDF() {
+    const btn = document.getElementById('exportBtn');
+    const printBtn = document.getElementById('printDirectBtn');
+    btn.disabled = true;
+    printBtn.disabled = true;
+    btn.textContent = 'Đang xuất file PDF...';
+
+    try {
+      const bytes = await generateBookletPdfBytes();
+      const blob = new Blob([bytes], { type: 'application/pdf' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${originalFileName}-booklet.pdf`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      alert('Lỗi khi xuất PDF: ' + err.message);
+    } finally {
+      btn.disabled = false;
+      printBtn.disabled = false;
+      btn.textContent = 'Tải file PDF về máy';
+    }
+  }
+
+  function placePage(targetPage, embeddedPages, pageNum, box) {
+    if (pageNum < 1 || pageNum > totalOriginalPages || box.w <= 0 || box.h <= 0) return;
+    const emb = embeddedPages[pageNum - 1];
+    const ratio = Math.min(box.w / emb.width, box.h / emb.height);
+    const w = emb.width * ratio;
+    const h = emb.height * ratio;
+    const x = box.x + (box.w - w) / 2;
+    const y = box.y + (box.h - h) / 2;
+    targetPage.drawPage(emb, { x, y, width: w, height: h });
+  }
+</script>
+
+</body>
+</html>
