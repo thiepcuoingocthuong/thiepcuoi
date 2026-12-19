@@ -543,7 +543,7 @@
         width: 100%;
       }
       @page {
-        margin: 8mm;
+        margin: 0;
       }
       .print-sheet-page {
         page-break-after: always;
@@ -552,7 +552,6 @@
         break-inside: avoid;
         display: block;
         width: 100%;
-        overflow: hidden;
       }
       .print-sheet-page:last-child {
         page-break-after: auto;
@@ -561,10 +560,12 @@
       .print-sheet-page img {
         display: block;
         width: 100%;
-        max-height: 185mm;
+        max-height: 98vh;
         height: auto;
         object-fit: contain;
         margin: 0 auto;
+        page-break-inside: avoid;
+        break-inside: avoid;
       }
     }
 
@@ -579,12 +580,14 @@
     <header class="topbar">
       <div class="topbar-inner">
         <a href="#" class="brand-box">
+          <img src="anh/logo.png" alt="Logo" style="width:28px;height:28px;border-radius:6px;object-fit:cover;">
           <span>DÀN TRANG PDF / WORD IN SÁCH</span>
           <span class="brand-badge">BOOKLET + PREVIEW</span>
         </a>
         <div id="envBadge" class="env-badge">Đang kiểm tra môi trường...</div>
       </div>
     </header>
+    
 
     <main class="main-container">
       <section class="card">
@@ -1315,7 +1318,7 @@
 
       for (let s = 1; s <= totalPreviewSheets; s++) {
         const page = await previewPdfDoc.getPage(s);
-        const viewport = page.getViewport({ scale: 1.0 });
+        const viewport = page.getViewport({ scale: 2.0 });
         const tempCanvas = document.createElement('canvas');
         const tempCtx = tempCanvas.getContext('2d');
         tempCanvas.width = Math.floor(viewport.width);
@@ -1332,24 +1335,6 @@
       }
     }
 
-    async function buildPreviewSheetsPayload() {
-      const sheets = [];
-      for (let s = 1; s <= totalPreviewSheets; s++) {
-        const page = await previewPdfDoc.getPage(s);
-        const viewport = page.getViewport({ scale: 1.25 });
-        const tempCanvas = document.createElement('canvas');
-        const tempCtx = tempCanvas.getContext('2d');
-        tempCanvas.width = Math.floor(viewport.width);
-        tempCanvas.height = Math.floor(viewport.height);
-        await page.render({ canvasContext: tempCtx, viewport }).promise;
-        sheets.push({
-          sheetNumber: s,
-          dataUrl: tempCanvas.toDataURL('image/png')
-        });
-      }
-      return sheets;
-    }
-
     els.btnPrintPreview.addEventListener('click', async () => {
       if (!previewPdfDoc || totalPreviewSheets === 0) {
         showStatus('Vui lòng bấm "Xem trước kết quả dàn trang" trước khi in.', 'error');
@@ -1357,32 +1342,16 @@
       }
 
       els.btnPrintPreview.disabled = true;
-      showStatus('Đang chuẩn bị cửa sổ xem trước các mặt giấy dàn trang...');
+      showStatus('Đang chuẩn bị các mặt giấy dàn trang để mở hộp thoại in...');
 
       try {
-        if (
-          window.electronPrintPreview &&
-          typeof window.electronPrintPreview.openPreviewWindow === 'function'
-        ) {
-          const sheets = await buildPreviewSheetsPayload();
-          const docName = ((els.outputNameInput && els.outputNameInput.value.trim()) || 'sach-da-dan-trang') + '.pdf';
-          const summary = `${totalPreviewSheets} mặt giấy · ${els.paperSize.value} (${els.pageOrientation.value === 'landscape' ? 'Ngang' : 'Dọc'}) · ${els.pdfPageLayout.value}`;
-
-          await window.electronPrintPreview.openPreviewWindow({
-            docName,
-            summary,
-            sheets
-          });
-          showStatus(`Đã mở cửa sổ xem trước ${totalPreviewSheets} mặt giấy. Kiểm tra các mặt rồi bấm "In tất cả mặt giấy...".`, 'success');
-        } else {
-          await buildPrintableSheetsIntoContainer();
-          showStatus(`Đã sẵn sàng ${totalPreviewSheets} mặt giấy dàn trang. Đang mở hộp thoại in...`, 'success');
-          setTimeout(() => {
-            window.print();
-          }, 120);
-        }
+        await buildPrintableSheetsIntoContainer();
+        showStatus(`Đã sẵn sàng ${totalPreviewSheets} mặt giấy dàn trang. Đang mở hộp thoại in...`, 'success');
+        setTimeout(() => {
+          window.print();
+        }, 120);
       } catch (err) {
-        showStatus(`Không thể mở cửa sổ xem trước in: ${err.message}`, 'error');
+        showStatus(`Không thể mở hộp thoại in từ khung xem trước: ${err.message}`, 'error');
       } finally {
         els.btnPrintPreview.disabled = false;
       }
