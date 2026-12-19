@@ -256,7 +256,10 @@
         <span class="path-pill" id="activeToolPath">dashboard</span>
       </div>
       <div class="header-actions">
-        <a class="action-btn" href="https://thiepcuoingocthuong.github.io/thiepcuoi/dangnhap/admin" target="_blank" rel="noopener">🔑 Quản trị website</a>
+         <a class="action-btn" href="https://thiepcuoingocthuong.github.io/thiepcuoi/booklet-tool" target="_blank" rel="noopener">📚 Booklet Tool</a>
+         <a class="action-btn" href="https://thiepcuoingocthuong.github.io/thiepcuoi/pdf-Booklet" target="_blank" rel="noopener">📒 PDF Booklet</a>
+        <a class="action-btn" href="https://thiepcuoingocthuong.github.io/thiepcuoi/dan-trang-in-sach-pdf" target="_blank" rel="noopener">📖 Dàn Trang In Sách</a>
+        <a class="action-btn" href="https://thiepcuoingocthuong.github.io/thiepcuoi/dangnhap/admin" target="_blank" rel="noopener">👩‍💼 Quản trị website</a>
         <a class="action-btn" href="https://thiepcuoingocthuong.github.io/thiepcuoi/index.html" target="_blank" rel="noopener">🌍 Vào Website</a>
         <button class="action-btn" id="reloadFrameBtn" type="button" title="Tải lại khung hiện tại">↻ Tải lại</button>
         <a class="action-btn primary" id="openNewTabBtn" href="#" target="_blank" rel="noopener">Mở tab mới ↗</a>
@@ -460,7 +463,15 @@
           url: "../dan-trang-in-sach-pdf.html",
           badge: "Sách",
           desc: "Công Cụ Bình Trang In Sách (PDF Booklet)."
-        }
+        },
+       {
+  id: "maqr-tool",
+  label: "Tạo Mã QR",
+  icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>`,
+  url: "../tao-ma-qr.html",
+  badge: "QR",
+  desc: "Công Cụ Tạo Mã QR Đa Năng."
+}
         
       ]
     },
@@ -591,7 +602,7 @@
       el.classList.toggle("active", el.dataset.id === item.id);
     });
 
-    activeToolTitle.textContent = `${item.icon} ${item.label}`;
+  activeToolTitle.innerHTML = `<span style="display:inline-flex; align-items:center; gap:8px;">${item.icon} ${item.label}</span>`;
 
     if (!item.url) {
       dashboardView.classList.add("show");
