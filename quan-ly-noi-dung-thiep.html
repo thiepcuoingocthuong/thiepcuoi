@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản Lý Nội Dung In Thiệp - Ngọc Thương</title>
+    <link rel="icon" type="image/png" href="anh/logo.png">
+    <style>
+        :root {
+            --primary: #1a3038;
+            --accent: #d93838;
+            --bg: #f4f6f8;
+            --card-bg: #ffffff;
+            --border: #dce1e6;
+            --text: #222222;
+            --muted: #666666;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+        body { background: var(--bg); color: var(--text); padding: 20px; }
+        .container { max-width: 1320px; margin: 0 auto; }
+
+        /* HEADER */
+        .top-bar {
+            background: var(--primary);
+            color: #fff;
+            padding: 18px 24px;
+            border-radius: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .top-bar h1 { font-size: 1.35rem; }
+        .top-bar p { font-size: 0.88rem; color: #cfd8dc; margin-top: 4px; }
+        .nav-links { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+        .nav-links a, .btn-logout {
+            text-decoration: none;
+            background: rgba(255,255,255,0.14);
+            color: #fff;
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            border: none;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .nav-links a:hover, .btn-logout:hover { background: rgba(255,255,255,0.25); }
+        .auth-badge {
+            font-size: 0.82rem;
+            background: rgba(25, 135, 84, 0.28);
+            border: 1px solid rgba(25, 135, 84, 0.6);
+            color: #d1e7dd;
+            padding: 6px 10px;
+            border-radius: 6px;
+        }
+
+        /* AUTH LOGIN BOX */
+        .auth-box {
+            max-width: 440px;
+            margin: 50px auto;
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 26px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+        }
+        .auth-box h2 { font-size: 1.2rem; color: var(--primary); margin-bottom: 6px; }
+        .auth-box p { font-size: 0.88rem; color: var(--muted); margin-bottom: 16px; line-height: 1.45; }
+        .auth-box .f-group { margin-bottom: 12px; }
+        .auth-box label { display: block; font-size: 0.86rem; font-weight: 600; margin-bottom: 4px; }
+        .auth-box input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 0.95rem;
+        }
+        .btn-login {
+            width: 100%;
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            padding: 11px;
+            border-radius: 6px;
+            font-size: 0.98rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 6px;
+        }
+        .btn-login:hover { opacity: 0.92; }
+        .auth-error {
+            margin-top: 10px;
+            padding: 10px;
+            background: #fff5f5;
+            border: 1px solid #f5c2c7;
+            color: #842029;
+            border-radius: 6px;
+            font-size: 0.86rem;
+            display: none;
+        }
+        .protocol-warn {
+            margin-top: 12px;
+            padding: 10px;
+            background: #fff8e6;
+            border: 1px solid #ffe08a;
+            color: #7a5200;
+            border-radius: 6px;
+            font-size: 0.82rem;
+            line-height: 1.45;
+            display: none;
+        }
+
+        /* FILTER BAR */
+        .filter-bar {
+            background: var(--card-bg);
+            padding: 16px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr auto;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        @media (max-width: 850px) { .filter-bar { grid-template-columns: 1fr; } }
+        .filter-bar input, .filter-bar select {
+            padding: 10px 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 0.95rem;
+        }
+        .btn-refresh {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        /* STATS */
+        .stats-row {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+        }
+        .stat-pill {
+            background: #fff;
+            border: 1px solid var(--border);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        .stat-pill span { color: var(--accent); margin-left: 4px; }
+
+        /* ORDER CARDS */
+        .order-list { display: grid; gap: 18px; }
+        .content-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+        .card-header {
+            background: #f8fafc;
+            padding: 12px 18px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+        .badge-wedding { background: #ffe3e3; color: #b82828; }
+        .badge-other { background: #e3f2fd; color: #1565c0; }
+        .badge-status { background: #fff3cd; color: #856404; }
+
+        .card-body {
+            padding: 18px;
+            display: grid;
+            grid-template-columns: 110px 1fr 220px;
+            gap: 20px;
+            align-items: start;
+        }
+        @media (max-width: 900px) { .card-body { grid-template-columns: 1fr; } }
+
+        .thumb-box {
+            width: 110px;
+            height: 110px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #f9f9f9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.78rem;
+            color: #888;
+            text-align: center;
+        }
+        .thumb-box img { width: 100%; height: 100%; object-fit: cover; }
+
+        /* NỘI DUNG THIỆP CƯỚI */
+        .wedding-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            background: #fcfcfc;
+            border: 1px solid #eee;
+            padding: 14px;
+            border-radius: 8px;
+        }
+        @media (max-width: 650px) { .wedding-grid { grid-template-columns: 1fr; } }
+        .family-box h4 {
+            color: var(--primary);
+            font-size: 0.92rem;
+            margin-bottom: 6px;
+            border-bottom: 1px dashed #ddd;
+            padding-bottom: 4px;
+        }
+        .info-line { font-size: 0.92rem; line-height: 1.55; margin-bottom: 3px; }
+        .info-line b { color: #333; }
+
+        .ceremony-party-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-top: 12px;
+        }
+        @media (max-width: 650px) { .ceremony-party-grid { grid-template-columns: 1fr; } }
+        .box-honle {
+            background: #f0f7ff;
+            border: 1px solid #cfe2ff;
+            padding: 12px;
+            border-radius: 8px;
+        }
+        .box-tiec {
+            background: #fff5f5;
+            border: 1px solid #f8d7da;
+            padding: 12px;
+            border-radius: 8px;
+        }
+        .box-other {
+            background: #f8faf9;
+            border: 1px solid #d8e2dc;
+            padding: 14px;
+            border-radius: 8px;
+        }
+        .raw-text-preview {
+            white-space: pre-wrap;
+            background: #fff;
+            border: 1px solid #e0e0e0;
+            padding: 10px 12px;
+            border-radius: 6px;
+            margin-top: 8px;
+            font-size: 0.93rem;
+            line-height: 1.6;
+        }
+
+        /* ACTION BUTTONS */
+        .action-col {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .btn {
+            padding: 9px 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.88rem;
+            text-align: center;
+            transition: 0.2s;
+        }
+        .btn-copy { background: #198754; color: #fff; }
+        .btn-copy:hover { background: #157347; }
+        .btn-edit { background: #0d6efd; color: #fff; }
+        .btn-edit:hover { background: #0b5ed7; }
+        .btn-print { background: #6c757d; color: #fff; }
+        .btn-print:hover { background: #5c636a; }
+
+        /* MODAL SỬA NỘI DUNG */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.55);
+            z-index: 999;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+        }
+        .modal.active { display: flex; }
+        .modal-content {
+            background: #fff;
+            width: 100%;
+            max-width: 780px;
+            max-height: 90vh;
+            overflow-y: auto;
+            border-radius: 10px;
+            padding: 22px;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 12px;
+            margin-bottom: 16px;
+        }
+        .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        @media (max-width: 600px) { .form-grid-2 { grid-template-columns: 1fr; } }
+        .f-group { margin-bottom: 12px; }
+        .f-group label { display: block; font-size: 0.86rem; font-weight: 600; margin-bottom: 4px; }
+        .f-group input, .f-group textarea, .f-group select {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 0.93rem;
+        }
+
+        /* CHẾ ĐỘ IN PHIẾU DUYỆT MẪU */
+        @media print {
+            body * { visibility: hidden; }
+            #printArea, #printArea * { visibility: visible; }
+            #printArea {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="top-bar">
+        <div>
+            <h1>🖨️ QUẢN LÝ NỘI DUNG IN THIỆP CƯỚI & THIỆP MỜI</h1>
+            <p>Tách riêng nội dung chế bản – Dễ dàng kiểm tra chính tả, copy Corel/AI và chỉnh sửa trực tiếp</p>
+        </div>
+        <div class="nav-links">
+            <span id="authUserBadge" class="auth-badge" style="display:none;"></span>
+            <a href="trang-dat-hang-v05.html">➕ Tạo Đơn Mới</a>
+            <a href="trang-quan-ly-don-hang-v05.html">📦 Quản Lý Đơn Hàng</a>
+            <button id="btnLogout" class="btn-logout" style="display:none;" onclick="handleLogout()">🚪 Đăng xuất</button>
+        </div>
+    </div>
+
+    <!-- KHUNG ĐĂNG NHẬP KHI CHƯA CÓ PHIÊN AUTH -->
+    <div id="authLoginBox" class="auth-box" style="display:none;">
+        <h2>🔐 Đăng Nhập Quản Trị Nội Dung</h2>
+        <p>Sử dụng tài khoản Firebase Admin của hệ thống <b>Thiệp Cưới Ngọc Thương</b> để tải và chỉnh sửa nội dung in.</p>
+        <form onsubmit="handleLogin(event)">
+            <div class="f-group">
+                <label for="adminEmail">Email quản trị:</label>
+                <input type="email" id="adminEmail" required placeholder="admin@email.com" autocomplete="username">
+            </div>
+            <div class="f-group">
+                <label for="adminPassword">Mật khẩu:</label>
+                <input type="password" id="adminPassword" required placeholder="Nhập mật khẩu..." autocomplete="current-password">
+            </div>
+            <button type="submit" id="btnLoginSubmit" class="btn-login">Đăng Nhập & Tải Dữ Liệu</button>
+        </form>
+        <div id="authErrorMsg" class="auth-error"></div>
+        <div id="protocolWarnMsg" class="protocol-warn">
+            💡 <b>Mẹo dùng chung phiên:</b> Bạn đang mở file trực tiếp (<code>file://</code>). Nếu mở qua Live Server hoặc cùng tên miền HTTP với trang <i>Hệ Thống Quản Trị Tổng</i>, trang này sẽ tự nhận phiên đăng nhập mà không cần nhập lại mật khẩu.
+        </div>
+    </div>
+
+    <!-- KHU VỰC QUẢN LÝ CHÍNH (HIỂN THỊ SAU KHI ĐĂNG NHẬP) -->
+    <div id="mainWorkspace" style="display:none;">
+        <div class="filter-bar">
+            <input type="text" id="searchInput" placeholder="Tìm theo tên khách, SĐT, mã mẫu, tên cô dâu / chú rể, gia chủ..." oninput="renderOrders()">
+            <select id="typeFilter" onchange="renderOrders()">
+                <option value="ALL">Tất cả loại thiệp</option>
+                <option value="Thiệp cưới">Chỉ Thiệp cưới</option>
+                <option value="OTHER">Các loại thiệp khác (Sinh nhật, Tân gia...)</option>
+            </select>
+            <select id="statusFilter" onchange="renderOrders()">
+                <option value="ALL">Tất cả trạng thái</option>
+                <option value="Chờ xử lý">Chờ xử lý</option>
+                <option value="Đang thiết kế">Đang thiết kế</option>
+                <option value="Đã duyệt in">Đã duyệt in</option>
+                <option value="Hoàn thành">Hoàn thành</option>
+            </select>
+            <button class="btn-refresh" onclick="loadOrders()">🔄 Tải lại</button>
+        </div>
+
+        <div class="stats-row">
+            <div class="stat-pill">Tổng đơn hiển thị: <span id="statTotal">0</span></div>
+            <div class="stat-pill">Thiệp cưới: <span id="statWedding">0</span></div>
+            <div class="stat-pill">Thiệp khác: <span id="statOther">0</span></div>
+        </div>
+
+        <div id="orderList" class="order-list">
+            <p style="text-align:center; padding:40px; color:#666;">Đang kiểm tra phiên đăng nhập...</p>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL CHỈNH SỬA NỘI DUNG THIỆP -->
+<div class="modal" id="editModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="modalTitle">✏️ Chỉnh Sửa Nội Dung In Thiệp</h3>
+            <button onclick="closeEditModal()" style="border:none;background:none;font-size:1.3rem;cursor:pointer;">✖</button>
+        </div>
+        <form id="editForm" onsubmit="saveEditedContent(event)">
+            <input type="hidden" id="editDocId">
+            <input type="hidden" id="editIsWedding">
+
+            <div class="form-grid-2">
+                <div class="f-group">
+                    <label>Mẫu thiệp:</label>
+                    <input type="text" id="editMauThiep">
+                </div>
+                <div class="f-group">
+                    <label>Trạng thái xử lý:</label>
+                    <select id="editTrangThai">
+                        <option value="Chờ xử lý">Chờ xử lý</option>
+                        <option value="Đang thiết kế">Đang thiết kế</option>
+                        <option value="Đã duyệt in">Đã duyệt in</option>
+                        <option value="Hoàn thành">Hoàn thành</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- KHU VỰC SỬA THIỆP CƯỚI -->
+            <div id="editWeddingSection">
+                <div class="f-group">
+                    <label>Loại Lễ in trên thiệp:</label>
+                    <select id="editLoaiLe">
+                        <option value="LỄ THÀNH HÔN (Hai họ chung)">LỄ THÀNH HÔN (Hai họ chung)</option>
+                        <option value="LỄ TÂN HÔN (Nhà trai)">LỄ TÂN HÔN (Nhà trai)</option>
+                        <option value="LỄ VU QUY (Nhà gái)">LỄ VU QUY (Nhà gái)</option>
+                        <option value="LỄ ĐÍNH HÔN">LỄ ĐÍNH HÔN</option>
+                    </select>
+                </div>
+
+                <div class="form-grid-2">
+                    <div>
+                        <h4 style="margin-bottom:8px;color:#1a3038;">Họ Nhà Trai</h4>
+                        <div class="f-group"><label>Ông:</label><input type="text" id="editChaOngTrai"></div>
+                        <div class="f-group"><label>Bà:</label><input type="text" id="editChaBaTrai"></div>
+                        <div class="f-group"><label>Địa chỉ nhà trai:</label><input type="text" id="editDiaChiTrai"></div>
+                        <div class="f-group"><label>Chú rể (kèm danh xưng):</label><input type="text" id="editChuRe"></div>
+                    </div>
+                    <div>
+                        <h4 style="margin-bottom:8px;color:#1a3038;">Họ Nhà Gái</h4>
+                        <div class="f-group"><label>Ông:</label><input type="text" id="editChaOngGai"></div>
+                        <div class="f-group"><label>Bà:</label><input type="text" id="editChaBaGai"></div>
+                        <div class="f-group"><label>Địa chỉ nhà gái:</label><input type="text" id="editDiaChiGai"></div>
+                        <div class="f-group"><label>Cô dâu (kèm danh xưng):</label><input type="text" id="editCoDau"></div>
+                    </div>
+                </div>
+
+                <div class="form-grid-2">
+                    <div class="f-group"><label>Địa điểm Hôn Lễ:</label><input type="text" id="editDiaDiemHonLe"></div>
+                    <div class="f-group"><label>Ngày giờ DL Hôn Lễ:</label><input type="text" id="editNgayDlHonLe"></div>
+                </div>
+                <div class="f-group"><label>Ngày Âm lịch Hôn Lễ:</label><input type="text" id="editNgayAlHonLe"></div>
+
+                <div class="form-grid-2">
+                    <div class="f-group"><label>Địa điểm Tiệc Cưới:</label><input type="text" id="editDiaDiemTiec"></div>
+                    <div class="f-group"><label>Ngày giờ DL Tiệc:</label><input type="text" id="editNgayDlTiec"></div>
+                </div>
+                <div class="form-grid-2">
+                    <div class="f-group"><label>Ngày Âm lịch Tiệc:</label><input type="text" id="editNgayAlTiec"></div>
+                    <div class="f-group"><label>Yêu cầu QR / Sơ đồ:</label><input type="text" id="editQrMaps"></div>
+                </div>
+            </div>
+
+            <!-- KHU VỰC SỬA THIỆP KHÁC -->
+            <div id="editOtherSection" style="display:none;">
+                <div class="form-grid-2">
+                    <div class="f-group"><label>Tên gia chủ / Người tổ chức:</label><input type="text" id="editTenSuKien"></div>
+                    <div class="f-group"><label>Ngày giờ tổ chức:</label><input type="text" id="editNgayGioSuKien"></div>
+                </div>
+                <div class="f-group"><label>Địa điểm tổ chức:</label><input type="text" id="editDiaDiemSuKien"></div>
+                <div class="f-group"><label>Nội dung đầy đủ in trên thiệp:</label><textarea id="editNoiDungIn" rows="6"></textarea></div>
+                <div class="f-group"><label>Ghi chú thêm:</label><textarea id="editGhiChu" rows="2"></textarea></div>
+            </div>
+
+            <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:16px;">
+                <button type="button" onclick="closeEditModal()" class="btn btn-print">Hủy</button>
+                <button type="submit" class="btn btn-copy">💾 Lưu Thay Đổi</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- VÙNG IN PHIẾU DUYỆT NỘI DUNG -->
+<div id="printArea" style="display:none;"></div>
+
+<!-- FIREBASE SDK: APP + AUTH + FIRESTORE -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+    // Dùng chung cấu hình Firebase với trang-dat-hang-v05.html và Hệ Thống Quản Trị Tổng
+    const firebaseConfig = {
+        apiKey: "AIzaSyC35ZEtmGlbdpfJLNeZ7z9JRym9fDCPBY8",
+        authDomain: "thiep-cuoi-quan-ly-don.firebaseapp.com",
+        projectId: "thiep-cuoi-quan-ly-don",
+        storageBucket: "thiep-cuoi-quan-ly-don.firebasestorage.app",
+        messagingSenderId: "1091752464136",
+        appId: "1:1091752464136:web:bede3fe7abd640fd4ca6bd",
+        measurementId: "G-2XYKN5GQKS"
+    };
+
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+
+    // Lưu phiên LOCAL để chia sẻ trạng thái đăng nhập giữa các tab cùng origin (http/https)
+    auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(err => {
+        console.warn("Không đặt được Persistence LOCAL:", err);
+    });
+
+    let allOrders = [];
+
+    function escapeHtml(str) {
+        return String(str || "").replace(/[&<>"']/g, m => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[m]));
+    }
+
+    // Lắng nghe trạng thái đăng nhập Firebase Auth
+    auth.onAuthStateChanged(user => {
+        const loginBox = document.getElementById("authLoginBox");
+        const workspace = document.getElementById("mainWorkspace");
+        const userBadge = document.getElementById("authUserBadge");
+        const btnLogout = document.getElementById("btnLogout");
+        const protocolWarn = document.getElementById("protocolWarnMsg");
+
+        if (user) {
+            loginBox.style.display = "none";
+            workspace.style.display = "block";
+            userBadge.style.display = "inline-block";
+            userBadge.textContent = "👤 " + (user.email || "Admin");
+            btnLogout.style.display = "inline-block";
+            loadOrders();
+        } else {
+            allOrders = [];
+            workspace.style.display = "none";
+            userBadge.style.display = "none";
+            btnLogout.style.display = "none";
+            loginBox.style.display = "block";
+            if (window.location.protocol === "file:") {
+                protocolWarn.style.display = "block";
+            }
+        }
+    });
+
+    async function handleLogin(e) {
+        e.preventDefault();
+        const email = document.getElementById("adminEmail").value.trim();
+        const password = document.getElementById("adminPassword").value;
+        const errBox = document.getElementById("authErrorMsg");
+        const submitBtn = document.getElementById("btnLoginSubmit");
+
+        errBox.style.display = "none";
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Đang đăng nhập...";
+
+        try {
+            await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+            await auth.signInWithEmailAndPassword(email, password);
+            // onAuthStateChanged sẽ tự động mở workspace và gọi loadOrders()
+        } catch (err) {
+            errBox.textContent = "Đăng nhập thất bại: " + (err.message || err);
+            errBox.style.display = "block";
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Đăng Nhập & Tải Dữ Liệu";
+        }
+    }
+
+    async function handleLogout() {
+        try {
+            await auth.signOut();
+        } catch (err) {
+            alert("Lỗi khi đăng xuất: " + err.message);
+        }
+    }
+
+    async function loadOrders() {
+        if (!auth.currentUser) return;
+        const listEl = document.getElementById("orderList");
+        listEl.innerHTML = '<p style="text-align:center; padding:40px; color:#666;">Đang tải dữ liệu nội dung thiệp...</p>';
+
+        try {
+            let snap;
+            try {
+                snap = await db.collection("orders").orderBy("created_at", "desc").get();
+            } catch (orderErr) {
+                console.warn("Fallback get() do orderBy:", orderErr);
+                snap = await db.collection("orders").get();
+            }
+
+            allOrders = snap.docs.map(doc => ({ docId: doc.id, ...doc.data() }));
+            renderOrders();
+        } catch (err) {
+            console.error("Lỗi đọc Firestore orders:", err);
+            listEl.innerHTML = `
+                <div style="background:#fff5f5;border:1px solid #f5c2c7;color:#842029;padding:18px;border-radius:8px;">
+                    <b>Không đọc được dữ liệu từ Firestore (orders):</b> ${escapeHtml(err.message || err)}
+                </div>`;
+        }
+    }
+
+    function renderOrders() {
+        const keyword = document.getElementById("searchInput").value.trim().toLowerCase();
+        const typeFilter = document.getElementById("typeFilter").value;
+        const statusFilter = document.getElementById("statusFilter").value;
+
+        const filtered = allOrders.filter(o => {
+            const isWedding = (o.loai_thiep || "Thiệp cưới") === "Thiệp cưới";
+            if (typeFilter === "Thiệp cưới" && !isWedding) return false;
+            if (typeFilter === "OTHER" && isWedding) return false;
+
+            const status = o.trang_thai || "Chờ xử lý";
+            if (statusFilter !== "ALL" && status !== statusFilter) return false;
+
+            if (!keyword) return true;
+            const searchBlob = [
+                o.id_don_hang, o.mau_thiep, o.ten_khach, o.so_dien_thoai,
+                o.ten_chu_re, o.ten_co_dau, o.cha_ong_nha_trai, o.cha_ong_nha_gai,
+                o.ten_su_kien, o.noi_dung_in_thiep
+            ].join(" ").toLowerCase();
+            return searchBlob.includes(keyword);
+        });
+
+        document.getElementById("statTotal").textContent = filtered.length;
+        document.getElementById("statWedding").textContent = filtered.filter(o => (o.loai_thiep || "Thiệp cưới") === "Thiệp cưới").length;
+        document.getElementById("statOther").textContent = filtered.filter(o => (o.loai_thiep || "Thiệp cưới") !== "Thiệp cưới").length;
+
+        const listEl = document.getElementById("orderList");
+        if (!filtered.length) {
+            listEl.innerHTML = '<p style="text-align:center; padding:40px; background:#fff; border-radius:8px;">Không tìm thấy nội dung thiệp nào phù hợp.</p>';
+            return;
+        }
+
+        listEl.innerHTML = filtered.map(o => {
+            const isWedding = (o.loai_thiep || "Thiệp cưới") === "Thiệp cưới";
+            const thumbHtml = o.thumb
+                ? `<img src="${escapeHtml(o.thumb)}" alt="Mẫu thiệp">`
+                : `<span>Không có ảnh mẫu</span>`;
+
+            let detailHtml = "";
+            if (isWedding) {
+                detailHtml = `
+                    <div style="margin-bottom:10px;">
+                        <strong style="color:#d93838; font-size:1.02rem;">${escapeHtml(o.loai_le || "LỄ THÀNH HÔN")}</strong>
+                        <span style="margin-left:10px; color:#555;">• SL: <b>${o.so_luong || 0}</b> thiệp</span>
+                    </div>
+                    <div class="wedding-grid">
+                        <div class="family-box">
+                            <h4>HỌ NHÀ TRAI</h4>
+                            <div class="info-line"><b>Ông:</b> ${escapeHtml(o.cha_ong_nha_trai || "---")}</div>
+                            <div class="info-line"><b>Bà:</b> ${escapeHtml(o.cha_ba_nha_trai || "---")}</div>
+                            <div class="info-line"><b>Đc:</b> ${escapeHtml(o.dia_chi_nha_trai || "---")}</div>
+                            <div class="info-line" style="margin-top:6px;color:#1a3038;"><b>Chú rể:</b> ${escapeHtml(o.ten_chu_re || "---")}</div>
+                        </div>
+                        <div class="family-box">
+                            <h4>HỌ NHÀ GÁI</h4>
+                            <div class="info-line"><b>Ông:</b> ${escapeHtml(o.cha_ong_nha_gai || "---")}</div>
+                            <div class="info-line"><b>Bà:</b> ${escapeHtml(o.cha_ba_nha_gai || "---")}</div>
+                            <div class="info-line"><b>Đc:</b> ${escapeHtml(o.dia_chi_nha_gai || "---")}</div>
+                            <div class="info-line" style="margin-top:6px;color:#1a3038;"><b>Cô dâu:</b> ${escapeHtml(o.ten_co_dau || "---")}</div>
+                        </div>
+                    </div>
+                    <div class="ceremony-party-grid">
+                        <div class="box-honle">
+                            <strong style="color:#0d6efd; font-size:0.88rem;">✦ CỬ HÀNH HÔN LỄ</strong>
+                            <div class="info-line" style="margin-top:4px;"><b>Tại:</b> ${escapeHtml(o.dia_diem_hon_le || "---")}</div>
+                            <div class="info-line"><b>DL:</b> ${escapeHtml(o.ngay_dl_hon_le || "---")}</div>
+                            <div class="info-line"><b>AL:</b> ${escapeHtml(o.ngay_al_hon_le || "---")}</div>
+                        </div>
+                        <div class="box-tiec">
+                            <strong style="color:#d93838; font-size:0.88rem;">✦ TỔ CHỨC TIỆC CƯỚI</strong>
+                            <div class="info-line" style="margin-top:4px;"><b>Tại:</b> ${escapeHtml(o.dia_diem_tiec || "---")}</div>
+                            <div class="info-line"><b>DL:</b> ${escapeHtml(o.ngay_dl_tiec || "---")}</div>
+                            <div class="info-line"><b>AL:</b> ${escapeHtml(o.ngay_al_tiec || "---")}</div>
+                            <div class="info-line"><b>QR/Sơ đồ:</b> ${escapeHtml(o.lua_chon_qr_maps || "Không")} ${o.link_qr_google_maps && o.link_qr_google_maps !== "Không in mã QR" ? `(<a href="${escapeHtml(o.link_qr_google_maps)}" target="_blank">Xem link Maps</a>)` : ""}</div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                detailHtml = `
+                    <div class="box-other">
+                        <div style="margin-bottom:8px;">
+                            <strong style="color:#1565c0; font-size:1.02rem;">${escapeHtml(o.loai_thiep || "Thiệp mời")}</strong>
+                            <span style="margin-left:10px; color:#555;">• SL: <b>${o.so_luong || 0}</b> thiệp</span>
+                        </div>
+                        <div class="info-line"><b>Gia chủ / Tổ chức:</b> ${escapeHtml(o.ten_su_kien || "---")}</div>
+                        <div class="info-line"><b>Thời gian:</b> ${escapeHtml(o.ngay_gio_su_kien || "---")}</div>
+                        <div class="info-line"><b>Địa điểm:</b> ${escapeHtml(o.dia_diem_su_kien || "---")}</div>
+                        <div class="raw-text-preview">${escapeHtml(o.noi_dung_in_thiep || "(Chưa nhập nội dung)")}</div>
+                        ${o.ghi_chu_thiep ? `<div class="info-line" style="margin-top:8px;color:#b82828;"><b>Ghi chú:</b> ${escapeHtml(o.ghi_chu_thiep)}</div>` : ""}
+                    </div>
+                `;
+            }
+
+            return `
+                <div class="content-card">
+                    <div class="card-header">
+                        <div>
+                            <span class="badge ${isWedding ? 'badge-wedding' : 'badge-other'}">${escapeHtml(o.loai_thiep || "Thiệp cưới")}</span>
+                            <strong style="margin-left:8px;">Mẫu: ${escapeHtml(o.mau_thiep || "Chưa rõ")}</strong>
+                            <span style="color:#666; font-size:0.88rem; margin-left:10px;">| Khách: <b>${escapeHtml(o.ten_khach)}</b> (${escapeHtml(o.so_dien_thoai)})</span>
+                        </div>
+                        <div>
+                            <span style="font-size:0.82rem; color:#666; margin-right:10px;">🕒 ${escapeHtml(o.thoi_gian || "")}</span>
+                            <span class="badge badge-status">${escapeHtml(o.trang_thai || "Chờ xử lý")}</span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="thumb-box">${thumbHtml}</div>
+                        <div>${detailHtml}</div>
+                        <div class="action-col">
+                            <button class="btn btn-copy" onclick="copyFormattedContent('${o.docId}')">📋 Copy Nội Dung Chế Bản</button>
+                            <button class="btn btn-edit" onclick="openEditModal('${o.docId}')">✏️ Sửa Nội Dung / Duyệt</button>
+                            <button class="btn btn-print" onclick="printProofSheet('${o.docId}')">🖨️ In Phiếu Duyệt Mẫu</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }).join("");
+    }
+
+    function buildPlainTextForDesign(o) {
+        const isWedding = (o.loai_thiep || "Thiệp cưới") === "Thiệp cưới";
+        if (isWedding) {
+            return [
+                `MẪU THIỆP: ${o.mau_thiep || ""} (SL: ${o.so_luong || 0})`,
+                `LOẠI LỄ: ${o.loai_le || ""}`,
+                `------------------------------`,
+                `HỌ NHÀ TRAI:`,
+                `Ông: ${o.cha_ong_nha_trai || ""}`,
+                `Bà: ${o.cha_ba_nha_trai || ""}`,
+                `Đc: ${o.dia_chi_nha_trai || ""}`,
+                `Chú rể: ${o.ten_chu_re || ""}`,
+                ``,
+                `HỌ NHÀ GÁI:`,
+                `Ông: ${o.cha_ong_nha_gai || ""}`,
+                `Bà: ${o.cha_ba_nha_gai || ""}`,
+                `Đc: ${o.dia_chi_nha_gai || ""}`,
+                `Cô dâu: ${o.ten_co_dau || ""}`,
+                `------------------------------`,
+                `CỬ HÀNH HÔN LỄ:`,
+                `Địa điểm: ${o.dia_diem_hon_le || ""}`,
+                `Dương lịch: ${o.ngay_dl_hon_le || ""}`,
+                `Âm lịch: ${o.ngay_al_hon_le || ""}`,
+                `------------------------------`,
+                `TIỆC CƯỚI:`,
+                `Địa điểm: ${o.dia_diem_tiec || ""}`,
+                `Dương lịch: ${o.ngay_dl_tiec || ""}`,
+                `Âm lịch: ${o.ngay_al_tiec || ""}`,
+                `QR / Sơ đồ: ${o.lua_chon_qr_maps || ""} - ${o.link_qr_google_maps || ""}`
+            ].join("\n");
+        } else {
+            return [
+                `MẪU THIỆP: ${o.mau_thiep || ""} (${o.loai_thiep || ""}) - SL: ${o.so_luong || 0}`,
+                `Gia chủ / Tổ chức: ${o.ten_su_kien || ""}`,
+                `Thời gian: ${o.ngay_gio_su_kien || ""}`,
+                `Địa điểm: ${o.dia_diem_su_kien || ""}`,
+                `------------------------------`,
+                `NỘI DUNG IN:`,
+                `${o.noi_dung_in_thiep || ""}`,
+                o.ghi_chu_thiep ? `\nGHI CHÚ: ${o.ghi_chu_thiep}` : ""
+            ].join("\n");
+        }
+    }
+
+    function copyFormattedContent(docId) {
+        const order = allOrders.find(x => x.docId === docId);
+        if (!order) return;
+        const text = buildPlainTextForDesign(order);
+        navigator.clipboard.writeText(text).then(() => {
+            alert("✅ Đã copy toàn bộ nội dung thiệp! Bạn có thể dán (Ctrl+V) ngay vào CorelDRAW / Illustrator / Zalo.");
+        });
+    }
+
+    function openEditModal(docId) {
+        const o = allOrders.find(x => x.docId === docId);
+        if (!o) return;
+        const isWedding = (o.loai_thiep || "Thiệp cưới") === "Thiệp cưới";
+
+        document.getElementById("editDocId").value = docId;
+        document.getElementById("editIsWedding").value = isWedding ? "1" : "0";
+        document.getElementById("editMauThiep").value = o.mau_thiep || "";
+        document.getElementById("editTrangThai").value = o.trang_thai || "Chờ xử lý";
+
+        document.getElementById("editWeddingSection").style.display = isWedding ? "block" : "none";
+        document.getElementById("editOtherSection").style.display = isWedding ? "none" : "block";
+
+        if (isWedding) {
+            document.getElementById("editLoaiLe").value = o.loai_le || "LỄ THÀNH HÔN (Hai họ chung)";
+            document.getElementById("editChaOngTrai").value = o.cha_ong_nha_trai || "";
+            document.getElementById("editChaBaTrai").value = o.cha_ba_nha_trai || "";
+            document.getElementById("editDiaChiTrai").value = o.dia_chi_nha_trai || "";
+            document.getElementById("editChuRe").value = o.ten_chu_re || "";
+
+            document.getElementById("editChaOngGai").value = o.cha_ong_nha_gai || "";
+            document.getElementById("editChaBaGai").value = o.cha_ba_nha_gai || "";
+            document.getElementById("editDiaChiGai").value = o.dia_chi_nha_gai || "";
+            document.getElementById("editCoDau").value = o.ten_co_dau || "";
+
+            document.getElementById("editDiaDiemHonLe").value = o.dia_diem_hon_le || "";
+            document.getElementById("editNgayDlHonLe").value = o.ngay_dl_hon_le || "";
+            document.getElementById("editNgayAlHonLe").value = o.ngay_al_hon_le || "";
+
+            document.getElementById("editDiaDiemTiec").value = o.dia_diem_tiec || "";
+            document.getElementById("editNgayDlTiec").value = o.ngay_dl_tiec || "";
+            document.getElementById("editNgayAlTiec").value = o.ngay_al_tiec || "";
+            document.getElementById("editQrMaps").value = o.link_qr_google_maps || "";
+        } else {
+            document.getElementById("editTenSuKien").value = o.ten_su_kien || "";
+            document.getElementById("editNgayGioSuKien").value = o.ngay_gio_su_kien || "";
+            document.getElementById("editDiaDiemSuKien").value = o.dia_diem_su_kien || "";
+            document.getElementById("editNoiDungIn").value = o.noi_dung_in_thiep || "";
+            document.getElementById("editGhiChu").value = o.ghi_chu_thiep || "";
+        }
+
+        document.getElementById("editModal").classList.add("active");
+    }
+
+    function closeEditModal() {
+        document.getElementById("editModal").classList.remove("active");
+    }
+
+    async function saveEditedContent(e) {
+        e.preventDefault();
+        const docId = document.getElementById("editDocId").value;
+        const isWedding = document.getElementById("editIsWedding").value === "1";
+
+        const updateData = {
+            mau_thiep: document.getElementById("editMauThiep").value.trim(),
+            trang_thai: document.getElementById("editTrangThai").value
+        };
+
+        if (isWedding) {
+            Object.assign(updateData, {
+                loai_le: document.getElementById("editLoaiLe").value,
+                cha_ong_nha_trai: document.getElementById("editChaOngTrai").value.trim(),
+                cha_ba_nha_trai: document.getElementById("editChaBaTrai").value.trim(),
+                dia_chi_nha_trai: document.getElementById("editDiaChiTrai").value.trim(),
+                ten_chu_re: document.getElementById("editChuRe").value.trim(),
+                cha_ong_nha_gai: document.getElementById("editChaOngGai").value.trim(),
+                cha_ba_nha_gai: document.getElementById("editChaBaGai").value.trim(),
+                dia_chi_nha_gai: document.getElementById("editDiaChiGai").value.trim(),
+                ten_co_dau: document.getElementById("editCoDau").value.trim(),
+                dia_diem_hon_le: document.getElementById("editDiaDiemHonLe").value.trim(),
+                ngay_dl_hon_le: document.getElementById("editNgayDlHonLe").value.trim(),
+                ngay_al_hon_le: document.getElementById("editNgayAlHonLe").value.trim(),
+                dia_diem_tiec: document.getElementById("editDiaDiemTiec").value.trim(),
+                ngay_dl_tiec: document.getElementById("editNgayDlTiec").value.trim(),
+                ngay_al_tiec: document.getElementById("editNgayAlTiec").value.trim(),
+                link_qr_google_maps: document.getElementById("editQrMaps").value.trim()
+            });
+        } else {
+            Object.assign(updateData, {
+                ten_su_kien: document.getElementById("editTenSuKien").value.trim(),
+                ngay_gio_su_kien: document.getElementById("editNgayGioSuKien").value.trim(),
+                dia_diem_su_kien: document.getElementById("editDiaDiemSuKien").value.trim(),
+                noi_dung_in_thiep: document.getElementById("editNoiDungIn").value.trim(),
+                ghi_chu_thiep: document.getElementById("editGhiChu").value.trim()
+            });
+        }
+
+        try {
+            await db.collection("orders").doc(docId).update(updateData);
+            closeEditModal();
+            loadOrders();
+        } catch (err) {
+            alert("Lỗi khi lưu cập nhật: " + err.message);
+        }
+    }
+
+    function printProofSheet(docId) {
+        const o = allOrders.find(x => x.docId === docId);
+        if (!o) return;
+        const printArea = document.getElementById("printArea");
+        printArea.style.display = "block";
+        printArea.innerHTML = `
+            <div style="border:2px solid #000; padding:20px; font-family:Arial, sans-serif; line-height:1.6;">
+                <h2 style="text-align:center; margin-bottom:5px;">PHIẾU KIỂM TRA NỘI DUNG IN THIỆP</h2>
+                <p style="text-align:center; font-size:0.9rem; margin-bottom:15px;">Nhà In Thiệp Cưới Ngọc Thương - ĐT/Zalo: 077 3060 379</p>
+                <p><b>Khách hàng:</b> ${escapeHtml(o.ten_khach)} - <b>SĐT:</b> ${escapeHtml(o.so_dien_thoai)}</p>
+                <p><b>Mã mẫu:</b> ${escapeHtml(o.mau_thiep)} | <b>Số lượng:</b> ${o.so_luong || 0} thiệp</p>
+                <hr style="margin:12px 0;">
+                <pre style="white-space:pre-wrap; font-family:Arial, sans-serif; font-size:1rem;">${escapeHtml(buildPlainTextForDesign(o))}</pre>
+                <hr style="margin:15px 0;">
+                <p style="font-style:italic; font-size:0.9rem;">* Quý khách vui lòng kiểm tra kỹ chính tả tên Thánh, họ tên, ngày giờ dương lịch/âm lịch và địa điểm trước khi duyệt in.</p>
+            </div>
+        `;
+        window.print();
+        printArea.style.display = "none";
+    }
+</script>
+</body>
+</html>
