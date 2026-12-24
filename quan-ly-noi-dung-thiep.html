@@ -333,18 +333,32 @@
             font-size: 0.93rem;
         }
 
-        /* CHẾ ĐỘ IN PHIẾU DUYỆT MẪU */
-        @media print {
-            body * { visibility: hidden; }
-            #printArea, #printArea * { visibility: visible; }
-            #printArea {
-                position: absolute;
-                left: 0;
-                top: 0;
-                width: 100%;
-                padding: 15px;
-            }
-        }
+      /* CHẾ ĐỘ IN PHIẾU DUYỆT MẪU */
+@page {
+    size: A4 portrait;
+    margin: 12mm;
+}
+@media print {
+    html, body {
+        height: auto !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        overflow: visible !important;
+    }
+    .container,
+    .modal {
+        display: none !important;
+    }
+    #printArea {
+        display: block !important;
+        position: static !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+}
     </style>
 </head>
 <body>
@@ -895,26 +909,24 @@
         }
     }
 
-    function printProofSheet(docId) {
-        const o = allOrders.find(x => x.docId === docId);
-        if (!o) return;
-        const printArea = document.getElementById("printArea");
-        printArea.style.display = "block";
-        printArea.innerHTML = `
-            <div style="border:2px solid #000; padding:20px; font-family:Arial, sans-serif; line-height:1.6;">
-                <h2 style="text-align:center; margin-bottom:5px;">PHIẾU KIỂM TRA NỘI DUNG IN THIỆP</h2>
-                <p style="text-align:center; font-size:0.9rem; margin-bottom:15px;">Nhà In Thiệp Cưới Ngọc Thương - ĐT/Zalo: 077 3060 379</p>
-                <p><b>Khách hàng:</b> ${escapeHtml(o.ten_khach)} - <b>SĐT:</b> ${escapeHtml(o.so_dien_thoai)}</p>
-                <p><b>Mã mẫu:</b> ${escapeHtml(o.mau_thiep)} | <b>Số lượng:</b> ${o.so_luong || 0} thiệp</p>
-                <hr style="margin:12px 0;">
-                <pre style="white-space:pre-wrap; font-family:Arial, sans-serif; font-size:1rem;">${escapeHtml(buildPlainTextForDesign(o))}</pre>
-                <hr style="margin:15px 0;">
-                <p style="font-style:italic; font-size:0.9rem;">* Quý khách vui lòng kiểm tra kỹ chính tả tên Thánh, họ tên, ngày giờ dương lịch/âm lịch và địa điểm trước khi duyệt in.</p>
-            </div>
-        `;
-        window.print();
-        printArea.style.display = "none";
-    }
+ function printProofSheet(docId) {
+    const o = allOrders.find(x => x.docId === docId);
+    if (!o) return;
+    const printArea = document.getElementById("printArea");
+    printArea.innerHTML = `
+        <div style="border:2px solid #000; padding:18px; font-family:Arial, sans-serif; line-height:1.55;">
+            <h2 style="text-align:center; margin-bottom:5px;">PHIẾU KIỂM TRA NỘI DUNG IN THIỆP</h2>
+            <p style="text-align:center; font-size:0.9rem; margin-bottom:14px;">Nhà In Thiệp Cưới Ngọc Thương - ĐT/Zalo: 077 3060 379</p>
+            <p><b>Khách hàng:</b> ${escapeHtml(o.ten_khach)} - <b>SĐT:</b> ${escapeHtml(o.so_dien_thoai)}</p>
+            <p><b>Mã mẫu:</b> ${escapeHtml(o.mau_thiep)} | <b>Số lượng:</b> ${o.so_luong || 0} thiệp</p>
+            <hr style="margin:12px 0;">
+            <pre style="white-space:pre-wrap; font-family:Arial, sans-serif; font-size:0.98rem;">${escapeHtml(buildPlainTextForDesign(o))}</pre>
+            <hr style="margin:14px 0;">
+            <p style="font-style:italic; font-size:0.88rem;">* Quý khách vui lòng kiểm tra kỹ chính tả tên Thánh, họ tên, ngày giờ dương lịch/âm lịch và địa điểm trước khi duyệt in.</p>
+        </div>
+    `;
+    window.print();
+}
 </script>
 </body>
 </html>
